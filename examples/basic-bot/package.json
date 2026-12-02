@@ -1,0 +1,25 @@
+{
+  "name": "basic-bot",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A small Discord bot built with MythicalPluginMk3.",
+  "license": "MIT",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/index.js",
+    "dev": "node --env-file=.env --import tsx src/index.ts"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "discord.js": "^14.28.1",
+    "mythicalpluginmk3": "github:watispro1/MythicalPluginMk3#v0.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsx": "^4.23.15",
+    "typescript": "~6.0.3"
+  }
+}

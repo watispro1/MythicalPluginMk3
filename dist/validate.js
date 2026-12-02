@@ -1,0 +1,148 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.PLUGIN_NAME = exports.COMMAND_NAME = void 0;
+exports.validatePlugin = validatePlugin;
+exports.validateRegistry = validateRegistry;
+const types_1 = require("./types");
+const customId_1 = require("./customId");
+const permissions_1 = require("./permissions");
+/** Discord's rule for command and option names, restricted to lowercase. */
+exports.COMMAND_NAME = /^[-_\p{Ll}\p{N}]{1,32}$/u;
+exports.PLUGIN_NAME = /^[a-z][a-z0-9-]{0,31}$/;
+const HANDLER_NAME = /^[a-z0-9-]{1,32}$/;
+const MAX_SUBCOMMANDS = 25;
+const MAX_COOLDOWN_MS = 7 * 24 * 60 * 60 * 1000;
+function checkDescription(issues, path, description) {
+    if (typeof description !== "string" || description.length < 1 || description.length > 100) {
+        issues.push({ path, message: "description must be 1-100 characters" });
+    }
+}
+function checkGates(issues, path, def) {
+    if (def.level !== undefined) {
+        const known = typeof def.level === "string" && def.level in permissions_1.LEVELS;
+        const numeric = typeof def.level === "number" && Number.isInteger(def.level) && def.level >= 0 && def.level <= permissions_1.LEVELS.developer;
+        if (!known && !numeric)
+            issues.push({ path: `${path} > level`, message: `must be one of ${Object.keys(permissions_1.LEVELS).join(", ")} or 0-${permissions_1.LEVELS.developer}` });
+    }
+    if (def.cooldown !== undefined) {
+        const c = def.cooldown;
+        const ms = typeof c === "number" ? c : typeof c === "object" && c !== null ? c.ms : NaN;
+        if (!Number.isInteger(ms) || ms < 0 || ms > MAX_COOLDOWN_MS)
+            issues.push({ path: `${path} > cooldown`, message: "must be a whole number of milliseconds from 0 to 7 days" });
+        const scope = typeof c === "object" && c !== null ? c.scope : undefined;
+        if (scope !== undefined && !["user", "guild", "channel", "global"].includes(scope)) {
+            issues.push({ path: `${path} > cooldown`, message: `unknown scope "${String(scope)}"` });
+        }
+    }
+    if (def.premiumOnly !== undefined && typeof def.premiumOnly !== "boolean")
+        issues.push({ path: `${path} > premiumOnly`, message: "must be true or false" });
+}
+function checkSubcommand(issues, path, sub, seen) {
+    const where = `${path} > subcommand ${String(sub.name)}`;
+    if (typeof sub.name !== "string" || !exports.COMMAND_NAME.test(sub.name))
+        issues.push({ path: where, message: "name must be 1-32 lowercase letters, digits, - or _" });
+    else if (seen.has(sub.name))
+        issues.push({ path: where, message: "duplicate subcommand name" });
+    else
+        seen.add(sub.name);
+    checkDescription(issues, where, sub.description);
+    if (typeof sub.run !== "function")
+        issues.push({ path: where, message: "run must be a function" });
+    checkGates(issues, where, sub);
+}
+function checkCommand(issues, path, command) {
+    const where = `${path} > command ${String(command.name)}`;
+    if (typeof command.name !== "string" || !exports.COMMAND_NAME.test(command.name))
+        issues.push({ path: where, message: "name must be 1-32 lowercase letters, digits, - or _" });
+    checkDescription(issues, where, command.description);
+    checkGates(issues, where, command);
+    const subs = command.subcommands ?? [];
+    if (subs.length && command.run)
+        issues.push({ path: where, message: "set either run or subcommands, not both" });
+    if (!subs.length && typeof command.run !== "function")
+        issues.push({ path: where, message: "needs a run function or at least one subcommand" });
+    if (subs.length > MAX_SUBCOMMANDS)
+        issues.push({ path: where, message: `has ${subs.length} subcommands; Discord allows ${MAX_SUBCOMMANDS}` });
+    if (subs.length && command.options)
+        issues.push({ path: where, message: "options belong on each subcommand when a command has subcommands" });
+    const seen = new Set();
+    for (const sub of subs)
+        checkSubcommand(issues, where, sub, seen);
+}
+function checkComponent(issues, path, component, pluginName) {
+    const where = `${path} > component ${String(component.name)}`;
+    if (typeof component.name !== "string" || !HANDLER_NAME.test(component.name))
+        issues.push({ path: where, message: "name must be 1-32 lowercase letters, digits or -" });
+    if (!Number.isInteger(component.version) || component.version < 1 || component.version > 9999)
+        issues.push({ path: where, message: "version must be a whole number from 1 to 9999" });
+    for (const v of component.accepts ?? []) {
+        if (!Number.isInteger(v) || v < 1 || v >= component.version)
+            issues.push({ path: where, message: `accepts lists version ${String(v)}, which is not older than ${component.version}` });
+    }
+    if (component.ownerArg !== undefined && (!Number.isInteger(component.ownerArg) || component.ownerArg < 0)) {
+        issues.push({ path: where, message: "ownerArg must be an argument index (0 or more)" });
+    }
+    if (typeof component.run !== "function")
+        issues.push({ path: where, message: "run must be a function" });
+    // A customId needs room for the prefix and at least one snowflake argument.
+    if (`xxxxxxxx:${pluginName}:${String(component.name)}:v${component.version}:00000000000000000000`.length > customId_1.CUSTOM_ID_MAX) {
+        issues.push({ path: where, message: "plugin and handler names leave no room for arguments in a 100-character customId" });
+    }
+    checkGates(issues, where, component);
+}
+/** Every problem in one plugin's definition. An empty list means it is valid. */
+function validatePlugin(plugin) {
+    const issues = [];
+    if (!(0, types_1.isPlugin)(plugin))
+        return [{ path: "plugin", message: "not created with definePlugin()" }];
+    const def = plugin.definition;
+    const path = `plugin ${String(def.name)}`;
+    if (typeof def.name !== "string" || !exports.PLUGIN_NAME.test(def.name))
+        issues.push({ path, message: "name must start with a letter and use 1-32 lowercase letters, digits or -" });
+    for (const [key, f] of Object.entries(def.config ?? {})) {
+        if (!f || typeof f.parse !== "function")
+            issues.push({ path: `${path} > config ${key}`, message: "is not a field (use field.boolean(), field.number(), ...)" });
+    }
+    const commandNames = new Set();
+    for (const command of def.commands ?? []) {
+        checkCommand(issues, path, command);
+        if (commandNames.has(command.name))
+            issues.push({ path: `${path} > command ${command.name}`, message: "duplicate command name" });
+        commandNames.add(command.name);
+    }
+    const componentNames = new Set();
+    for (const component of def.components ?? []) {
+        checkComponent(issues, path, component, def.name);
+        if (componentNames.has(component.name))
+            issues.push({ path: `${path} > component ${component.name}`, message: "duplicate component name" });
+        componentNames.add(component.name);
+    }
+    for (const [event, handler] of Object.entries(def.events ?? {})) {
+        if (typeof handler !== "function")
+            issues.push({ path: `${path} > event ${event}`, message: "handler must be a function" });
+    }
+    for (const hook of ["onLoad", "onReady", "onUnload"]) {
+        if (def[hook] !== undefined && typeof def[hook] !== "function")
+            issues.push({ path: `${path} > ${hook}`, message: "must be a function" });
+    }
+    return issues;
+}
+/** Problems that only show across plugins: two plugins with one name, or one command name in two plugins. */
+function validateRegistry(plugins) {
+    const issues = [];
+    const pluginNames = new Set();
+    const commandOwners = new Map();
+    for (const plugin of plugins) {
+        if (pluginNames.has(plugin.name))
+            issues.push({ path: `plugin ${plugin.name}`, message: "another plugin already uses this name" });
+        pluginNames.add(plugin.name);
+        for (const command of plugin.definition.commands ?? []) {
+            const owner = commandOwners.get(command.name);
+            if (owner)
+                issues.push({ path: `plugin ${plugin.name} > command ${command.name}`, message: `already defined by plugin ${owner}` });
+            else
+                commandOwners.set(command.name, plugin.name);
+        }
+    }
+    return issues;
+}

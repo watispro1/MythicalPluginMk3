@@ -1,0 +1,138 @@
+/**
+ * A small typed schema for per-guild plugin config. Each field knows its
+ * default and how to check a stored value, so a plugin always sees a complete,
+ * valid config object even when the stored document is old, partial or was
+ * edited by hand.
+ */
+
+export type ParseResult<T> = { readonly ok: true; readonly value: T } | { readonly ok: false; readonly error: string };
+
+export interface Field<T> {
+  readonly kind: string;
+  readonly default: T;
+  parse(value: unknown): ParseResult<T>;
+}
+
+export type ConfigSchema = Readonly<Record<string, Field<unknown>>>;
+
+/** The config object a plugin's handlers receive for a schema. */
+export type ConfigOf<S extends ConfigSchema> = { readonly [K in keyof S]: S[K] extends Field<infer T> ? T : never };
+
+const SNOWFLAKE = /^\d{17,20}$/;
+
+function ok<T>(value: T): ParseResult<T> {
+  return { ok: true, value };
+}
+
+function fail<T>(error: string): ParseResult<T> {
+  return { ok: false, error };
+}
+
+function make<T>(kind: string, def: T, parse: (value: unknown) => ParseResult<T>): Field<T> {
+  const field: Field<T> = { kind, default: def, parse };
+  const checked = parse(def);
+  if (!checked.ok) throw new TypeError(`Default for ${kind} field is invalid: ${checked.error}`);
+  return Object.freeze(field);
+}
+
+export interface NumberRules {
+  readonly min?: number;
+  readonly max?: number;
+  readonly integer?: boolean;
+}
+
+export interface StringRules {
+  readonly minLength?: number;
+  readonly maxLength?: number;
+  readonly pattern?: RegExp;
+}
+
+export interface RecordRules {
+  readonly maxEntries?: number;
+  /** Keys must match this, e.g. a snowflake. Keys starting with "$" or containing "." are always rejected. */
+  readonly keyPattern?: RegExp;
+}
+
+function boolean(def: boolean): Field<boolean> {
+  return make("boolean", def, (v) => (typeof v === "boolean" ? ok(v) : fail("expected true or false")));
+}
+
+function number(def: number, rules: NumberRules = {}): Field<number> {
+  return make("number", def, (v) => {
+    if (typeof v !== "number" || !Number.isFinite(v)) return fail("expected a number");
+    if (rules.integer && !Number.isInteger(v)) return fail("expected a whole number");
+    if (rules.min !== undefined && v < rules.min) return fail(`must be at least ${rules.min}`);
+    if (rules.max !== undefined && v > rules.max) return fail(`must be at most ${rules.max}`);
+    return ok(v);
+  });
+}
+
+function string(def: string, rules: StringRules = {}): Field<string> {
+  return make("string", def, (v) => {
+    if (typeof v !== "string") return fail("expected text");
+    if (rules.minLength !== undefined && v.length < rules.minLength) return fail(`must be at least ${rules.minLength} characters`);
+    if (rules.maxLength !== undefined && v.length > rules.maxLength) return fail(`must be at most ${rules.maxLength} characters`);
+    if (rules.pattern && !rules.pattern.test(v)) return fail("has the wrong format");
+    return ok(v);
+  });
+}
+
+function choice<const C extends readonly [string, ...string[]]>(choices: C, def: C[number]): Field<C[number]> {
+  return make("choice", def, (v) =>
+    typeof v === "string" && (choices as readonly string[]).includes(v) ? ok(v as C[number]) : fail(`must be one of: ${choices.join(", ")}`),
+  );
+}
+
+/** A Discord ID (channel, role, user), or null when unset. */
+function snowflake(def: string | null = null): Field<string | null> {
+  return make("snowflake", def, (v) => {
+    if (v === null) return ok(null);
+    return typeof v === "string" && SNOWFLAKE.test(v) ? ok(v) : fail("expected a Discord ID or null");
+  });
+}
+
+function list<T>(item: Field<T>, def: readonly T[] = [], rules: { readonly max?: number } = {}): Field<readonly T[]> {
+  return make("list", def, (v) => {
+    if (!Array.isArray(v)) return fail("expected a list");
+    if (rules.max !== undefined && v.length > rules.max) return fail(`may hold at most ${rules.max} entries`);
+    const out: T[] = [];
+    for (const [index, entry] of v.entries()) {
+      const parsed = item.parse(entry);
+      if (!parsed.ok) return fail(`entry ${index + 1} ${parsed.error}`);
+      out.push(parsed.value);
+    }
+    return ok(Object.freeze(out));
+  });
+}
+
+/** True for keys that would be unsafe as Mongo field names. */
+export function isUnsafeKey(key: string): boolean {
+  return key.length === 0 || key.startsWith("$") || key.includes(".") || key === "__proto__" || key === "constructor" || key === "prototype";
+}
+
+function record<T>(value: Field<T>, def: Readonly<Record<string, T>> = {}, rules: RecordRules = {}): Field<Readonly<Record<string, T>>> {
+  return make("record", def, (v) => {
+    if (typeof v !== "object" || v === null || Array.isArray(v)) return fail("expected an object");
+    const entries = Object.entries(v as Record<string, unknown>);
+    if (rules.maxEntries !== undefined && entries.length > rules.maxEntries) return fail(`may hold at most ${rules.maxEntries} entries`);
+    const out: Record<string, T> = Object.create(null) as Record<string, T>;
+    for (const [key, entry] of entries) {
+      if (isUnsafeKey(key)) return fail(`key "${key}" is not allowed`);
+      if (rules.keyPattern && !rules.keyPattern.test(key)) return fail(`key "${key}" has the wrong format`);
+      const parsed = value.parse(entry);
+      if (!parsed.ok) return fail(`"${key}" ${parsed.error}`);
+      out[key] = parsed.value;
+    }
+    return ok(Object.freeze(out));
+  });
+}
+
+/** Field builders: `field.boolean(false)`, `field.number(5, { min: 1, max: 10, integer: true })`, ... */
+export const field = { boolean, number, string, choice, snowflake, list, record } as const;
+
+/** The default config for a schema. */
+export function defaultsOf<S extends ConfigSchema>(schema: S): ConfigOf<S> {
+  const out: Record<string, unknown> = {};
+  for (const [key, f] of Object.entries(schema)) out[key] = f.default;
+  return Object.freeze(out) as ConfigOf<S>;
+}

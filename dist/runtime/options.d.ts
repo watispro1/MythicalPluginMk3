@@ -1,0 +1,68 @@
+import type { ConfigStore } from "../storage/types";
+import type { LevelRules } from "../permissions";
+import type { Branding, FrameworkLogger, PremiumHooks } from "../types";
+/** Every member-facing sentence the framework sends, so a fork can reword or translate them. */
+export interface Messages {
+    guildOnly(): string;
+    missingLevel(required: number, current: number): string;
+    /** Permission overrides couldn't be read, so the run was refused rather than guessed. */
+    permissionsUnavailable(): string;
+    premiumOnly(botName: string): string;
+    cooldown(label: string, waitSeconds: number): string;
+    notYours(label: string): string;
+    staleComponent(): string;
+    failed(errorId: string): string;
+}
+export declare const DEFAULT_MESSAGES: Messages;
+export interface FrameworkOptions {
+    readonly branding: Branding;
+    /** Where per-guild plugin config and permission overrides are kept. */
+    readonly store: ConfigStore;
+    readonly plugins: readonly unknown[];
+    /** First part of every customId this framework makes and routes. Default: the bot name, lowercased, letters and digits only. */
+    readonly customIdPrefix?: string;
+    readonly configCacheTtlMs?: number;
+    /**
+     * What to do when a plugin's config can't be read during an interaction:
+     * "defaults" runs the plugin with default config and logs a warning; "throw"
+     * (the default) fails the interaction. Permission overrides never fall back:
+     * when they can't be read the run is refused with `permissionsUnavailable`.
+     */
+    readonly onConfigReadError?: "throw" | "defaults";
+    /** Cooldown for commands and components that don't set one. Default 0 (none). */
+    readonly defaultCooldownMs?: number;
+    readonly levelRules?: LevelRules;
+    /** User ids that always have the developer level. */
+    readonly botOwnerIds?: readonly string[];
+    readonly premium?: PremiumHooks;
+    readonly messages?: Partial<Messages>;
+    readonly logger?: FrameworkLogger;
+    /** Called after an unhandled error, when the framework itself answers the interaction. */
+    readonly onError?: (error: unknown, info: {
+        errorId: string;
+        where: string;
+    }) => void;
+    /** Makes error ids; injectable for tests. */
+    readonly newErrorId?: () => string;
+}
+export interface ResolvedOptions {
+    readonly branding: Branding;
+    readonly store: ConfigStore;
+    readonly customIdPrefix: string;
+    readonly configCacheTtlMs: number;
+    readonly onConfigReadError: "throw" | "defaults";
+    readonly defaultCooldownMs: number;
+    readonly levelRules: LevelRules;
+    readonly botOwnerIds: readonly string[];
+    readonly premium: PremiumHooks | null;
+    readonly messages: Messages;
+    readonly logger: FrameworkLogger;
+    readonly onError: ((error: unknown, info: {
+        errorId: string;
+        where: string;
+    }) => void) | null;
+    readonly newErrorId: () => string;
+}
+export declare function prefixFromName(name: string): string;
+/** Checks options and fills defaults. Throws one DefinitionError listing every bad option. */
+export declare function resolveOptions(options: FrameworkOptions): ResolvedOptions;

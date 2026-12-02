@@ -1,0 +1,188 @@
+import type {
+  AnySelectMenuInteraction,
+  AutocompleteInteraction,
+  ButtonInteraction,
+  ChatInputCommandInteraction,
+  Client,
+  ClientEvents,
+  ModalSubmitInteraction,
+  PermissionResolvable,
+  SlashCommandBuilder,
+  SlashCommandOptionsOnlyBuilder,
+  SlashCommandSubcommandBuilder,
+} from "discord.js";
+import type { ConfigOf, ConfigSchema } from "./config/schema";
+import type { Issue } from "./errors";
+import type { CooldownInput } from "./cooldowns";
+import type { Level } from "./permissions";
+import { FRAMEWORK_NAME } from "./meta";
+
+export type ComponentInteraction = ButtonInteraction | AnySelectMenuInteraction | ModalSubmitInteraction;
+
+export interface FrameworkLogger {
+  debug(message: string, ...args: unknown[]): void;
+  info(message: string, ...args: unknown[]): void;
+  warn(message: string, ...args: unknown[]): void;
+  error(message: string, ...args: unknown[]): void;
+}
+
+/** How the bot presents itself. Forks set their own; nothing in the framework assumes a name. */
+export interface Branding {
+  readonly name: string;
+  /** Embed colour plugins can use, as a 0xRRGGBB number. */
+  readonly color?: number;
+  readonly supportUrl?: string;
+}
+
+/** Premium checks the host bot provides. Without them every guild is treated as free. */
+export interface PremiumHooks {
+  isPremium(guildId: string): Promise<boolean>;
+  /** The limit for `key` in this guild; `free` is what the plugin uses when the host has no rule for it. */
+  limit?(guildId: string, key: string, free: number): Promise<number>;
+}
+
+export interface PremiumAccess {
+  isPremium(): Promise<boolean>;
+  limit(key: string, free: number): Promise<number>;
+}
+
+interface BaseContext<S extends ConfigSchema> {
+  readonly plugin: string;
+  readonly guildId: string | null;
+  readonly userId: string;
+  /** This guild's config for the plugin (the defaults in DMs). */
+  readonly config: ConfigOf<S>;
+  /** Stored config values that were ignored because they don't fit the schema. */
+  readonly configIssues: readonly Issue[];
+  /** The member's permission level in this guild. */
+  readonly level: number;
+  readonly branding: Branding;
+  readonly premium: PremiumAccess;
+  readonly log: FrameworkLogger;
+  /** A customId for one of this plugin's components, at that component's current version. */
+  customId(handler: string, ...args: string[]): string;
+  /** Answer privately without throwing (reply, edit or follow-up as the interaction allows). */
+  replyPrivately(content: string): Promise<boolean>;
+}
+
+export interface CommandContext<S extends ConfigSchema = ConfigSchema> extends BaseContext<S> {
+  readonly interaction: ChatInputCommandInteraction;
+  /** "ping", or "tags add" for a subcommand. */
+  readonly commandPath: string;
+}
+
+export interface ComponentContext<S extends ConfigSchema = ConfigSchema> extends BaseContext<S> {
+  readonly interaction: ComponentInteraction;
+  readonly args: readonly string[];
+  /** The version the pressed customId was made with (may be older than the current one). */
+  readonly version: number;
+}
+
+export interface LifecycleContext<S extends ConfigSchema = ConfigSchema> {
+  readonly plugin: string;
+  readonly branding: Branding;
+  readonly log: FrameworkLogger;
+  /** Read a guild's config for this plugin outside an interaction. */
+  config(guildId: string | null): Promise<ConfigOf<S>>;
+  /** Save part of a guild's config; throws ConfigValidationError when the values don't fit the schema. */
+  setConfig(guildId: string, patch: Partial<ConfigOf<S>>): Promise<ConfigOf<S>>;
+}
+
+export interface EventContext<S extends ConfigSchema = ConfigSchema> extends LifecycleContext<S> {
+  readonly client: Client;
+}
+
+/** Extra fields a host bot reads (help category, docs flags); the framework passes them through untouched. */
+export type Meta = Readonly<Record<string, string | number | boolean>>;
+
+interface Gated {
+  /** Level needed to run it; default "everyone". A guild can override it per command. */
+  readonly level?: Level;
+  /** Milliseconds per user, or `{ ms, scope }`. Defaults to the framework's defaultCooldownMs. */
+  readonly cooldown?: CooldownInput;
+  /** Only guilds with Premium may use it. */
+  readonly premiumOnly?: boolean;
+}
+
+export interface SubcommandDefinition<S extends ConfigSchema = ConfigSchema> extends Gated {
+  readonly name: string;
+  readonly description: string;
+  options?(builder: SlashCommandSubcommandBuilder): SlashCommandSubcommandBuilder;
+  run(ctx: CommandContext<S>): Promise<void>;
+}
+
+export interface CommandDefinition<S extends ConfigSchema = ConfigSchema> extends Gated {
+  readonly name: string;
+  readonly description: string;
+  /** Hidden in DMs and refused outside a guild. */
+  readonly guildOnly?: boolean;
+  /** Discord's default_member_permissions: who sees the command before a server changes it. */
+  readonly defaultMemberPermissions?: PermissionResolvable;
+  /** Bot permissions the host should check before running (passed through to the host). */
+  readonly botPermissions?: readonly PermissionResolvable[];
+  readonly meta?: Meta;
+  options?(builder: SlashCommandBuilder): SlashCommandOptionsOnlyBuilder | SlashCommandBuilder;
+  /** Set either `run` or `subcommands`, not both. */
+  run?(ctx: CommandContext<S>): Promise<void>;
+  readonly subcommands?: readonly SubcommandDefinition<S>[];
+  autocomplete?(interaction: AutocompleteInteraction, ctx: { readonly config: ConfigOf<S> }): Promise<void>;
+}
+
+export interface ComponentDefinition<S extends ConfigSchema = ConfigSchema> extends Gated {
+  /** The handler part of the customId. */
+  readonly name: string;
+  /** Current version; new customIds are made with it. */
+  readonly version: number;
+  /** Older versions this handler still understands. Anything else gets the "stale button" reply. */
+  readonly accepts?: readonly number[];
+  /** How the component is named in replies to the member, e.g. "/ping". Defaults to the plugin name. */
+  readonly label?: string;
+  /** Index of the customId argument holding the user who may press it; others are told it isn't theirs. */
+  readonly ownerArg?: number;
+  run(ctx: ComponentContext<S>): Promise<void>;
+}
+
+export type PluginEvents<S extends ConfigSchema> = {
+  readonly [K in keyof ClientEvents]?: (ctx: EventContext<S>, ...args: ClientEvents[K]) => Promise<void> | void;
+};
+
+export interface PluginDefinition<S extends ConfigSchema = ConfigSchema> {
+  /** Lowercase letters, digits and dashes; also the config key and the customId segment. */
+  readonly name: string;
+  readonly description?: string;
+  readonly config?: S;
+  readonly commands?: readonly CommandDefinition<S>[];
+  readonly components?: readonly ComponentDefinition<S>[];
+  readonly events?: PluginEvents<S>;
+  readonly meta?: Meta;
+  onLoad?(ctx: LifecycleContext<S>): Promise<void> | void;
+  onReady?(ctx: EventContext<S>): Promise<void> | void;
+  onUnload?(ctx: LifecycleContext<S>): Promise<void> | void;
+}
+
+const PLUGIN = Symbol.for(`${FRAMEWORK_NAME}/plugin`);
+
+/** A checked-in plugin definition, with its schema type erased so plugins of any schema can share a registry. */
+export interface Plugin {
+  readonly [PLUGIN]: true;
+  readonly name: string;
+  readonly definition: PluginDefinition;
+}
+
+export function isPlugin(value: unknown): value is Plugin {
+  return typeof value === "object" && value !== null && (value as Partial<Plugin>)[PLUGIN] === true;
+}
+
+/** Tags a definition as a plugin. Validation happens when the registry loads it, so every problem is reported together. */
+export function definePlugin<const S extends ConfigSchema = Record<never, never>>(definition: PluginDefinition<S>): Plugin {
+  return Object.freeze({ [PLUGIN]: true as const, name: definition.name, definition: definition as unknown as PluginDefinition });
+}
+
+/** Identity helpers that give a separately written command or component its plugin's config type. */
+export function defineCommand<S extends ConfigSchema = Record<never, never>>(definition: CommandDefinition<S>): CommandDefinition<S> {
+  return definition;
+}
+
+export function defineComponent<S extends ConfigSchema = Record<never, never>>(definition: ComponentDefinition<S>): ComponentDefinition<S> {
+  return definition;
+}

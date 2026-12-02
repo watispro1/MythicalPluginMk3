@@ -1,0 +1,10 @@
+node_modules/
+examples/*/node_modules/
+examples/*/dist/
+coverage/
+*.log
+.env
+.env.*
+!.env.example
+.DS_Store
+# dist/ at the root is committed on purpose: installs from git use it.

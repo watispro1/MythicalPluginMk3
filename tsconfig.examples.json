@@ -1,0 +1,9 @@
+{
+  "extends": "./examples/basic-bot/tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "rootDir": ".",
+    "paths": { "mythicalpluginmk3": ["./src/index.ts"] }
+  },
+  "include": ["examples/basic-bot/src/**/*"]
+}
