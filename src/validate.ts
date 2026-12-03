@@ -8,6 +8,7 @@ import { isPlugin, type CommandDefinition, type ComponentDefinition, type Plugin
 import { CUSTOM_ID_MAX } from "./customId";
 import { LEVELS } from "./permissions";
 import type { CooldownInput } from "./cooldowns";
+import { orderPlugins } from "./dependencies";
 
 /** Discord's rule for command and option names, restricted to lowercase. */
 export const COMMAND_NAME = /^[-_\p{Ll}\p{N}]{1,32}$/u;
@@ -111,25 +112,46 @@ export function validatePlugin(plugin: unknown): Issue[] {
   for (const [event, handler] of Object.entries(def.events ?? {})) {
     if (typeof handler !== "function") issues.push({ path: `${path} > event ${event}`, message: "handler must be a function" });
   }
-  for (const hook of ["onLoad", "onReady", "onUnload"] as const) {
+  for (const hook of ["onLoad", "onReady", "onUnload", "onEnable", "onDisable", "onConfigChange"] as const) {
     if (def[hook] !== undefined && typeof def[hook] !== "function") issues.push({ path: `${path} > ${hook}`, message: "must be a function" });
   }
+  if (def.dependsOn !== undefined) {
+    const deps: unknown = def.dependsOn;
+    if (!Array.isArray(deps) || deps.some((d) => typeof d !== "string" || !PLUGIN_NAME.test(d))) {
+      issues.push({ path: `${path} > dependsOn`, message: "must be a list of plugin names" });
+    } else if (deps.includes(def.name)) {
+      issues.push({ path: `${path} > dependsOn`, message: "a plugin can't depend on itself" });
+    }
+  }
+  if (def.canDisable !== undefined && typeof def.canDisable !== "boolean") issues.push({ path: `${path} > canDisable`, message: "must be true or false" });
   return issues;
 }
 
-/** Problems that only show across plugins: two plugins with one name, or one command name in two plugins. */
-export function validateRegistry(plugins: readonly Plugin[]): Issue[] {
+/**
+ * Problems that only show across plugins: one name used by two plugins, one
+ * command name in two plugins or in a plugin and the host bot, and missing or
+ * circular dependencies. Duplicates name both sources.
+ */
+export function validateRegistry(plugins: readonly Plugin[], reservedCommands: readonly string[] = []): Issue[] {
   const issues: Issue[] = [];
-  const pluginNames = new Set<string>();
+  const pluginAt = new Map<string, number>();
   const commandOwners = new Map<string, string>();
-  for (const plugin of plugins) {
-    if (pluginNames.has(plugin.name)) issues.push({ path: `plugin ${plugin.name}`, message: "another plugin already uses this name" });
-    pluginNames.add(plugin.name);
+  const reserved = new Set(reservedCommands);
+  for (const [index, plugin] of plugins.entries()) {
+    const first = pluginAt.get(plugin.name);
+    if (first !== undefined) {
+      issues.push({ path: `plugin ${plugin.name}`, message: `the name is used by entries ${first + 1} and ${index + 1} of the plugin list` });
+      continue;
+    }
+    pluginAt.set(plugin.name, index);
     for (const command of plugin.definition.commands ?? []) {
+      const where = `plugin ${plugin.name} > command ${command.name}`;
       const owner = commandOwners.get(command.name);
-      if (owner) issues.push({ path: `plugin ${plugin.name} > command ${command.name}`, message: `already defined by plugin ${owner}` });
+      if (owner) issues.push({ path: where, message: `/${command.name} is defined by both plugin ${owner} and plugin ${plugin.name}` });
       else commandOwners.set(command.name, plugin.name);
+      if (reserved.has(command.name)) issues.push({ path: where, message: `/${command.name} is defined by plugin ${plugin.name} and by the host bot (reservedCommands)` });
     }
   }
+  if (!issues.length) issues.push(...orderPlugins(plugins).issues);
   return issues;
 }

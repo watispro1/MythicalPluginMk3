@@ -1,0 +1,32 @@
+/** The context objects handed to plugin handlers and hooks. */
+import type { ChatInputCommandInteraction, Client } from "discord.js";
+import type { CooldownTracker } from "../cooldowns";
+import type { ComponentInteraction, EventContext, LifecycleContext, Plugin, PremiumAccess } from "../types";
+import type { GatePass } from "./gates";
+import type { ResolvedOptions } from "./options";
+/** The parts of a Framework the contexts call back into. */
+export interface ContextRuntime {
+    readonly options: ResolvedOptions;
+    readonly cooldowns: CooldownTracker;
+    customId(plugin: string, handler: string, ...args: string[]): string;
+    pluginConfig(plugin: string, guildId: string | null): Promise<Readonly<Record<string, unknown>>>;
+    setPluginConfig(plugin: string, guildId: string, patch: Readonly<Record<string, unknown>>): Promise<Readonly<Record<string, unknown>>>;
+    pluginEnabledIn(plugin: string, guildId: string | null): Promise<boolean>;
+}
+/** The fields commands and components share. */
+export declare function interactionContext(rt: ContextRuntime, plugin: Plugin, interaction: ComponentInteraction | ChatInputCommandInteraction, pass: GatePass): {
+    plugin: string;
+    guildId: string | null;
+    userId: string;
+    config: import("..").ConfigOf<Readonly<Record<string, import("..").Field<unknown>>>>;
+    configIssues: readonly import("..").Issue[];
+    level: number;
+    branding: import("..").Branding;
+    premium: PremiumAccess;
+    log: import("..").FrameworkLogger;
+    customId: (handler: string, ...args: string[]) => string;
+    replyPrivately: (content: string) => Promise<boolean>;
+    useCooldown: (key: string, ms: number) => number | null;
+};
+export declare function lifecycleContext(rt: ContextRuntime, plugin: Plugin): LifecycleContext;
+export declare function eventContext(rt: ContextRuntime, plugin: Plugin, client: Client): EventContext;

@@ -63,6 +63,8 @@ interface BaseContext<S extends ConfigSchema> {
   customId(handler: string, ...args: string[]): string;
   /** Answer privately without throwing (reply, edit or follow-up as the interaction allows). */
   replyPrivately(content: string): Promise<boolean>;
+  /** See LifecycleContext.useCooldown. */
+  useCooldown(key: string, ms: number): number | null;
 }
 
 export interface CommandContext<S extends ConfigSchema = ConfigSchema> extends BaseContext<S> {
@@ -86,6 +88,26 @@ export interface LifecycleContext<S extends ConfigSchema = ConfigSchema> {
   config(guildId: string | null): Promise<ConfigOf<S>>;
   /** Save part of a guild's config; throws ConfigValidationError when the values don't fit the schema. */
   setConfig(guildId: string, patch: Partial<ConfigOf<S>>): Promise<ConfigOf<S>>;
+  /**
+   * Whether this plugin is on for a guild: enabled bot-wide and not turned off
+   * in that guild. Event handlers use it, since events aren't filtered for them.
+   */
+  enabledIn(guildId: string | null): Promise<boolean>;
+  /**
+   * A cooldown of the plugin's own, e.g. one XP grant per user per minute.
+   * Returns null and starts the cooldown when `key` is free, otherwise the
+   * whole seconds left. Keys are kept per plugin, so two plugins never share one.
+   */
+  useCooldown(key: string, ms: number): number | null;
+}
+
+/** What onConfigChange receives after a guild's config for the plugin was saved. */
+export interface ConfigChange<S extends ConfigSchema = ConfigSchema> {
+  readonly guildId: string;
+  readonly values: ConfigOf<S>;
+  readonly previous: ConfigOf<S>;
+  /** The keys whose value differs between `previous` and `values`. Never empty. */
+  readonly changed: readonly (keyof ConfigOf<S> & string)[];
 }
 
 export interface EventContext<S extends ConfigSchema = ConfigSchema> extends LifecycleContext<S> {
@@ -155,9 +177,19 @@ export interface PluginDefinition<S extends ConfigSchema = ConfigSchema> {
   readonly components?: readonly ComponentDefinition<S>[];
   readonly events?: PluginEvents<S>;
   readonly meta?: Meta;
+  /** Names of plugins this one needs. They load and get ready before it, and unload after it. */
+  readonly dependsOn?: readonly string[];
+  /** False keeps the plugin on in every guild (a settings plugin, say). Default true. */
+  readonly canDisable?: boolean;
   onLoad?(ctx: LifecycleContext<S>): Promise<void> | void;
   onReady?(ctx: EventContext<S>): Promise<void> | void;
   onUnload?(ctx: LifecycleContext<S>): Promise<void> | void;
+  /** Runs after the plugin is turned back on bot-wide with enablePlugin(). */
+  onEnable?(ctx: LifecycleContext<S>): Promise<void> | void;
+  /** Runs after the plugin is turned off bot-wide with disablePlugin() and its event listeners are removed. */
+  onDisable?(ctx: LifecycleContext<S>): Promise<void> | void;
+  /** Runs after this framework saved a change to a guild's config for the plugin. Errors are logged, not thrown. */
+  onConfigChange?(ctx: LifecycleContext<S>, change: ConfigChange<S>): Promise<void> | void;
 }
 
 const PLUGIN = Symbol.for(`${FRAMEWORK_NAME}/plugin`);

@@ -7,7 +7,10 @@ discord.js interaction, and everything Discord offers stays available.
 What it gives a bot:
 
 - **Plugins** with commands, subcommands, buttons/menus/modals, client events
-  and load/ready/unload hooks, defined with `definePlugin`.
+  and lifecycle hooks, defined with `definePlugin`. Plugins can depend on
+  each other and are started and stopped in dependency order.
+- **Switches:** turn a plugin off for the whole bot without a restart, or let
+  a server turn it off for itself.
 - **Checked definitions.** Every problem in every plugin is reported in one
   error at startup. Nothing is skipped with a warning.
 - **Per-guild config** with a typed schema and defaults, read through a storage
@@ -22,7 +25,7 @@ What it gives a bot:
 - **Fork-friendly settings:** the bot name, customId prefix, Premium checks,
   owner ids and every member-facing message are options.
 
-Status: 0.1.0. The API may still change before 1.0; the
+Status: 0.2.0. The API may still change before 1.0; the
 [changelog](./CHANGELOG.md) says when it does. MIT licensed.
 
 ## Install
@@ -31,7 +34,7 @@ The package isn't on npm. Install it from a release tag on GitHub (the tag
 carries a compiled `dist/`, so nothing is built on install):
 
 ```bash
-npm install discord.js github:watispro1/MythicalPluginMk3#v0.1.0
+npm install discord.js github:watispro1/MythicalPluginMk3#v0.2.0
 ```
 
 or in `package.json`:
@@ -39,7 +42,7 @@ or in `package.json`:
 ```json
 "dependencies": {
   "discord.js": "^14.28.1",
-  "mythicalpluginmk3": "github:watispro1/MythicalPluginMk3#v0.1.0"
+  "mythicalpluginmk3": "github:watispro1/MythicalPluginMk3#v0.2.0"
 }
 ```
 
@@ -165,8 +168,9 @@ export const greetPlugin = definePlugin({
 });
 ```
 
-Before a handler runs, the framework checks, in order: guild-only, the
-member's level, Premium, the button owner, then the cooldown. The first check
+Before a handler runs, the framework checks, in order: guild-only, whether
+the plugin is switched on (bot-wide, then in the server), the member's level,
+Premium, the button owner, then the cooldown. The first check
 that fails answers the member privately and the handler is not called. A
 cooldown slot is given back when the handler throws.
 
@@ -183,7 +187,22 @@ Commands get `CommandContext`, components get `ComponentContext`:
 | `premium` | `isPremium()` and `limit(key, free)` from the host's Premium hooks. |
 | `customId(handler, ...args)` | A customId for one of this plugin's components. |
 | `replyPrivately(text)` | Reply, edit or follow up as the interaction allows; never throws; never pings. |
+| `useCooldown(key, ms)` | A cooldown the plugin keeps itself: `null` when free (and starts it), else seconds left. |
 | `args`, `version` | Components only: the customId arguments and the version it was made with. |
+
+Lifecycle and event handlers get `LifecycleContext` / `EventContext`, with
+`config(guildId)`, `setConfig(guildId, patch)`, `enabledIn(guildId)`,
+`useCooldown(key, ms)` and, for events, `client`.
+
+## Dependencies, switches and config hooks
+
+These are covered in [docs/plugins.md](./docs/plugins.md):
+
+- `dependsOn` and the order hooks run in.
+- `disablePlugin` / `enablePlugin` for the whole bot, and
+  `setPluginEnabledIn` for one server (`canDisable: false` opts out).
+- `onConfigChange`, the `overrideConfig` option, `reservedCommands` and
+  `useCooldown`.
 
 ## Config
 
@@ -220,41 +239,18 @@ interface ConfigStore {
 ```
 
 - `MemoryConfigStore` keeps everything in a Map (tests, single-process bots).
-- `MongoConfigStore` keeps one document per guild and plugin:
-  `{ guildId, plugin, values, updatedAt }`, unique on `{ guildId, plugin }`.
-  It takes a small collection interface; with Mongoose, wrap the model so
-  `findOne` returns a plain object:
-
-```ts
-const store = new MongoConfigStore({
-  findOne: (filter) => Model.findOne(filter).select("values").lean<{ values?: unknown }>().exec(),
-  updateOne: (filter, update, options) => Model.updateOne(filter, update, options).exec(),
-  deleteMany: (filter) => Model.deleteMany(filter).exec(),
-});
-```
+- `MongoConfigStore` keeps one document per guild and plugin. See
+  [docs/storage.md](./docs/storage.md) for using it with Mongoose, caching
+  across several processes, and writing an adapter for another database.
 
 Both stores reject guild ids that aren't snowflakes and plugin keys that
-aren't plugin names before anything reaches the database.
-
-Reads are cached for `configCacheTtlMs` (60 seconds by default). Concurrent
-reads of one key share a single store call, and a write clears the key at
-once. Writes and resets for one guild run one after another, so a reset can't
-be undone by a save that was already on its way. When several processes share
-a database, call `framework.config.invalidate(guildId)` after another process
-changes a guild's config, or lower the TTL; a read still in flight when you
-invalidate can't put its older value back in the cache.
+aren't plugin names before anything reaches the database. Reads are cached
+for `configCacheTtlMs` (60 seconds by default) and a write clears the cache
+for that key at once.
 
 To delete everything a guild stored (for example when the bot leaves or an
 owner asks), call `framework.config.reset(guildId)`. It removes every plugin's
-config and the permission overrides, and clears the cache.
-
-### Writing your own adapter
-
-Anything that implements the three calls works: SQLite, Postgres, Redis, a
-JSON file. Call `assertStoreKey(guildId, plugin)` at the top of each method so
-bad ids never reach your database, and copy values in and out so callers can't
-mutate what is stored. `test/storage.test.ts` shows the behaviour the
-framework expects.
+config, the permission overrides and the plugin switches, and clears the cache.
 
 `onConfigReadError` decides what happens when a plugin's config can't be read
 during an interaction: `"throw"` (default) fails it; `"defaults"` runs the
@@ -376,7 +372,7 @@ welcome back as pull requests; see [CONTRIBUTING.md](./CONTRIBUTING.md).
 | --- | --- |
 | `DefinitionError` | Invalid options or plugins; `issues` lists each one with its path. |
 | `ConfigValidationError` | A config or override patch was rejected; nothing was saved. |
-| `LifecycleError` | One or more `onLoad`/`onReady`/`onUnload` hooks threw; the others still ran. |
+| `LifecycleError` | One or more lifecycle hooks threw (or were skipped because a dependency failed); the others still ran. |
 | `FrameworkError` | Base class; `code` says what happened (`custom_id_too_long`, `unknown_component`, ...). |
 
 ## Development

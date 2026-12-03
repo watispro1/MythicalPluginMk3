@@ -238,3 +238,15 @@ test("store errors reach the caller instead of being swallowed", async () => {
   const broken = { load: () => Promise.reject(new Error("db down")), save: () => Promise.resolve(), remove: () => Promise.resolve(0) };
   await assert.rejects(new ConfigService(broken).get(GUILD, "info", schema), /db down/);
 });
+
+test("update returns the previous config, and a patch function sees every earlier queued write", async () => {
+  const service = new ConfigService(new MemoryConfigStore());
+  const first = await service.update(GUILD, "info", schema, { limit: 4 });
+  assert.deepEqual(first.previous, { enabled: false, limit: 3 });
+  assert.deepEqual(first.values, { enabled: false, limit: 4 });
+  const bump = (current: { readonly limit: number }) => ({ limit: current.limit + 1 });
+  await Promise.all([service.update(GUILD, "info", schema, bump), service.update(GUILD, "info", schema, bump)]);
+  assert.equal((await service.get(GUILD, "info", schema)).values.limit, 6, "neither increment is lost");
+  await assert.rejects(service.update(GUILD, "info", schema, () => ({ limit: 99 })), ConfigValidationError);
+  assert.equal((await service.get(GUILD, "info", schema)).values.limit, 6, "a rejected function patch saves nothing");
+});

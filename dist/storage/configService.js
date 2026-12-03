@@ -43,17 +43,30 @@ class ConfigService {
      * ConfigValidationError (and saves nothing) when any key is unknown or invalid.
      */
     async set(guildId, plugin, schema, patch) {
-        const checked = (0, resolve_1.checkPatch)(schema, patch);
-        if (checked.issues.length)
-            throw new errors_1.ConfigValidationError(plugin, checked.issues);
+        return (await this.update(guildId, plugin, schema, patch)).values;
+    }
+    /**
+     * Like set(), and also returns the config as it was just before this save.
+     * `patch` may be a function of the current config; it runs in the guild's
+     * write queue, so a read-modify-write can't lose a concurrent update.
+     */
+    async update(guildId, plugin, schema, patch) {
+        if (typeof patch !== "function") {
+            const early = (0, resolve_1.checkPatch)(schema, patch);
+            if (early.issues.length)
+                throw new errors_1.ConfigValidationError(plugin, early.issues);
+        }
         return this.serialize(guildId, async () => {
-            const current = (0, resolve_1.resolveConfig)(schema, await this.load(guildId, plugin)).values;
-            const next = { ...current, ...checked.values };
+            const previous = (0, resolve_1.resolveConfig)(schema, await this.load(guildId, plugin)).values;
+            const checked = (0, resolve_1.checkPatch)(schema, typeof patch === "function" ? patch(previous) : patch);
+            if (checked.issues.length)
+                throw new errors_1.ConfigValidationError(plugin, checked.issues);
+            const next = { ...previous, ...checked.values };
             this.invalidate(guildId, plugin);
             await this.store.save(guildId, plugin, next);
             // Again after the save: a read that started while it was in flight may have loaded the old value.
             this.invalidate(guildId, plugin);
-            return Object.freeze(next);
+            return { values: Object.freeze(next), previous };
         });
     }
     /**

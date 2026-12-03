@@ -16,6 +16,8 @@ export interface Messages {
   notYours(label: string): string;
   staleComponent(): string;
   failed(errorId: string): string;
+  /** The plugin is turned off: everywhere ("bot") or in this server ("guild"). */
+  pluginDisabled(label: string, scope: "bot" | "guild"): string;
 }
 
 export const DEFAULT_MESSAGES: Messages = {
@@ -27,7 +29,24 @@ export const DEFAULT_MESSAGES: Messages = {
   notYours: (label) => `These buttons belong to whoever ran ${label}. Run it yourself to get your own.`,
   staleComponent: () => "That button or menu is from an older version and no longer works. Run the command again to get a fresh one.",
   failed: (errorId) => `Something went wrong. Error ID: ${errorId}`,
+  pluginDisabled: (label, scope) => (scope === "guild" ? `${label} is turned off in this server.` : `${label} is turned off right now.`),
 };
+
+export interface ConfigOverrideInput {
+  readonly guildId: string;
+  readonly plugin: string;
+  /** The guild's stored config, already checked against the schema. */
+  readonly values: Readonly<Record<string, unknown>>;
+}
+
+/**
+ * Changes a guild's config as plugins see it, without saving anything: cap a
+ * limit for guilds without Premium, or force a setting for one server. Return
+ * the keys to replace, or nothing to leave the config as it is.
+ */
+export type ConfigOverrideHook = (
+  input: ConfigOverrideInput,
+) => Readonly<Record<string, unknown>> | null | undefined | void | Promise<Readonly<Record<string, unknown>> | null | undefined | void>;
 
 export interface FrameworkOptions {
   readonly branding: Branding;
@@ -50,6 +69,15 @@ export interface FrameworkOptions {
   /** User ids that always have the developer level. */
   readonly botOwnerIds?: readonly string[];
   readonly premium?: PremiumHooks;
+  /**
+   * Called on every guild config read. What it returns is checked against the
+   * plugin's schema; keys that don't fit are dropped and listed in configIssues.
+   */
+  readonly overrideConfig?: ConfigOverrideHook;
+  /** Plugins that start turned off; enablePlugin() turns them on. */
+  readonly disabledPlugins?: readonly string[];
+  /** Command names the host bot registers itself, so a plugin can't take one by mistake. */
+  readonly reservedCommands?: readonly string[];
   readonly messages?: Partial<Messages>;
   readonly logger?: FrameworkLogger;
   /** Called after an unhandled error, when the framework itself answers the interaction. */
@@ -68,6 +96,9 @@ export interface ResolvedOptions {
   readonly levelRules: LevelRules;
   readonly botOwnerIds: readonly string[];
   readonly premium: PremiumHooks | null;
+  readonly overrideConfig: ConfigOverrideHook | null;
+  readonly disabledPlugins: readonly string[];
+  readonly reservedCommands: readonly string[];
   readonly messages: Messages;
   readonly logger: FrameworkLogger;
   readonly onError: ((error: unknown, info: { errorId: string; where: string }) => void) | null;
@@ -96,6 +127,11 @@ export function resolveOptions(options: FrameworkOptions): ResolvedOptions {
   const cooldown = options.defaultCooldownMs ?? 0;
   if (!Number.isInteger(cooldown) || cooldown < 0) issues.push({ path: "defaultCooldownMs", message: "must be a whole number, 0 or more" });
   if (options.botOwnerIds?.some((id) => !/^\d{17,20}$/.test(id))) issues.push({ path: "botOwnerIds", message: "must be Discord user ids" });
+  if (options.overrideConfig !== undefined && typeof options.overrideConfig !== "function") issues.push({ path: "overrideConfig", message: "must be a function" });
+  for (const key of ["disabledPlugins", "reservedCommands"] as const) {
+    const list: unknown = options[key];
+    if (list !== undefined && (!Array.isArray(list) || list.some((v) => typeof v !== "string"))) issues.push({ path: key, message: "must be a list of names" });
+  }
   if (issues.length) throw new DefinitionError("Framework options are invalid", issues);
 
   return {
@@ -108,6 +144,9 @@ export function resolveOptions(options: FrameworkOptions): ResolvedOptions {
     levelRules: options.levelRules ?? DEFAULT_LEVEL_RULES,
     botOwnerIds: Object.freeze([...(options.botOwnerIds ?? [])]),
     premium: options.premium ?? null,
+    overrideConfig: options.overrideConfig ?? null,
+    disabledPlugins: Object.freeze([...(options.disabledPlugins ?? [])]),
+    reservedCommands: Object.freeze([...(options.reservedCommands ?? [])]),
     messages: { ...DEFAULT_MESSAGES, ...options.messages },
     logger: options.logger ?? SILENT,
     onError: options.onError ?? null,

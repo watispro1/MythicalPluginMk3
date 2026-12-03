@@ -6,6 +6,7 @@ exports.validateRegistry = validateRegistry;
 const types_1 = require("./types");
 const customId_1 = require("./customId");
 const permissions_1 = require("./permissions");
+const dependencies_1 = require("./dependencies");
 /** Discord's rule for command and option names, restricted to lowercase. */
 exports.COMMAND_NAME = /^[-_\p{Ll}\p{N}]{1,32}$/u;
 exports.PLUGIN_NAME = /^[a-z][a-z0-9-]{0,31}$/;
@@ -121,28 +122,52 @@ function validatePlugin(plugin) {
         if (typeof handler !== "function")
             issues.push({ path: `${path} > event ${event}`, message: "handler must be a function" });
     }
-    for (const hook of ["onLoad", "onReady", "onUnload"]) {
+    for (const hook of ["onLoad", "onReady", "onUnload", "onEnable", "onDisable", "onConfigChange"]) {
         if (def[hook] !== undefined && typeof def[hook] !== "function")
             issues.push({ path: `${path} > ${hook}`, message: "must be a function" });
     }
-    return issues;
-}
-/** Problems that only show across plugins: two plugins with one name, or one command name in two plugins. */
-function validateRegistry(plugins) {
-    const issues = [];
-    const pluginNames = new Set();
-    const commandOwners = new Map();
-    for (const plugin of plugins) {
-        if (pluginNames.has(plugin.name))
-            issues.push({ path: `plugin ${plugin.name}`, message: "another plugin already uses this name" });
-        pluginNames.add(plugin.name);
-        for (const command of plugin.definition.commands ?? []) {
-            const owner = commandOwners.get(command.name);
-            if (owner)
-                issues.push({ path: `plugin ${plugin.name} > command ${command.name}`, message: `already defined by plugin ${owner}` });
-            else
-                commandOwners.set(command.name, plugin.name);
+    if (def.dependsOn !== undefined) {
+        const deps = def.dependsOn;
+        if (!Array.isArray(deps) || deps.some((d) => typeof d !== "string" || !exports.PLUGIN_NAME.test(d))) {
+            issues.push({ path: `${path} > dependsOn`, message: "must be a list of plugin names" });
+        }
+        else if (deps.includes(def.name)) {
+            issues.push({ path: `${path} > dependsOn`, message: "a plugin can't depend on itself" });
         }
     }
+    if (def.canDisable !== undefined && typeof def.canDisable !== "boolean")
+        issues.push({ path: `${path} > canDisable`, message: "must be true or false" });
+    return issues;
+}
+/**
+ * Problems that only show across plugins: one name used by two plugins, one
+ * command name in two plugins or in a plugin and the host bot, and missing or
+ * circular dependencies. Duplicates name both sources.
+ */
+function validateRegistry(plugins, reservedCommands = []) {
+    const issues = [];
+    const pluginAt = new Map();
+    const commandOwners = new Map();
+    const reserved = new Set(reservedCommands);
+    for (const [index, plugin] of plugins.entries()) {
+        const first = pluginAt.get(plugin.name);
+        if (first !== undefined) {
+            issues.push({ path: `plugin ${plugin.name}`, message: `the name is used by entries ${first + 1} and ${index + 1} of the plugin list` });
+            continue;
+        }
+        pluginAt.set(plugin.name, index);
+        for (const command of plugin.definition.commands ?? []) {
+            const where = `plugin ${plugin.name} > command ${command.name}`;
+            const owner = commandOwners.get(command.name);
+            if (owner)
+                issues.push({ path: where, message: `/${command.name} is defined by both plugin ${owner} and plugin ${plugin.name}` });
+            else
+                commandOwners.set(command.name, plugin.name);
+            if (reserved.has(command.name))
+                issues.push({ path: where, message: `/${command.name} is defined by plugin ${plugin.name} and by the host bot (reservedCommands)` });
+        }
+    }
+    if (!issues.length)
+        issues.push(...(0, dependencies_1.orderPlugins)(plugins).issues);
     return issues;
 }

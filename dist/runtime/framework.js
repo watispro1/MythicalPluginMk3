@@ -12,7 +12,10 @@ const reply_1 = require("../reply");
 const configService_1 = require("../storage/configService");
 const schema_1 = require("../config/schema");
 const gates_1 = require("./gates");
+const contexts_1 = require("./contexts");
+const lifecycle_1 = require("./lifecycle");
 const options_1 = require("./options");
+const pluginState_1 = require("./pluginState");
 /** One running instance: the plugins, their config, and the dispatch for commands, components and events. */
 class Framework {
     options;
@@ -21,10 +24,24 @@ class Framework {
     cooldowns = new cooldowns_1.CooldownTracker();
     listeners = [];
     client = null;
+    attached = false;
+    disabled;
     constructor(options) {
         this.options = (0, options_1.resolveOptions)(options);
-        this.registry = new registry_1.PluginRegistry(options.plugins);
+        this.registry = new registry_1.PluginRegistry(options.plugins, { reservedCommands: this.options.reservedCommands });
         this.config = new configService_1.ConfigService(this.options.store, { ttlMs: this.options.configCacheTtlMs });
+        this.disabled = new Set(this.options.disabledPlugins);
+        const issues = [];
+        for (const name of this.disabled) {
+            if (!this.registry.get(name))
+                issues.push({ path: "disabledPlugins", message: `no plugin named "${name}"` });
+            for (const dependent of this.registry.dependents(name)) {
+                if (!this.disabled.has(dependent))
+                    issues.push({ path: "disabledPlugins", message: `plugin ${dependent} depends on ${name}, so it has to start turned off too` });
+            }
+        }
+        if (issues.length)
+            throw new errors_1.DefinitionError("Framework options are invalid", issues);
     }
     /** The builder for one of this framework's commands (for hosts that register through their own loader). */
     commandBuilder(name) {
@@ -60,13 +77,68 @@ class Framework {
             throw new errors_1.FrameworkError("unknown_component", `Plugin ${plugin} has no component "${handler}"`);
         return (0, customId_1.encodeCustomId)(this.options.customIdPrefix, plugin, handler, entry.component.version, args);
     }
+    /** A guild's config for a plugin as its handlers see it (overrideConfig applied). */
     async pluginConfig(plugin, guildId) {
-        const p = this.mustGet(plugin);
-        return (await this.config.get(guildId, p.name, p.definition.config ?? {})).values;
+        return (await (0, pluginState_1.effectiveConfig)(this, this.mustGet(plugin), guildId)).values;
     }
+    /** Save part of a guild's config and run the plugin's onConfigChange. Returns what was saved, before overrideConfig. */
     async setPluginConfig(plugin, guildId, patch) {
+        return this.saveConfig(this.mustGet(plugin), guildId, patch);
+    }
+    isPluginEnabled(name) {
+        return !this.disabled.has(this.mustGet(name).name);
+    }
+    /**
+     * Turn a plugin off for the whole bot, without a restart: its event
+     * listeners come off, its commands and components answer with the
+     * pluginDisabled message, then onDisable runs. Refused while an enabled
+     * plugin depends on it. Returns false when it was already off.
+     */
+    async disablePlugin(name) {
+        const plugin = this.mustGet(name);
+        if (this.disabled.has(plugin.name))
+            return false;
+        const users = this.registry.dependents(plugin.name).filter((d) => !this.disabled.has(d));
+        if (users.length)
+            throw new errors_1.FrameworkError("plugin_in_use", `Plugin ${plugin.name} can't be turned off while ${users.join(", ")} depend${users.length === 1 ? "s" : ""} on it`);
+        this.disabled.add(plugin.name);
+        this.detach((l) => l.plugin === plugin.name);
+        await (0, lifecycle_1.runStage)([plugin], "onDisable", (p) => p.definition.onDisable?.((0, contexts_1.lifecycleContext)(this, p)), { skipDependents: false });
+        return true;
+    }
+    /** Turn a plugin back on: listeners return if the framework is attached, then onEnable runs. Returns false when it was already on. */
+    async enablePlugin(name) {
+        const plugin = this.mustGet(name);
+        if (!this.disabled.has(plugin.name))
+            return false;
+        const off = this.registry.dependencies(plugin.name).filter((d) => this.disabled.has(d));
+        if (off.length)
+            throw new errors_1.FrameworkError("dependency_disabled", `Plugin ${plugin.name} needs ${off.join(", ")}, which ${off.length === 1 ? "is" : "are"} turned off`);
+        this.disabled.delete(plugin.name);
+        if (this.attached && this.client)
+            this.attachEvents(plugin, this.client);
+        await (0, lifecycle_1.runStage)([plugin], "onEnable", (p) => p.definition.onEnable?.((0, contexts_1.lifecycleContext)(this, p)), { skipDependents: false });
+        return true;
+    }
+    /** Whether a plugin is on in a guild: on bot-wide and not turned off there. */
+    async pluginEnabledIn(plugin, guildId) {
         const p = this.mustGet(plugin);
-        return this.config.set(guildId, p.name, p.definition.config ?? {}, patch);
+        return !this.disabled.has(p.name) && !(await (0, pluginState_1.disabledInGuild)(this, p, guildId));
+    }
+    /** The plugins a guild turned off. */
+    async disabledPluginsIn(guildId) {
+        return (await this.config.get(guildId, pluginState_1.PLUGINS_STORE_KEY, pluginState_1.pluginSwitchSchema)).values.disabled;
+    }
+    /** Turn a plugin off or back on in one guild. Throws for a plugin with canDisable: false. */
+    async setPluginEnabledIn(plugin, guildId, enabled) {
+        const p = this.mustGet(plugin);
+        if (!enabled && p.definition.canDisable === false)
+            throw new errors_1.FrameworkError("cannot_disable", `Plugin ${p.name} can't be turned off in a guild`);
+        const saved = await this.config.update(guildId, pluginState_1.PLUGINS_STORE_KEY, pluginState_1.pluginSwitchSchema, (current) => {
+            const others = current.disabled.filter((n) => n !== p.name);
+            return { disabled: enabled ? others : [...others, p.name] };
+        });
+        return saved.values.disabled;
     }
     async permissionOverrides(guildId) {
         return (await this.config.get(guildId, permissions_1.PERMISSIONS_STORE_KEY, permissions_1.permissionOverrideSchema)).values;
@@ -97,7 +169,7 @@ class Framework {
         });
         if (!pass)
             return true;
-        const ctx = { ...this.baseContext(resolved.plugin, interaction, pass), interaction, commandPath: resolved.path };
+        const ctx = { ...(0, contexts_1.interactionContext)(this, resolved.plugin, interaction, pass), interaction, commandPath: resolved.path };
         const run = resolved.subcommand ? resolved.subcommand.run.bind(resolved.subcommand) : resolved.command.run?.bind(resolved.command);
         await this.guarded(pass, () => (run ? run(ctx) : Promise.resolve()));
         return true;
@@ -135,7 +207,7 @@ class Framework {
         });
         if (!pass)
             return true;
-        const ctx = { ...this.baseContext(entry.plugin, interaction, pass), interaction, args: parsed.args, version: parsed.version };
+        const ctx = { ...(0, contexts_1.interactionContext)(this, entry.plugin, interaction, pass), interaction, args: parsed.args, version: parsed.version };
         await this.guarded(pass, () => component.run(ctx));
         return true;
     }
@@ -157,59 +229,77 @@ class Framework {
             return false;
         const resolved = this.registry.resolve(interaction.commandName, interaction.options.getSubcommand(false));
         const level = resolved?.subcommand?.level ?? entry.command.level;
-        const allowed = resolved !== null && (await (0, gates_1.levelAllows)(this, interaction, resolved.path, level));
+        const allowed = resolved !== null &&
+            !this.disabled.has(entry.plugin.name) &&
+            !(await (0, gates_1.readOrDefault)(this, `plugin switches for guild ${String(interaction.guildId)}`, () => (0, pluginState_1.disabledInGuild)(this, entry.plugin, interaction.guildId), false)) &&
+            (await (0, gates_1.levelAllows)(this, interaction, resolved.path, level));
         if (!allowed) {
             await interaction.respond([]).catch((error) => this.options.logger.debug("Autocomplete answer failed:", error));
             return true;
         }
         const schema = entry.plugin.definition.config ?? {};
-        const config = await (0, gates_1.readOrDefault)(this, `config for plugin ${entry.plugin.name}`, () => this.config.get(interaction.guildId, entry.plugin.name, schema), {
+        const config = await (0, gates_1.readOrDefault)(this, `config for plugin ${entry.plugin.name}`, () => (0, pluginState_1.effectiveConfig)(this, entry.plugin, interaction.guildId), {
             values: (0, schema_1.defaultsOf)(schema),
             issues: [],
         });
         await entry.command.autocomplete(interaction, { config: config.values });
         return true;
     }
-    /** Listen on a client: plugin events always, and interactions too unless the host routes them itself. */
+    /** Listen on a client: events of enabled plugins always, and interactions too unless the host routes them itself. */
     attach(client, options = {}) {
-        if (this.listeners.length)
+        if (this.attached)
             throw new errors_1.FrameworkError("already_attached", "attach() was already called; call unload() first");
+        this.attached = true;
         this.client = client;
-        for (const plugin of this.registry.plugins) {
-            for (const [event, handler] of Object.entries(plugin.definition.events ?? {})) {
-                if (typeof handler !== "function")
-                    continue;
-                const ctx = this.eventContext(plugin, client);
-                const fn = (...args) => {
-                    Promise.resolve()
-                        .then(() => handler(ctx, ...args))
-                        .catch((error) => this.options.logger.error(`Plugin ${plugin.name} failed handling ${event}:`, error));
-                };
-                client.on(event, fn);
-                this.listeners.push({ event: event, fn });
-            }
-        }
+        for (const plugin of this.registry.plugins)
+            if (!this.disabled.has(plugin.name))
+                this.attachEvents(plugin, client);
         if (options.interactions) {
             const fn = (interaction) => void this.onInteraction(interaction);
             client.on("interactionCreate", fn);
-            this.listeners.push({ event: "interactionCreate", fn });
+            this.listeners.push({ plugin: null, event: "interactionCreate", fn });
         }
     }
-    /** Run every plugin's onLoad. Throws LifecycleError naming each plugin that failed. */
+    /**
+     * Run every plugin's onLoad, dependencies first. A plugin whose dependency
+     * failed is skipped. Throws LifecycleError naming each plugin that failed or
+     * was skipped.
+     */
     async load() {
-        await this.lifecycle("onLoad", (p) => p.definition.onLoad?.(this.lifecycleContext(p)));
+        await (0, lifecycle_1.runStage)(this.registry.plugins, "onLoad", (p) => p.definition.onLoad?.((0, contexts_1.lifecycleContext)(this, p)), { skipDependents: true });
     }
     async ready(client) {
         this.client = client;
-        await this.lifecycle("onReady", (p) => p.definition.onReady?.(this.eventContext(p, client)));
+        await (0, lifecycle_1.runStage)(this.registry.plugins, "onReady", (p) => p.definition.onReady?.((0, contexts_1.eventContext)(this, p, client)), { skipDependents: true });
     }
-    /** Remove listeners, then run every onUnload. */
+    /** Remove every listener, then run every onUnload, dependents before the plugins they need. */
     async unload() {
-        if (this.client)
-            for (const l of this.listeners)
-                this.client.off(l.event, l.fn);
-        this.listeners = [];
-        await this.lifecycle("onUnload", (p) => p.definition.onUnload?.(this.lifecycleContext(p)));
+        this.detach(() => true);
+        this.attached = false;
+        await (0, lifecycle_1.runStage)([...this.registry.plugins].reverse(), "onUnload", (p) => p.definition.onUnload?.((0, contexts_1.lifecycleContext)(this, p)), { skipDependents: false });
+    }
+    attachEvents(plugin, client) {
+        for (const [event, handler] of Object.entries(plugin.definition.events ?? {})) {
+            if (typeof handler !== "function")
+                continue;
+            const ctx = (0, contexts_1.eventContext)(this, plugin, client);
+            const fn = (...args) => {
+                Promise.resolve()
+                    .then(() => handler(ctx, ...args))
+                    .catch((error) => this.options.logger.error(`Plugin ${plugin.name} failed handling ${event}:`, error));
+            };
+            client.on(event, fn);
+            this.listeners.push({ plugin: plugin.name, event: event, fn });
+        }
+    }
+    detach(which) {
+        const client = this.client;
+        this.listeners = this.listeners.filter((l) => {
+            if (!which(l))
+                return true;
+            client?.off(l.event, l.fn);
+            return false;
+        });
     }
     async onInteraction(interaction) {
         if (interaction.isChatInputCommand())
@@ -240,53 +330,20 @@ class Framework {
             return true;
         }
     }
-    premiumAccess(guildId) {
-        const hooks = this.options.premium;
-        return {
-            isPremium: async () => (guildId && hooks ? hooks.isPremium(guildId) : false),
-            limit: async (key, free) => (guildId && hooks?.limit ? hooks.limit(guildId, key, free) : free),
-        };
-    }
-    baseContext(plugin, interaction, pass) {
-        return {
-            plugin: plugin.name,
-            guildId: interaction.guildId,
-            userId: interaction.user.id,
-            config: pass.config.values,
-            configIssues: pass.config.issues,
-            level: pass.level,
-            branding: this.options.branding,
-            premium: this.premiumAccess(interaction.guildId),
-            log: this.options.logger,
-            customId: (handler, ...args) => this.customId(plugin.name, handler, ...args),
-            replyPrivately: (content) => (0, reply_1.safeReply)(interaction, content),
-        };
-    }
-    lifecycleContext(plugin) {
+    async saveConfig(plugin, guildId, patch) {
         const schema = plugin.definition.config ?? {};
-        return {
-            plugin: plugin.name,
-            branding: this.options.branding,
-            log: this.options.logger,
-            config: async (guildId) => (await this.config.get(guildId, plugin.name, schema)).values,
-            setConfig: (guildId, patch) => this.config.set(guildId, plugin.name, schema, patch),
-        };
-    }
-    eventContext(plugin, client) {
-        return { ...this.lifecycleContext(plugin), client };
-    }
-    async lifecycle(stage, run) {
-        const failures = [];
-        for (const plugin of this.registry.plugins) {
+        const { values, previous } = await this.config.update(guildId, plugin.name, schema, patch);
+        const changed = (0, lifecycle_1.changedKeys)(previous, values);
+        const def = plugin.definition;
+        if (def.onConfigChange && changed.length) {
             try {
-                await run(plugin);
+                await def.onConfigChange((0, contexts_1.lifecycleContext)(this, plugin), { guildId, values, previous, changed });
             }
             catch (error) {
-                failures.push({ plugin: plugin.name, error });
+                this.options.logger.error(`Plugin ${plugin.name} failed handling a config change in guild ${guildId}:`, error);
             }
         }
-        if (failures.length)
-            throw new errors_1.LifecycleError(stage, failures);
+        return values;
     }
     mustGet(name) {
         const plugin = this.registry.get(name);

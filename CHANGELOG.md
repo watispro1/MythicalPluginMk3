@@ -5,6 +5,70 @@ Notable changes to MythicalPluginMk3, newest first. The format follows
 [semver](https://semver.org). Before 1.0.0 a minor release may change the API;
 the changelog says when it does.
 
+## 0.2.0 (2026-12-02)
+
+Plugins can now depend on each other and be switched off at runtime, bot-wide
+or per server. Nothing from 0.1.0 was removed; the changes in behaviour are
+listed under Changed.
+
+### Added
+- `dependsOn` on a plugin. The registry orders plugins so dependencies come
+  first, and reports unknown dependencies, self-dependencies and cycles (with
+  the cycle spelled out) in the startup `DefinitionError`. `registry.dependencies()`
+  and `registry.dependents()` answer who needs whom, and `orderPlugins` is
+  exported for hosts that want the order themselves.
+- `onLoad` and `onReady` skip a plugin whose dependency failed in the same
+  stage and list it in the `LifecycleError` as skipped (code
+  `dependency_failed`), instead of running it against a half-started
+  dependency.
+- `framework.disablePlugin(name)` and `enablePlugin(name)` turn a plugin off
+  and on without a restart. Its event listeners come off and go back on, its
+  commands and components answer with the new `pluginDisabled` message, and
+  the new `onDisable` / `onEnable` hooks run. Turning off a plugin that an
+  enabled plugin depends on is refused, and so is turning one on while its
+  dependency is off. `isPluginEnabled(name)` reads the state, and the
+  `disabledPlugins` option starts plugins off.
+- Per-server switches: `setPluginEnabledIn(plugin, guildId, enabled)`,
+  `pluginEnabledIn(plugin, guildId)` and `disabledPluginsIn(guildId)`, stored
+  under the reserved `_plugins` key next to the permission overrides. A plugin
+  with `canDisable: false` stays on everywhere. Commands, components and
+  autocomplete respect the switch; event handlers can check
+  `ctx.enabledIn(guildId)`.
+- `onConfigChange(ctx, { guildId, values, previous, changed })`, called after
+  this framework saves a config change that actually changed something.
+  Errors in it are logged; the save stands.
+- `overrideConfig` option: a hook that adjusts a guild's config as plugins see
+  it, without saving, for example to cap a limit for servers without Premium.
+  What it returns is checked against the schema; keys that don't fit are
+  dropped and listed in `configIssues`.
+- `reservedCommands` option: command names the host bot registers itself. A
+  plugin that uses one fails at startup with a message naming the plugin and
+  the host.
+- `ctx.useCooldown(key, ms)` on every context, for cooldowns a plugin keeps
+  itself (one XP grant per user per minute, say). Keys are kept apart per
+  plugin.
+- `ConfigService.update()`, which returns the previous config with the saved
+  one and accepts a function of the current config that runs in the guild's
+  write queue.
+
+### Changed
+- `onUnload` now runs in reverse dependency order (dependents first). With no
+  `dependsOn` this is the reverse of the plugin list, where 0.1.0 used the list
+  order.
+- Duplicate errors name both sides: `/ping is defined by both plugin one and
+  plugin two`, and a repeated plugin name gives the two positions in the plugin
+  list. Code that matched the old message text needs updating.
+- `pluginConfig()` and `ctx.config()` in lifecycle and event handlers return the
+  config with `overrideConfig` applied. `setPluginConfig()` and `ctx.setConfig()`
+  still return what was saved.
+- `Messages` has a new `pluginDisabled(label, scope)` entry. The `messages`
+  option takes a partial object, so existing options keep working; code that
+  builds a complete `Messages` object of its own has to add it.
+
+### Fixed
+- `attach()` refused a second call only when the first one had added a
+  listener; a framework whose plugins had no events could be attached twice.
+
 ## [0.1.0] - 2026-12-02
 
 First public release.

@@ -10,5 +10,9 @@ export declare const COMMAND_NAME: RegExp;
 export declare const PLUGIN_NAME: RegExp;
 /** Every problem in one plugin's definition. An empty list means it is valid. */
 export declare function validatePlugin(plugin: unknown): Issue[];
-/** Problems that only show across plugins: two plugins with one name, or one command name in two plugins. */
-export declare function validateRegistry(plugins: readonly Plugin[]): Issue[];
+/**
+ * Problems that only show across plugins: one name used by two plugins, one
+ * command name in two plugins or in a plugin and the host bot, and missing or
+ * circular dependencies. Duplicates name both sources.
+ */
+export declare function validateRegistry(plugins: readonly Plugin[], reservedCommands?: readonly string[]): Issue[];

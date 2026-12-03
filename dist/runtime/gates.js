@@ -5,14 +5,16 @@ exports.levelAllows = levelAllows;
 exports.passGates = passGates;
 /**
  * The checks every command and component goes through before its handler:
- * guild-only, permission level, Premium, button owner, then cooldown. The
- * first failing check answers the member privately and stops the run.
+ * guild-only, plugin switched on, permission level, Premium, button owner,
+ * then cooldown. The first failing check answers the member privately and
+ * stops the run.
  */
 const cooldowns_1 = require("../cooldowns");
 const permissions_1 = require("../permissions");
 const schema_1 = require("../config/schema");
 const reply_1 = require("../reply");
 const member_1 = require("./member");
+const pluginState_1 = require("./pluginState");
 async function readOrDefault(rt, what, read, fallback) {
     try {
         return await read();
@@ -59,11 +61,20 @@ async function passGates(rt, input) {
         await (0, reply_1.safeReply)(interaction, messages.guildOnly());
         return null;
     }
+    if (!rt.isPluginEnabled(plugin.name)) {
+        await (0, reply_1.safeReply)(interaction, messages.pluginDisabled(input.label, "bot"));
+        return null;
+    }
     const schema = plugin.definition.config ?? {};
-    const [config, overrides] = await Promise.all([
-        readOrDefault(rt, `config for plugin ${plugin.name}`, () => rt.config.get(guildId, plugin.name, schema), { values: (0, schema_1.defaultsOf)(schema), issues: [] }),
+    const [config, overrides, guildOff] = await Promise.all([
+        readOrDefault(rt, `config for plugin ${plugin.name}`, () => (0, pluginState_1.effectiveConfig)(rt, plugin, guildId), { values: (0, schema_1.defaultsOf)(schema), issues: [] }),
         readOverrides(rt, guildId),
+        readOrDefault(rt, `plugin switches for guild ${String(guildId)}`, () => (0, pluginState_1.disabledInGuild)(rt, plugin, guildId), false),
     ]);
+    if (guildOff) {
+        await (0, reply_1.safeReply)(interaction, messages.pluginDisabled(input.label, "guild"));
+        return null;
+    }
     if (!overrides) {
         await (0, reply_1.safeReply)(interaction, messages.permissionsUnavailable());
         return null;

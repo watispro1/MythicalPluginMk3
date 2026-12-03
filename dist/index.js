@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.isPlugin = exports.defineComponent = exports.defineCommand = exports.definePlugin = exports.DEFAULT_MESSAGES = exports.createFramework = exports.Framework = exports.registerCommands = exports.commandPayloads = exports.buildCommand = exports.PluginRegistry = exports.validateRegistry = exports.validatePlugin = exports.safeReply = exports.CUSTOM_ID_MAX = exports.parseCustomId = exports.encodeCustomId = exports.normalizeCooldown = exports.cooldownKey = exports.CooldownTracker = exports.levelValue = exports.describeLevel = exports.requiredLevel = exports.memberLevel = exports.permissionOverrideSchema = exports.PERMISSIONS_STORE_KEY = exports.DEFAULT_LEVEL_RULES = exports.LEVELS = exports.ConfigService = exports.MongoConfigStore = exports.MemoryConfigStore = exports.assertStoreKey = exports.checkPatch = exports.resolveConfig = exports.isUnsafeKey = exports.defaultsOf = exports.field = exports.formatIssues = exports.LifecycleError = exports.ConfigValidationError = exports.DefinitionError = exports.FrameworkError = exports.FRAMEWORK_VERSION = exports.FRAMEWORK_NAME = void 0;
+exports.isPlugin = exports.defineComponent = exports.defineCommand = exports.definePlugin = exports.pluginSwitchSchema = exports.PLUGINS_STORE_KEY = exports.DEFAULT_MESSAGES = exports.createFramework = exports.Framework = exports.registerCommands = exports.commandPayloads = exports.buildCommand = exports.orderPlugins = exports.PluginRegistry = exports.validateRegistry = exports.validatePlugin = exports.safeReply = exports.CUSTOM_ID_MAX = exports.parseCustomId = exports.encodeCustomId = exports.normalizeCooldown = exports.cooldownKey = exports.CooldownTracker = exports.levelValue = exports.describeLevel = exports.requiredLevel = exports.memberLevel = exports.permissionOverrideSchema = exports.PERMISSIONS_STORE_KEY = exports.DEFAULT_LEVEL_RULES = exports.LEVELS = exports.ConfigService = exports.MongoConfigStore = exports.MemoryConfigStore = exports.assertStoreKey = exports.checkPatch = exports.resolveConfig = exports.isUnsafeKey = exports.defaultsOf = exports.field = exports.formatIssues = exports.LifecycleError = exports.ConfigValidationError = exports.DefinitionError = exports.FrameworkError = exports.FRAMEWORK_VERSION = exports.FRAMEWORK_NAME = void 0;
 var meta_1 = require("./meta");
 Object.defineProperty(exports, "FRAMEWORK_NAME", { enumerable: true, get: function () { return meta_1.FRAMEWORK_NAME; } });
 Object.defineProperty(exports, "FRAMEWORK_VERSION", { enumerable: true, get: function () { return meta_1.FRAMEWORK_VERSION; } });
@@ -49,6 +49,8 @@ Object.defineProperty(exports, "validatePlugin", { enumerable: true, get: functi
 Object.defineProperty(exports, "validateRegistry", { enumerable: true, get: function () { return validate_1.validateRegistry; } });
 var registry_1 = require("./registry");
 Object.defineProperty(exports, "PluginRegistry", { enumerable: true, get: function () { return registry_1.PluginRegistry; } });
+var dependencies_1 = require("./dependencies");
+Object.defineProperty(exports, "orderPlugins", { enumerable: true, get: function () { return dependencies_1.orderPlugins; } });
 var registration_1 = require("./registration");
 Object.defineProperty(exports, "buildCommand", { enumerable: true, get: function () { return registration_1.buildCommand; } });
 Object.defineProperty(exports, "commandPayloads", { enumerable: true, get: function () { return registration_1.commandPayloads; } });
@@ -58,6 +60,9 @@ Object.defineProperty(exports, "Framework", { enumerable: true, get: function ()
 Object.defineProperty(exports, "createFramework", { enumerable: true, get: function () { return framework_1.createFramework; } });
 var options_1 = require("./runtime/options");
 Object.defineProperty(exports, "DEFAULT_MESSAGES", { enumerable: true, get: function () { return options_1.DEFAULT_MESSAGES; } });
+var pluginState_1 = require("./runtime/pluginState");
+Object.defineProperty(exports, "PLUGINS_STORE_KEY", { enumerable: true, get: function () { return pluginState_1.PLUGINS_STORE_KEY; } });
+Object.defineProperty(exports, "pluginSwitchSchema", { enumerable: true, get: function () { return pluginState_1.pluginSwitchSchema; } });
 var types_2 = require("./types");
 Object.defineProperty(exports, "definePlugin", { enumerable: true, get: function () { return types_2.definePlugin; } });
 Object.defineProperty(exports, "defineCommand", { enumerable: true, get: function () { return types_2.defineCommand; } });

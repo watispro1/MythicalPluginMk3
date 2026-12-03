@@ -1,0 +1,51 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.interactionContext = interactionContext;
+exports.lifecycleContext = lifecycleContext;
+exports.eventContext = eventContext;
+const reply_1 = require("../reply");
+function premiumAccess(rt, guildId) {
+    const hooks = rt.options.premium;
+    return {
+        isPremium: async () => (guildId && hooks ? hooks.isPremium(guildId) : false),
+        limit: async (key, free) => (guildId && hooks?.limit ? hooks.limit(guildId, key, free) : free),
+    };
+}
+function useCooldown(rt, plugin, key, ms) {
+    if (typeof key !== "string" || !key)
+        throw new TypeError("useCooldown needs a non-empty key");
+    if (!Number.isFinite(ms) || ms < 0)
+        throw new TypeError("useCooldown needs a duration in milliseconds, 0 or more");
+    return rt.cooldowns.reserve(`${plugin.name}#${key}`, ms);
+}
+/** The fields commands and components share. */
+function interactionContext(rt, plugin, interaction, pass) {
+    return {
+        plugin: plugin.name,
+        guildId: interaction.guildId,
+        userId: interaction.user.id,
+        config: pass.config.values,
+        configIssues: pass.config.issues,
+        level: pass.level,
+        branding: rt.options.branding,
+        premium: premiumAccess(rt, interaction.guildId),
+        log: rt.options.logger,
+        customId: (handler, ...args) => rt.customId(plugin.name, handler, ...args),
+        replyPrivately: (content) => (0, reply_1.safeReply)(interaction, content),
+        useCooldown: (key, ms) => useCooldown(rt, plugin, key, ms),
+    };
+}
+function lifecycleContext(rt, plugin) {
+    return {
+        plugin: plugin.name,
+        branding: rt.options.branding,
+        log: rt.options.logger,
+        config: (guildId) => rt.pluginConfig(plugin.name, guildId),
+        setConfig: (guildId, patch) => rt.setPluginConfig(plugin.name, guildId, patch),
+        enabledIn: (guildId) => rt.pluginEnabledIn(plugin.name, guildId),
+        useCooldown: (key, ms) => useCooldown(rt, plugin, key, ms),
+    };
+}
+function eventContext(rt, plugin, client) {
+    return { ...lifecycleContext(rt, plugin), client };
+}

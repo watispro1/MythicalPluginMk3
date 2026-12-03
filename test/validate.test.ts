@@ -79,8 +79,13 @@ test("the registry throws one error listing every plugin's problems", () => {
 test("the registry rejects a plugin name or command name used twice", () => {
   const one = plugin({ name: "one", commands: [{ name: "ping", description: "p", run }] });
   const two = plugin({ name: "two", commands: [{ name: "ping", description: "p", run }] });
-  assert.throws(() => new PluginRegistry([one, two]), /already defined by plugin one/);
-  assert.throws(() => new PluginRegistry([one, plugin({ name: "one" })]), /another plugin already uses this name/);
+  assert.throws(() => new PluginRegistry([one, two]), /plugin two > command ping: \/ping is defined by both plugin one and plugin two/);
+  assert.throws(() => new PluginRegistry([one, plugin({ name: "one" })]), /plugin one: the name is used by entries 1 and 2 of the plugin list/);
+  assert.throws(
+    () => new PluginRegistry([one], { reservedCommands: ["help", "ping"] }),
+    /\/ping is defined by plugin one and by the host bot \(reservedCommands\)/,
+  );
+  assert.doesNotThrow(() => new PluginRegistry([one], { reservedCommands: ["help"] }));
 });
 
 test("the registry resolves commands, subcommands and components", () => {

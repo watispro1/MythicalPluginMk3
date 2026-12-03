@@ -39,6 +39,15 @@ export declare class ConfigService {
      */
     set<S extends ConfigSchema>(guildId: string, plugin: string, schema: S, patch: Readonly<Record<string, unknown>>): Promise<ConfigOf<S>>;
     /**
+     * Like set(), and also returns the config as it was just before this save.
+     * `patch` may be a function of the current config; it runs in the guild's
+     * write queue, so a read-modify-write can't lose a concurrent update.
+     */
+    update<S extends ConfigSchema>(guildId: string, plugin: string, schema: S, patch: Readonly<Record<string, unknown>> | ((current: ConfigOf<S>) => Readonly<Record<string, unknown>>)): Promise<{
+        values: ConfigOf<S>;
+        previous: ConfigOf<S>;
+    }>;
+    /**
      * Drop stored config (one plugin or all) and its cache entries. Waits for
      * any save already queued for the guild, so that save can't bring the
      * config back afterwards.

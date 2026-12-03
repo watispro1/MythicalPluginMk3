@@ -15,6 +15,7 @@ exports.DEFAULT_MESSAGES = {
     notYours: (label) => `These buttons belong to whoever ran ${label}. Run it yourself to get your own.`,
     staleComponent: () => "That button or menu is from an older version and no longer works. Run the command again to get a fresh one.",
     failed: (errorId) => `Something went wrong. Error ID: ${errorId}`,
+    pluginDisabled: (label, scope) => (scope === "guild" ? `${label} is turned off in this server.` : `${label} is turned off right now.`),
 };
 const SILENT = { debug: () => undefined, info: () => undefined, warn: () => undefined, error: () => undefined };
 function defaultErrorId() {
@@ -41,6 +42,13 @@ function resolveOptions(options) {
         issues.push({ path: "defaultCooldownMs", message: "must be a whole number, 0 or more" });
     if (options.botOwnerIds?.some((id) => !/^\d{17,20}$/.test(id)))
         issues.push({ path: "botOwnerIds", message: "must be Discord user ids" });
+    if (options.overrideConfig !== undefined && typeof options.overrideConfig !== "function")
+        issues.push({ path: "overrideConfig", message: "must be a function" });
+    for (const key of ["disabledPlugins", "reservedCommands"]) {
+        const list = options[key];
+        if (list !== undefined && (!Array.isArray(list) || list.some((v) => typeof v !== "string")))
+            issues.push({ path: key, message: "must be a list of names" });
+    }
     if (issues.length)
         throw new errors_1.DefinitionError("Framework options are invalid", issues);
     return {
@@ -53,6 +61,9 @@ function resolveOptions(options) {
         levelRules: options.levelRules ?? permissions_1.DEFAULT_LEVEL_RULES,
         botOwnerIds: Object.freeze([...(options.botOwnerIds ?? [])]),
         premium: options.premium ?? null,
+        overrideConfig: options.overrideConfig ?? null,
+        disabledPlugins: Object.freeze([...(options.disabledPlugins ?? [])]),
+        reservedCommands: Object.freeze([...(options.reservedCommands ?? [])]),
         messages: { ...exports.DEFAULT_MESSAGES, ...options.messages },
         logger: options.logger ?? SILENT,
         onError: options.onError ?? null,

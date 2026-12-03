@@ -25,10 +25,12 @@ export { CooldownTracker, cooldownKey, normalizeCooldown, type Cooldown, type Co
 export { encodeCustomId, parseCustomId, CUSTOM_ID_MAX, type ParsedCustomId } from "./customId";
 export { safeReply, type Repliable } from "./reply";
 export { validatePlugin, validateRegistry } from "./validate";
-export { PluginRegistry, type ResolvedCommand } from "./registry";
+export { PluginRegistry, type RegistryOptions, type ResolvedCommand } from "./registry";
+export { orderPlugins, type PluginOrder } from "./dependencies";
 export { buildCommand, commandPayloads, registerCommands, type CommandRest, type RegistrationTarget } from "./registration";
 export { Framework, createFramework } from "./runtime/framework";
-export { DEFAULT_MESSAGES, type FrameworkOptions, type Messages } from "./runtime/options";
+export { DEFAULT_MESSAGES, type ConfigOverrideHook, type ConfigOverrideInput, type FrameworkOptions, type Messages } from "./runtime/options";
+export { PLUGINS_STORE_KEY, pluginSwitchSchema, type PluginSwitches } from "./runtime/pluginState";
 export {
   definePlugin,
   defineCommand,
@@ -37,6 +39,7 @@ export {
   type Branding,
   type CommandContext,
   type CommandDefinition,
+  type ConfigChange,
   type ComponentContext,
   type ComponentDefinition,
   type ComponentInteraction,

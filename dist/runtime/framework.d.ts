@@ -14,6 +14,8 @@ export declare class Framework implements GateRuntime {
     readonly cooldowns: CooldownTracker;
     private listeners;
     private client;
+    private attached;
+    private readonly disabled;
     constructor(options: FrameworkOptions);
     /** The builder for one of this framework's commands (for hosts that register through their own loader). */
     commandBuilder(name: string): SlashCommandBuilder;
@@ -26,8 +28,26 @@ export declare class Framework implements GateRuntime {
     ownsCustomId(customId: string): boolean;
     /** A customId for a plugin's component at its current version. Throws for an unknown component. */
     customId(plugin: string, handler: string, ...args: string[]): string;
+    /** A guild's config for a plugin as its handlers see it (overrideConfig applied). */
     pluginConfig(plugin: string, guildId: string | null): Promise<Readonly<Record<string, unknown>>>;
+    /** Save part of a guild's config and run the plugin's onConfigChange. Returns what was saved, before overrideConfig. */
     setPluginConfig(plugin: string, guildId: string, patch: Readonly<Record<string, unknown>>): Promise<Readonly<Record<string, unknown>>>;
+    isPluginEnabled(name: string): boolean;
+    /**
+     * Turn a plugin off for the whole bot, without a restart: its event
+     * listeners come off, its commands and components answer with the
+     * pluginDisabled message, then onDisable runs. Refused while an enabled
+     * plugin depends on it. Returns false when it was already off.
+     */
+    disablePlugin(name: string): Promise<boolean>;
+    /** Turn a plugin back on: listeners return if the framework is attached, then onEnable runs. Returns false when it was already on. */
+    enablePlugin(name: string): Promise<boolean>;
+    /** Whether a plugin is on in a guild: on bot-wide and not turned off there. */
+    pluginEnabledIn(plugin: string, guildId: string | null): Promise<boolean>;
+    /** The plugins a guild turned off. */
+    disabledPluginsIn(guildId: string): Promise<readonly string[]>;
+    /** Turn a plugin off or back on in one guild. Throws for a plugin with canDisable: false. */
+    setPluginEnabledIn(plugin: string, guildId: string, enabled: boolean): Promise<readonly string[]>;
     permissionOverrides(guildId: string): Promise<PermissionOverrides>;
     setPermissionOverrides(guildId: string, patch: Partial<PermissionOverrides>): Promise<PermissionOverrides>;
     /**
@@ -51,23 +71,25 @@ export declare class Framework implements GateRuntime {
      * doesn't know about framework levels and the choices may be restricted.
      */
     autocomplete(interaction: AutocompleteInteraction): Promise<boolean>;
-    /** Listen on a client: plugin events always, and interactions too unless the host routes them itself. */
+    /** Listen on a client: events of enabled plugins always, and interactions too unless the host routes them itself. */
     attach(client: Client, options?: {
         interactions?: boolean;
     }): void;
-    /** Run every plugin's onLoad. Throws LifecycleError naming each plugin that failed. */
+    /**
+     * Run every plugin's onLoad, dependencies first. A plugin whose dependency
+     * failed is skipped. Throws LifecycleError naming each plugin that failed or
+     * was skipped.
+     */
     load(): Promise<void>;
     ready(client: Client): Promise<void>;
-    /** Remove listeners, then run every onUnload. */
+    /** Remove every listener, then run every onUnload, dependents before the plugins they need. */
     unload(): Promise<void>;
+    private attachEvents;
+    private detach;
     private onInteraction;
     private guarded;
     private answerFailures;
-    private premiumAccess;
-    private baseContext;
-    private lifecycleContext;
-    private eventContext;
-    private lifecycle;
+    private saveConfig;
     private mustGet;
 }
 export declare function createFramework(options: FrameworkOptions): Framework;

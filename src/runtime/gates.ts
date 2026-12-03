@@ -1,7 +1,8 @@
 /**
  * The checks every command and component goes through before its handler:
- * guild-only, permission level, Premium, button owner, then cooldown. The
- * first failing check answers the member privately and stops the run.
+ * guild-only, plugin switched on, permission level, Premium, button owner,
+ * then cooldown. The first failing check answers the member privately and
+ * stops the run.
  */
 import { cooldownKey, normalizeCooldown, type CooldownInput, type CooldownTracker } from "../cooldowns";
 import { memberLevel, requiredLevel, NO_OVERRIDES, PERMISSIONS_STORE_KEY, permissionOverrideSchema, type Level, type PermissionOverrides } from "../permissions";
@@ -12,11 +13,14 @@ import { safeReply, type Repliable } from "../reply";
 import type { Plugin } from "../types";
 import type { ResolvedOptions } from "./options";
 import { snapshotMember, type InteractionFacts } from "./member";
+import { disabledInGuild, effectiveConfig } from "./pluginState";
 
 export interface GateRuntime {
   readonly options: ResolvedOptions;
   readonly config: ConfigService;
   readonly cooldowns: CooldownTracker;
+  /** Whether the plugin is on bot-wide. */
+  isPluginEnabled(name: string): boolean;
 }
 
 export interface GateInput {
@@ -87,11 +91,21 @@ export async function passGates(rt: GateRuntime, input: GateInput): Promise<Gate
     return null;
   }
 
+  if (!rt.isPluginEnabled(plugin.name)) {
+    await safeReply(interaction, messages.pluginDisabled(input.label, "bot"));
+    return null;
+  }
+
   const schema = plugin.definition.config ?? {};
-  const [config, overrides] = await Promise.all([
-    readOrDefault(rt, `config for plugin ${plugin.name}`, () => rt.config.get(guildId, plugin.name, schema), { values: defaultsOf(schema), issues: [] }),
+  const [config, overrides, guildOff] = await Promise.all([
+    readOrDefault(rt, `config for plugin ${plugin.name}`, () => effectiveConfig(rt, plugin, guildId), { values: defaultsOf(schema), issues: [] }),
     readOverrides(rt, guildId),
+    readOrDefault(rt, `plugin switches for guild ${String(guildId)}`, () => disabledInGuild(rt, plugin, guildId), false),
   ]);
+  if (guildOff) {
+    await safeReply(interaction, messages.pluginDisabled(input.label, "guild"));
+    return null;
+  }
   if (!overrides) {
     await safeReply(interaction, messages.permissionsUnavailable());
     return null;
