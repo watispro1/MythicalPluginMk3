@@ -1,5 +1,6 @@
 import { DefinitionError } from "./errors";
 import { validatePlugin, validateRegistry } from "./validate";
+import { dependenciesOf, orderPlugins } from "./dependencies";
 import type { CommandDefinition, ComponentDefinition, Plugin, SubcommandDefinition } from "./types";
 
 export interface CommandEntry {
@@ -21,23 +22,29 @@ export interface ResolvedCommand {
   readonly path: string;
 }
 
+export interface RegistryOptions {
+  /** Command names the host bot registers itself; a plugin using one is a definition error. */
+  readonly reservedCommands?: readonly string[];
+}
+
 /**
  * The checked set of plugins and lookup tables built from them. Construction
  * throws one DefinitionError listing every problem in every plugin.
  */
 export class PluginRegistry {
+  /** Every plugin, dependencies before the plugins that need them, otherwise in the order given. */
   readonly plugins: readonly Plugin[];
   private readonly commands = new Map<string, CommandEntry>();
   private readonly components = new Map<string, ComponentEntry>();
 
-  constructor(plugins: readonly unknown[]) {
+  constructor(plugins: readonly unknown[], options: RegistryOptions = {}) {
     const issues = plugins.flatMap((p) => validatePlugin(p));
     const valid = plugins as readonly Plugin[];
-    if (!issues.length) issues.push(...validateRegistry(valid));
+    if (!issues.length) issues.push(...validateRegistry(valid, options.reservedCommands));
     if (issues.length) throw new DefinitionError("Plugins failed to load", issues);
 
-    this.plugins = Object.freeze([...valid]);
-    for (const plugin of valid) {
+    this.plugins = Object.freeze([...orderPlugins(valid).ordered]);
+    for (const plugin of this.plugins) {
       for (const command of plugin.definition.commands ?? []) this.commands.set(command.name, { plugin, command });
       for (const component of plugin.definition.components ?? []) {
         this.components.set(`${plugin.name}/${component.name}`, { plugin, component });
@@ -47,6 +54,17 @@ export class PluginRegistry {
 
   get(name: string): Plugin | undefined {
     return this.plugins.find((p) => p.name === name);
+  }
+
+  /** The plugins `name` lists in dependsOn. */
+  dependencies(name: string): string[] {
+    const plugin = this.get(name);
+    return plugin ? [...dependenciesOf(plugin)] : [];
+  }
+
+  /** The plugins that list `name` in dependsOn. */
+  dependents(name: string): string[] {
+    return this.plugins.filter((p) => dependenciesOf(p).includes(name)).map((p) => p.name);
   }
 
   commandNames(): string[] {

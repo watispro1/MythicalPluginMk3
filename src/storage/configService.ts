@@ -55,16 +55,34 @@ export class ConfigService {
    * ConfigValidationError (and saves nothing) when any key is unknown or invalid.
    */
   async set<S extends ConfigSchema>(guildId: string, plugin: string, schema: S, patch: Readonly<Record<string, unknown>>): Promise<ConfigOf<S>> {
-    const checked = checkPatch(schema, patch);
-    if (checked.issues.length) throw new ConfigValidationError(plugin, checked.issues);
+    return (await this.update(guildId, plugin, schema, patch)).values;
+  }
+
+  /**
+   * Like set(), and also returns the config as it was just before this save.
+   * `patch` may be a function of the current config; it runs in the guild's
+   * write queue, so a read-modify-write can't lose a concurrent update.
+   */
+  async update<S extends ConfigSchema>(
+    guildId: string,
+    plugin: string,
+    schema: S,
+    patch: Readonly<Record<string, unknown>> | ((current: ConfigOf<S>) => Readonly<Record<string, unknown>>),
+  ): Promise<{ values: ConfigOf<S>; previous: ConfigOf<S> }> {
+    if (typeof patch !== "function") {
+      const early = checkPatch(schema, patch);
+      if (early.issues.length) throw new ConfigValidationError(plugin, early.issues);
+    }
     return this.serialize(guildId, async () => {
-      const current = resolveConfig(schema, await this.load(guildId, plugin)).values;
-      const next = { ...current, ...checked.values } as Record<string, unknown>;
+      const previous = resolveConfig(schema, await this.load(guildId, plugin)).values;
+      const checked = checkPatch(schema, typeof patch === "function" ? patch(previous) : patch);
+      if (checked.issues.length) throw new ConfigValidationError(plugin, checked.issues);
+      const next = { ...previous, ...checked.values } as Record<string, unknown>;
       this.invalidate(guildId, plugin);
       await this.store.save(guildId, plugin, next);
       // Again after the save: a read that started while it was in flight may have loaded the old value.
       this.invalidate(guildId, plugin);
-      return Object.freeze(next) as ConfigOf<S>;
+      return { values: Object.freeze(next) as ConfigOf<S>, previous };
     });
   }
 

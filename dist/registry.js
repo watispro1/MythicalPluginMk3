@@ -3,23 +3,25 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.PluginRegistry = void 0;
 const errors_1 = require("./errors");
 const validate_1 = require("./validate");
+const dependencies_1 = require("./dependencies");
 /**
  * The checked set of plugins and lookup tables built from them. Construction
  * throws one DefinitionError listing every problem in every plugin.
  */
 class PluginRegistry {
+    /** Every plugin, dependencies before the plugins that need them, otherwise in the order given. */
     plugins;
     commands = new Map();
     components = new Map();
-    constructor(plugins) {
+    constructor(plugins, options = {}) {
         const issues = plugins.flatMap((p) => (0, validate_1.validatePlugin)(p));
         const valid = plugins;
         if (!issues.length)
-            issues.push(...(0, validate_1.validateRegistry)(valid));
+            issues.push(...(0, validate_1.validateRegistry)(valid, options.reservedCommands));
         if (issues.length)
             throw new errors_1.DefinitionError("Plugins failed to load", issues);
-        this.plugins = Object.freeze([...valid]);
-        for (const plugin of valid) {
+        this.plugins = Object.freeze([...(0, dependencies_1.orderPlugins)(valid).ordered]);
+        for (const plugin of this.plugins) {
             for (const command of plugin.definition.commands ?? [])
                 this.commands.set(command.name, { plugin, command });
             for (const component of plugin.definition.components ?? []) {
@@ -29,6 +31,15 @@ class PluginRegistry {
     }
     get(name) {
         return this.plugins.find((p) => p.name === name);
+    }
+    /** The plugins `name` lists in dependsOn. */
+    dependencies(name) {
+        const plugin = this.get(name);
+        return plugin ? [...(0, dependencies_1.dependenciesOf)(plugin)] : [];
+    }
+    /** The plugins that list `name` in dependsOn. */
+    dependents(name) {
+        return this.plugins.filter((p) => (0, dependencies_1.dependenciesOf)(p).includes(name)).map((p) => p.name);
     }
     commandNames() {
         return [...this.commands.keys()];

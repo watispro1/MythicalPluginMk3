@@ -20,7 +20,10 @@ test("the name and version come from package.json and the changelog has the vers
   assert.equal(pkg.private, true, "installed from git; not published to npm until that is decided");
   assert.equal(pkg.license, "MIT");
   const changelog = fs.readFileSync(path.join(root, "CHANGELOG.md"), "utf8");
-  assert.match(changelog, new RegExp(`^## \\[${FRAMEWORK_VERSION.replace(/\./g, "\\.")}\\] - \\d{4}-\\d{2}-\\d{2}$`, "m"));
+  const version = FRAMEWORK_VERSION.replace(/\./g, "\\.");
+  // Headings are "## x.y.z (date)"; the oldest section uses "## [x.y.z] - date".
+  assert.match(changelog, new RegExp(`^## (?:${version} \\(\\d{4}-\\d{2}-\\d{2}\\)|\\[${version}\\] - \\d{4}-\\d{2}-\\d{2})$`, "m"));
+  assert.doesNotMatch(changelog, /^## .*unreleased/im, "every section is dated");
 });
 
 test("source files stay short and never spell out the package name", () => {

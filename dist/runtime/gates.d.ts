@@ -1,7 +1,8 @@
 /**
  * The checks every command and component goes through before its handler:
- * guild-only, permission level, Premium, button owner, then cooldown. The
- * first failing check answers the member privately and stops the run.
+ * guild-only, plugin switched on, permission level, Premium, button owner,
+ * then cooldown. The first failing check answers the member privately and
+ * stops the run.
  */
 import { type CooldownInput, type CooldownTracker } from "../cooldowns";
 import { type Level } from "../permissions";
@@ -16,6 +17,8 @@ export interface GateRuntime {
     readonly options: ResolvedOptions;
     readonly config: ConfigService;
     readonly cooldowns: CooldownTracker;
+    /** Whether the plugin is on bot-wide. */
+    isPluginEnabled(name: string): boolean;
 }
 export interface GateInput {
     readonly interaction: InteractionFacts & Repliable;

@@ -12,8 +12,22 @@ export interface Messages {
     notYours(label: string): string;
     staleComponent(): string;
     failed(errorId: string): string;
+    /** The plugin is turned off: everywhere ("bot") or in this server ("guild"). */
+    pluginDisabled(label: string, scope: "bot" | "guild"): string;
 }
 export declare const DEFAULT_MESSAGES: Messages;
+export interface ConfigOverrideInput {
+    readonly guildId: string;
+    readonly plugin: string;
+    /** The guild's stored config, already checked against the schema. */
+    readonly values: Readonly<Record<string, unknown>>;
+}
+/**
+ * Changes a guild's config as plugins see it, without saving anything: cap a
+ * limit for guilds without Premium, or force a setting for one server. Return
+ * the keys to replace, or nothing to leave the config as it is.
+ */
+export type ConfigOverrideHook = (input: ConfigOverrideInput) => Readonly<Record<string, unknown>> | null | undefined | void | Promise<Readonly<Record<string, unknown>> | null | undefined | void>;
 export interface FrameworkOptions {
     readonly branding: Branding;
     /** Where per-guild plugin config and permission overrides are kept. */
@@ -35,6 +49,15 @@ export interface FrameworkOptions {
     /** User ids that always have the developer level. */
     readonly botOwnerIds?: readonly string[];
     readonly premium?: PremiumHooks;
+    /**
+     * Called on every guild config read. What it returns is checked against the
+     * plugin's schema; keys that don't fit are dropped and listed in configIssues.
+     */
+    readonly overrideConfig?: ConfigOverrideHook;
+    /** Plugins that start turned off; enablePlugin() turns them on. */
+    readonly disabledPlugins?: readonly string[];
+    /** Command names the host bot registers itself, so a plugin can't take one by mistake. */
+    readonly reservedCommands?: readonly string[];
     readonly messages?: Partial<Messages>;
     readonly logger?: FrameworkLogger;
     /** Called after an unhandled error, when the framework itself answers the interaction. */
@@ -55,6 +78,9 @@ export interface ResolvedOptions {
     readonly levelRules: LevelRules;
     readonly botOwnerIds: readonly string[];
     readonly premium: PremiumHooks | null;
+    readonly overrideConfig: ConfigOverrideHook | null;
+    readonly disabledPlugins: readonly string[];
+    readonly reservedCommands: readonly string[];
     readonly messages: Messages;
     readonly logger: FrameworkLogger;
     readonly onError: ((error: unknown, info: {
