@@ -5,6 +5,7 @@ exports.createFramework = createFramework;
 const customId_1 = require("../customId");
 const cooldowns_1 = require("../cooldowns");
 const errors_1 = require("../errors");
+const diagnostics_1 = require("../diagnostics");
 const permissions_1 = require("../permissions");
 const registry_1 = require("../registry");
 const registration_1 = require("../registration");
@@ -26,6 +27,7 @@ class Framework {
     client = null;
     attached = false;
     disabled;
+    lifecycleFailures = [];
     constructor(options) {
         this.options = (0, options_1.resolveOptions)(options);
         this.registry = new registry_1.PluginRegistry(options.plugins, { reservedCommands: this.options.reservedCommands });
@@ -266,17 +268,30 @@ class Framework {
      * was skipped.
      */
     async load() {
-        await (0, lifecycle_1.runStage)(this.registry.plugins, "onLoad", (p) => p.definition.onLoad?.((0, contexts_1.lifecycleContext)(this, p)), { skipDependents: true });
+        await this.runTracked("onLoad", () => (0, lifecycle_1.runStage)(this.registry.plugins, "onLoad", (p) => p.definition.onLoad?.((0, contexts_1.lifecycleContext)(this, p)), { skipDependents: true }));
     }
     async ready(client) {
         this.client = client;
-        await (0, lifecycle_1.runStage)(this.registry.plugins, "onReady", (p) => p.definition.onReady?.((0, contexts_1.eventContext)(this, p, client)), { skipDependents: true });
+        await this.runTracked("onReady", () => (0, lifecycle_1.runStage)(this.registry.plugins, "onReady", (p) => p.definition.onReady?.((0, contexts_1.eventContext)(this, p, client)), { skipDependents: true }));
     }
     /** Remove every listener, then run every onUnload, dependents before the plugins they need. */
     async unload() {
         this.detach(() => true);
         this.attached = false;
-        await (0, lifecycle_1.runStage)([...this.registry.plugins].reverse(), "onUnload", (p) => p.definition.onUnload?.((0, contexts_1.lifecycleContext)(this, p)), { skipDependents: false });
+        await this.runTracked("onUnload", () => (0, lifecycle_1.runStage)([...this.registry.plugins].reverse(), "onUnload", (p) => p.definition.onUnload?.((0, contexts_1.lifecycleContext)(this, p)), { skipDependents: false }));
+    }
+    diagnostics() {
+        return (0, diagnostics_1.buildDiagnostics)({ attached: this.attached, registry: this.registry, disabled: this.disabled, recentLifecycleFailures: this.lifecycleFailures });
+    }
+    commandsByCategory() { return (0, diagnostics_1.groupCommandsByCategory)(this.registry); }
+    async runTracked(stage, fn) {
+        try {
+            await fn();
+        }
+        catch (error) {
+            (0, diagnostics_1.recordLifecycleFailure)(this.lifecycleFailures, stage, error);
+            throw error;
+        }
     }
     attachEvents(plugin, client) {
         for (const [event, handler] of Object.entries(plugin.definition.events ?? {})) {

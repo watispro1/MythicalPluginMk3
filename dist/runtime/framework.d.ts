@@ -1,5 +1,6 @@
 import type { AutocompleteInteraction, ChatInputCommandInteraction, Client, SlashCommandBuilder } from "discord.js";
 import { CooldownTracker } from "../cooldowns";
+import { type FrameworkDiagnostics } from "../diagnostics";
 import { type PermissionOverrides } from "../permissions";
 import { PluginRegistry } from "../registry";
 import { ConfigService } from "../storage/configService";
@@ -16,6 +17,7 @@ export declare class Framework implements GateRuntime {
     private client;
     private attached;
     private readonly disabled;
+    private readonly lifecycleFailures;
     constructor(options: FrameworkOptions);
     /** The builder for one of this framework's commands (for hosts that register through their own loader). */
     commandBuilder(name: string): SlashCommandBuilder;
@@ -84,6 +86,9 @@ export declare class Framework implements GateRuntime {
     ready(client: Client): Promise<void>;
     /** Remove every listener, then run every onUnload, dependents before the plugins they need. */
     unload(): Promise<void>;
+    diagnostics(): FrameworkDiagnostics;
+    commandsByCategory(): Record<string, import("../registry").CommandEntry[]>;
+    private runTracked;
     private attachEvents;
     private detach;
     private onInteraction;

@@ -2,6 +2,7 @@ import type { AutocompleteInteraction, ChatInputCommandInteraction, Client, Clie
 import { encodeCustomId, parseCustomId } from "../customId";
 import { CooldownTracker } from "../cooldowns";
 import { DefinitionError, FrameworkError, type Issue } from "../errors";
+import { buildDiagnostics, groupCommandsByCategory, recordLifecycleFailure, type FrameworkDiagnostics, type LifecycleFailureRecord } from "../diagnostics";
 import { PERMISSIONS_STORE_KEY, levelValue, memberLevel, permissionOverrideSchema, type PermissionOverrides } from "../permissions";
 import { PluginRegistry } from "../registry";
 import { buildCommand } from "../registration";
@@ -28,6 +29,7 @@ export class Framework implements GateRuntime {
   private client: Client | null = null;
   private attached = false;
   private readonly disabled: Set<string>;
+  private readonly lifecycleFailures: LifecycleFailureRecord[] = [];
 
   constructor(options: FrameworkOptions) {
     this.options = resolveOptions(options);
@@ -273,19 +275,29 @@ export class Framework implements GateRuntime {
    * was skipped.
    */
   async load(): Promise<void> {
-    await runStage(this.registry.plugins, "onLoad", (p) => p.definition.onLoad?.(lifecycleContext(this, p)), { skipDependents: true });
+    await this.runTracked("onLoad", () => runStage(this.registry.plugins, "onLoad", (p) => p.definition.onLoad?.(lifecycleContext(this, p)), { skipDependents: true }));
   }
 
   async ready(client: Client): Promise<void> {
     this.client = client;
-    await runStage(this.registry.plugins, "onReady", (p) => p.definition.onReady?.(eventContext(this, p, client)), { skipDependents: true });
+    await this.runTracked("onReady", () => runStage(this.registry.plugins, "onReady", (p) => p.definition.onReady?.(eventContext(this, p, client)), { skipDependents: true }));
   }
 
   /** Remove every listener, then run every onUnload, dependents before the plugins they need. */
   async unload(): Promise<void> {
     this.detach(() => true);
     this.attached = false;
-    await runStage([...this.registry.plugins].reverse(), "onUnload", (p) => p.definition.onUnload?.(lifecycleContext(this, p)), { skipDependents: false });
+    await this.runTracked("onUnload", () => runStage([...this.registry.plugins].reverse(), "onUnload", (p) => p.definition.onUnload?.(lifecycleContext(this, p)), { skipDependents: false }));
+  }
+
+  diagnostics(): FrameworkDiagnostics {
+    return buildDiagnostics({ attached: this.attached, registry: this.registry, disabled: this.disabled, recentLifecycleFailures: this.lifecycleFailures });
+  }
+
+  commandsByCategory() { return groupCommandsByCategory(this.registry); }
+
+  private async runTracked(stage: string, fn: () => Promise<void>): Promise<void> {
+    try { await fn(); } catch (error) { recordLifecycleFailure(this.lifecycleFailures, stage, error); throw error; }
   }
 
   private attachEvents(plugin: Plugin, client: Client): void {

@@ -5,5 +5,9 @@
     "rootDir": ".",
     "paths": { "mythicalpluginmk3": ["./src/index.ts"] }
   },
-  "include": ["examples/basic-bot/src/**/*"]
+  "include": [
+    "examples/basic-bot/src/**/*",
+    "examples/moderation-bot/src/**/*",
+    "examples/utility-scheduler-bot/src/**/*"
+  ]
 }

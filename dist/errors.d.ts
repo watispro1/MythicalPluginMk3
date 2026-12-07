@@ -5,6 +5,18 @@ export interface Issue {
     readonly message: string;
 }
 export declare function formatIssues(issues: readonly Issue[]): string;
+/** Structured error codes emitted by FrameworkError subclasses. */
+export declare const ERROR_CODES: {
+    readonly invalidDefinition: "invalid_definition";
+    readonly invalidConfig: "invalid_config";
+    readonly lifecycleFailed: "lifecycle_failed";
+    readonly unknownCommand: "unknown_command";
+    readonly unknownComponent: "unknown_component";
+    readonly unknownPlugin: "unknown_plugin";
+    readonly pluginInUse: "plugin_in_use";
+    readonly dependencyDisabled: "dependency_disabled";
+};
+export type FrameworkErrorCode = (typeof ERROR_CODES)[keyof typeof ERROR_CODES];
 /** Base class for every error the framework throws on purpose. */
 export declare class FrameworkError extends Error {
     readonly code: string;

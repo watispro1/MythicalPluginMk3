@@ -1,11 +1,22 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.LifecycleError = exports.ConfigValidationError = exports.DefinitionError = exports.FrameworkError = void 0;
+exports.LifecycleError = exports.ConfigValidationError = exports.DefinitionError = exports.FrameworkError = exports.ERROR_CODES = void 0;
 exports.formatIssues = formatIssues;
 const meta_1 = require("./meta");
 function formatIssues(issues) {
     return issues.map((issue) => `  - ${issue.path}: ${issue.message}`).join("\n");
 }
+/** Structured error codes emitted by FrameworkError subclasses. */
+exports.ERROR_CODES = {
+    invalidDefinition: "invalid_definition",
+    invalidConfig: "invalid_config",
+    lifecycleFailed: "lifecycle_failed",
+    unknownCommand: "unknown_command",
+    unknownComponent: "unknown_component",
+    unknownPlugin: "unknown_plugin",
+    pluginInUse: "plugin_in_use",
+    dependencyDisabled: "dependency_disabled",
+};
 /** Base class for every error the framework throws on purpose. */
 class FrameworkError extends Error {
     code;

@@ -5,6 +5,19 @@ Notable changes to MythicalPluginMk3, newest first. The format follows
 [semver](https://semver.org). Before 1.0.0 a minor release may change the API;
 the changelog says when it does.
 
+## 0.3.0 (2026-12-07)
+
+Practical additions for real-world bots while keeping the core lightweight and unopinionated. Nothing from 0.2.0 was removed.
+
+### Added
+- Built-in pluggable scheduler (`createScheduler`, `Scheduler`) supporting one-shot and recurring jobs with optional `SchedulerStore` persistence and restore.
+- Guild lifecycle helpers (`attachGuildLifecycle`) for `guildCreate` and `guildDelete` with automatic per-guild config cache invalidation.
+- Interaction ergonomics: `defineModal`, `readModalFields`, `pagedSelectMenu`, and `replyAndFollowUp`.
+- Rate-limit and concurrency primitives: `createConcurrencyLimiter` and `createTokenBucket`.
+- Diagnostics and structured errors: `ERROR_CODES`, `framework.diagnostics()`, recent lifecycle failure tracking, and `framework.commandsByCategory()`.
+- Autocomplete helpers (`filterChoices`, `memberChoices`, `roleChoices`, `channelChoices`), config schema migrations (`migrateConfig`), and sharding awareness (`shardInfo`, `isPrimaryShard`).
+- New example bots (`examples/moderation-bot`, `examples/utility-scheduler-bot`) and GitHub Pages documentation.
+
 ## 0.2.0 (2026-12-02)
 
 Plugins can now depend on each other and be switched off at runtime, bot-wide

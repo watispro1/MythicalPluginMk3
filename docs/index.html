@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MythicalPluginMk3 — Docs</title>
+  <meta name="description" content="A focused, typed plugin framework for discord.js v14 bots: plugins, per-guild config, permission levels, cooldowns, scheduler, and versioned component routing." />
+  <style>
+    :root {
+      --bg: #0f1115;
+      --surface: #171a21;
+      --border: #272c36;
+      --text: #e6e8ec;
+      --muted: #9aa2b1;
+      --accent: #5ec2a6;
+      --code-bg: #12151b;
+    }
+    [data-theme="light"] {
+      --bg: #faf9f6;
+      --surface: #ffffff;
+      --border: #e3e1da;
+      --text: #1b1b19;
+      --muted: #5d5c57;
+      --accent: #17695a;
+      --code-bg: #f1efea;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: .85rem 1.5rem;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { font-weight: 700; font-size: 1.05rem; text-decoration: none; color: var(--text); }
+    .badge {
+      font-size: .75rem;
+      padding: .15rem .5rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--accent);
+      margin-left: .5rem;
+    }
+    .actions { display: flex; gap: .75rem; align-items: center; }
+    .btn {
+      background: var(--code-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: .35rem .75rem;
+      font-size: .85rem;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .layout {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 240px minmax(0, 1fr);
+      gap: 2rem;
+      padding: 2rem 1.5rem;
+    }
+    nav {
+      position: sticky;
+      top: 4.5rem;
+      align-self: start;
+      display: flex;
+      flex-direction: column;
+      gap: .35rem;
+      font-size: .9rem;
+    }
+    nav a {
+      color: var(--muted);
+      text-decoration: none;
+      padding: .3rem .6rem;
+      border-radius: 6px;
+    }
+    nav a:hover { color: var(--text); background: var(--surface); }
+    main { min-width: 0; }
+    section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    h1, h2, h3 { margin-top: 0; line-height: 1.25; }
+    h1 { font-size: 2rem; }
+    h2 { font-size: 1.35rem; border-bottom: 1px solid var(--border); padding-bottom: .4rem; }
+    p { color: var(--text); }
+    .muted { color: var(--muted); }
+    pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+      overflow-x: auto;
+      font-size: .86rem;
+      line-height: 1.5;
+    }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    ul { padding-left: 1.25rem; }
+    li + li { margin-top: .35rem; }
+    @media (max-width: 820px) {
+      .layout { grid-template-columns: 1fr; }
+      nav { position: static; flex-direction: row; flex-wrap: wrap; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <a class="brand" href="#overview">MythicalPluginMk3</a>
+      <span class="badge">v0.3.0</span>
+    </div>
+    <div class="actions">
+      <a class="btn" href="https://github.com/watispro1/MythicalPluginMk3" rel="noopener noreferrer">GitHub</a>
+      <button class="btn" id="theme-btn" type="button">Light mode</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav aria-label="Documentation">
+      <a href="#overview">Overview</a>
+      <a href="#install">Installation</a>
+      <a href="#quickstart">Quickstart</a>
+      <a href="#scheduler">Scheduler</a>
+      <a href="#lifecycle">Guild Lifecycle</a>
+      <a href="#ergonomics">Modals &amp; Selects</a>
+      <a href="#ratelimit">Rate Limits &amp; Concurrency</a>
+      <a href="#diagnostics">Diagnostics &amp; Categories</a>
+      <a href="#helpers">Autocomplete, Migrations &amp; Sharding</a>
+      <a href="#examples">Examples</a>
+    </nav>
+
+    <main>
+      <section id="overview">
+        <h1>MythicalPluginMk3</h1>
+        <p class="muted">A focused, strongly-typed plugin layer on top of <code>discord.js</code> v14: plugins, per-guild config, permission levels, cooldowns, versioned components, scheduler, and diagnostics.</p>
+        <ul>
+          <li><strong>Plugin dependencies &amp; runtime switches:</strong> <code>dependsOn</code> ordering, bot-wide <code>enablePlugin</code>/<code>disablePlugin</code>, and per-guild switches.</li>
+          <li><strong>Typed per-guild config:</strong> Schema fields, defaults, <code>overrideConfig</code>, <code>onConfigChange</code>, and <code>migrateConfig</code>.</li>
+          <li><strong>Batteries-included helpers (v0.3.0):</strong> Lightweight scheduler, guild lifecycle hooks, modal/select ergonomics, concurrency &amp; token-bucket limiters, autocomplete helpers, sharding info, and <code>framework.diagnostics()</code>.</li>
+        </ul>
+      </section>
+
+      <section id="install">
+        <h2>Installation</h2>
+        <pre><code>npm install discord.js github:watispro1/MythicalPluginMk3#v0.3.0</code></pre>
+        <p class="muted">Requires Node.js &gt;= 22 and <code>discord.js</code> ^14.20.0.</p>
+      </section>
+
+      <section id="quickstart">
+        <h2>Quickstart</h2>
+        <pre><code>import { Client, GatewayIntentBits } from "discord.js";
+import { MemoryConfigStore, createFramework, defineCommand, definePlugin, field } from "mythicalpluginmk3";
+
+const greetPlugin = definePlugin({
+  name: "greet",
+  meta: { category: "general" },
+  config: { welcomeText: field.string("Welcome!") },
+  commands: [
+    defineCommand({
+      name: "hello",
+      description: "Say hello using this server's configured greeting.",
+      async run(ctx) {
+        await ctx.replyPrivately(ctx.config.welcomeText);
+      },
+    }),
+  ],
+});
+
+const client = new Client({ intents: [GatewayIntentBits.Guilds] });
+const framework = createFramework({
+  branding: { name: "My Bot" },
+  store: new MemoryConfigStore(),
+  plugins: [greetPlugin],
+});
+
+framework.attach(client, { interactions: true });
+await framework.load();</code></pre>
+      </section>
+
+      <section id="scheduler">
+        <h2>Scheduler (v0.3.0)</h2>
+        <p>Lightweight one-shot and recurring job runner with optional <code>SchedulerStore</code> persistence and <code>restore()</code>.</p>
+        <pre><code>import { createScheduler } from "mythicalpluginmk3";
+
+const scheduler = createScheduler();
+await scheduler.scheduleOnce("unlock-123", 60_000, async () => {
+  // unlock channel after 60s
+});
+await scheduler.scheduleInterval("heartbeat", 300_000, async () => {
+  // periodic task
+});
+await scheduler.cancel("heartbeat");</code></pre>
+      </section>
+
+      <section id="lifecycle">
+        <h2>Guild Lifecycle Helpers (v0.3.0)</h2>
+        <p>Standard <code>guildCreate</code> and <code>guildDelete</code> wiring with automatic per-guild config cache invalidation.</p>
+        <pre><code>import { attachGuildLifecycle } from "mythicalpluginmk3";
+
+const detach = attachGuildLifecycle(client, framework, {
+  onGuildJoin: (guild) => console.log("Joined", guild.id),
+  onGuildLeave: (guild) => console.log("Cleaned up", guild.id),
+});</code></pre>
+      </section>
+
+      <section id="ergonomics">
+        <h2>Modals, Paged Selects &amp; Follow-ups (v0.3.0)</h2>
+        <pre><code>import { defineModal, pagedSelectMenu, replyAndFollowUp } from "mythicalpluginmk3";
+
+const appealModal = defineModal({
+  name: "appeal_modal",
+  version: 1,
+  fields: [{ id: "reason", required: true, minLength: 10, maxLength: 500 }],
+  async run(ctx) {
+    await replyAndFollowUp(ctx.interaction, "Appeal received.", `Saved: ${ctx.values.reason}`);
+  },
+});
+
+const page = pagedSelectMenu(options, 0); // slices to Discord's 25-option cap</code></pre>
+      </section>
+
+      <section id="ratelimit">
+        <h2>Rate Limits &amp; Concurrency (v0.3.0)</h2>
+        <pre><code>import { createConcurrencyLimiter, createTokenBucket } from "mythicalpluginmk3";
+
+const limiter = createConcurrencyLimiter(3);
+const apiBucket = createTokenBucket({ capacity: 10, refillPerSecond: 2 });
+
+await limiter.run(async () => {
+  if (!apiBucket.take()) throw new Error("Rate limited");
+  // perform external API call
+});</code></pre>
+      </section>
+
+      <section id="diagnostics">
+        <h2>Diagnostics, Error Codes &amp; Categories (v0.3.0)</h2>
+        <pre><code>import { ERROR_CODES } from "mythicalpluginmk3";
+
+const snap = framework.diagnostics();
+// { name, version, attached, plugins, disabledPlugins, commandCount, recentLifecycleFailures }
+
+const byCategory = framework.commandsByCategory();
+// { moderation: [...], utility: [...], general: [...] }</code></pre>
+      </section>
+
+      <section id="helpers">
+        <h2>Autocomplete, Config Migrations &amp; Sharding (v0.3.0)</h2>
+        <ul>
+          <li><strong>Autocomplete:</strong> <code>filterChoices</code>, <code>memberChoices</code>, <code>roleChoices</code>, <code>channelChoices</code> (enforces 25 choices / 100 chars).</li>
+          <li><strong>Config migrations:</strong> <code>migrateConfig({ currentVersion, migrations, values })</code> upgrades stored config sequentially.</li>
+          <li><strong>Sharding awareness:</strong> <code>shardInfo(client)</code> and <code>isPrimaryShard(client)</code> help avoid duplicate work across shards.</li>
+        </ul>
+      </section>
+
+      <section id="examples">
+        <h2>Examples &amp; Guides</h2>
+        <ul>
+          <li><code>examples/basic-bot</code> — Minimal bot with greet &amp; notes plugins</li>
+          <li><code>examples/moderation-bot</code> — Category metadata, typed config, and concurrency limiting</li>
+          <li><code>examples/utility-scheduler-bot</code> — Scheduler, guild lifecycle cleanup, and primary-shard guard</li>
+          <li><a href="./plugins.md">plugins.md</a> &amp; <a href="./storage.md">storage.md</a> in the repository</li>
+        </ul>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var btn = document.getElementById("theme-btn");
+      var root = document.documentElement;
+      btn.addEventListener("click", function () {
+        var light = root.getAttribute("data-theme") === "light";
+        if (light) {
+          root.removeAttribute("data-theme");
+          btn.textContent = "Light mode";
+        } else {
+          root.setAttribute("data-theme", "light");
+          btn.textContent = "Dark mode";
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

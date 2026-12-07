@@ -1,7 +1,8 @@
 export { FRAMEWORK_NAME, FRAMEWORK_VERSION } from "./meta";
-export { FrameworkError, DefinitionError, ConfigValidationError, LifecycleError, formatIssues, type Issue } from "./errors";
+export { ERROR_CODES, FrameworkError, DefinitionError, ConfigValidationError, LifecycleError, formatIssues, type FrameworkErrorCode, type Issue } from "./errors";
 export { field, defaultsOf, isUnsafeKey, type ConfigOf, type ConfigSchema, type Field, type ParseResult } from "./config/schema";
 export { resolveConfig, checkPatch, type ResolvedConfig } from "./config/resolve";
+export { migrateConfig, type ConfigMigration, type MigrateConfigOptions, type MigratedConfigResult } from "./config/migrate";
 export { assertStoreKey, type ConfigStore, type StoredConfig } from "./storage/types";
 export { MemoryConfigStore } from "./storage/memory";
 export { MongoConfigStore, type MongoConfigCollection } from "./storage/mongo";
@@ -15,6 +16,13 @@ export { PluginRegistry, type RegistryOptions, type ResolvedCommand } from "./re
 export { orderPlugins, type PluginOrder } from "./dependencies";
 export { buildCommand, commandPayloads, registerCommands, type CommandRest, type RegistrationTarget } from "./registration";
 export { Framework, createFramework } from "./runtime/framework";
+export { buildDiagnostics, groupCommandsByCategory, type FrameworkDiagnostics, type LifecycleFailureRecord } from "./diagnostics";
+export { Scheduler, createScheduler, type JobHandler, type ScheduledJobKind, type ScheduledJobRecord, type SchedulerOptions, type SchedulerStore } from "./scheduler";
+export { attachGuildLifecycle, type GuildLifecycleHooks } from "./guildLifecycle";
+export { defineModal, readModalFields, pagedSelectMenu, replyAndFollowUp, type ModalDefinition, type ModalFieldRule, type PagedSelectResult, type SelectOptionItem } from "./ergonomics";
+export { createConcurrencyLimiter, createTokenBucket, type ConcurrencyLimiter, type TokenBucket } from "./rateLimit";
+export { filterChoices, memberChoices, roleChoices, channelChoices, type AutocompleteChoice } from "./autocomplete";
+export { shardInfo, isPrimaryShard, type ShardStatus } from "./sharding";
 export { DEFAULT_MESSAGES, type ConfigOverrideHook, type ConfigOverrideInput, type FrameworkOptions, type Messages } from "./runtime/options";
 export { PLUGINS_STORE_KEY, pluginSwitchSchema, type PluginSwitches } from "./runtime/pluginState";
 export { definePlugin, defineCommand, defineComponent, isPlugin, type Branding, type CommandContext, type CommandDefinition, type ConfigChange, type ComponentContext, type ComponentDefinition, type ComponentInteraction, type EventContext, type FrameworkLogger, type LifecycleContext, type Meta, type Plugin, type PluginDefinition, type PremiumAccess, type PremiumHooks, type SubcommandDefinition, } from "./types";
