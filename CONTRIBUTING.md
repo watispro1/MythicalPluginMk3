@@ -29,9 +29,10 @@ Node 22 or newer.
   ([Developer Certificate of Origin](https://developercertificate.org)).
 - CI runs typecheck, lint, tests, a build and a check that `dist/` matches
   `src/`. All of it has to pass.
-- **Commit `dist/`.** Bots install this package straight from git, and they
-  get the compiled `dist/` from the repository. Run `npm run build` and commit
-  the result with your change; `npm run check:dist` tells you if you forgot.
+- **Commit `dist/`.** The npm package is built from it, and forks still
+  install straight from git and get the compiled `dist/` from the repository.
+  Run `npm run build` and commit the result with your change;
+  `npm run check:dist` tells you if you forgot.
 - **Docs site.** The API reference, guides and changelog on the GitHub Pages
   site (`docs/index.html`) are generated from `src/index.ts`, `docs/*.md` and
   `CHANGELOG.md`. Run `npm run docs` after changing any of them and commit
@@ -57,9 +58,19 @@ Node 22 or newer.
 
 ## Releasing (maintainers)
 
-1. Move the changes into a new dated section of `CHANGELOG.md` and bump
-   `version` in `package.json`.
-2. `npm run build`, commit `dist/`, merge.
-3. Tag `vX.Y.Z` on `main`, push the tag, and create a GitHub release from it.
+The package is published to npm as
+[`mythicalpluginmk3`](https://www.npmjs.com/package/mythicalpluginmk3).
 
-The package is not published to npm; bots install it from a git tag.
+1. Move the changes into a new dated section of `CHANGELOG.md`, bump
+   `version` in `package.json` and `package-lock.json`, and update the install
+   lines (README, `docs/index.html`, `examples/basic-bot/package.json`);
+   `npm test` checks they all agree.
+2. `npm run build` and `npm run docs`, commit `dist/` and `docs/`, merge.
+3. Tag `vX.Y.Z` on `main`, push the tag, and publish a GitHub release from it.
+   Publishing the release runs `.github/workflows/publish.yml`, which runs
+   `npm ci`, the build, the tests and `check:dist`, then `npm publish` with the
+   repository's `NPM_TOKEN` secret (an npm automation token). The workflow can
+   also be started by hand from the Actions tab.
+
+Check what will be published with `npm pack --dry-run`. A local `npm publish`
+runs the same checks first through `prepublishOnly`.

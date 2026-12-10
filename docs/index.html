@@ -387,7 +387,7 @@
     <a class="brand" href="#top" aria-label="MythicalPluginMk3, back to top">
       <img src="favicon.svg" alt="" width="28" height="28" />
       <span class="brand-name">MythicalPluginMk3</span>
-      <span class="badge">v0.4.0</span>
+      <span class="badge">v0.4.1</span>
     </a>
     <span class="spacer"></span>
     <div class="top-links">
@@ -448,17 +448,17 @@
 
     <main id="content" tabindex="-1">
       <section class="hero" id="overview" aria-labelledby="hero-title">
-        <p class="eyebrow"><span class="pill">v0.4.0 released</span> discord.js v14 · TypeScript · MIT</p>
+        <p class="eyebrow"><span class="pill">v0.4.1 on npm</span> discord.js v14 · TypeScript · MIT</p>
         <h1 id="hero-title">Build discord.js bots out of <span class="grad">typed plugins</span>.</h1>
         <p class="lede">A focused plugin layer on top of discord.js v14: plugins, per-guild config, permission levels, cooldowns, versioned components, a scheduler and diagnostics. Handlers get the real discord.js interaction, so nothing Discord offers is hidden.</p>
         <div class="cta">
           <a class="btn btn-primary" href="#quickstart">Get started</a>
           <a class="btn" href="#api">API reference</a>
-          <a class="btn" href="https://github.com/watispro1/MythicalPluginMk3/releases/tag/v0.4.0">Release notes</a>
+          <a class="btn" href="https://github.com/watispro1/MythicalPluginMk3/releases/tag/v0.4.1">Release notes</a>
         </div>
         <div class="install">
-          <p class="install-label">Install from the v0.4.0 tag</p>
-          <pre data-lang="bash"><code class="language-bash">npm install discord.js github:watispro1/MythicalPluginMk3#v0.4.0</code></pre>
+          <p class="install-label">Install from npm</p>
+          <pre data-lang="bash"><code class="language-bash">npm install mythicalpluginmk3 discord.js</code></pre>
         </div>
         <ul class="stats" aria-label="Requirements">
           <li>Node.js 22+</li>
@@ -513,14 +513,14 @@
 
       <section class="doc-section" id="install">
         <h2>Installation</h2>
-        <p>The package isn't on npm. Install it from a release tag on GitHub; the tag carries a compiled <code>dist/</code>, so nothing is built on install.</p>
-        <pre data-lang="bash"><code class="language-bash">npm install discord.js github:watispro1/MythicalPluginMk3#v0.4.0</code></pre>
+        <p>Install it from npm. The package ships compiled CommonJS with its TypeScript types.</p>
+        <pre data-lang="bash"><code class="language-bash">npm install mythicalpluginmk3 discord.js</code></pre>
         <p>or in <code>package.json</code>:</p>
         <pre data-lang="json"><code class="language-json">"dependencies": {
   "discord.js": "^14.28.1",
-  "mythicalpluginmk3": "github:watispro1/MythicalPluginMk3#v0.4.0"
+  "mythicalpluginmk3": "^0.4.1"
 }</code></pre>
-        <p class="muted">Requires Node.js 22 or newer and <code>discord.js</code> ^14.20.0 as a peer dependency. Pin a tag rather than <code>main</code>.</p>
+        <p class="muted">Requires Node.js 22 or newer and <code>discord.js</code> ^14.20.0 as a peer dependency.</p>
       </section>
 
       <section class="doc-section" id="quickstart">
@@ -1293,7 +1293,11 @@ else if (result.migrated) await save(result.values);</code></pre>
         <h2>Changelog</h2>
         <p class="muted">From <a href="https://github.com/watispro1/MythicalPluginMk3/blob/main/CHANGELOG.md"><code>CHANGELOG.md</code></a>. Every version is tagged on <a href="https://github.com/watispro1/MythicalPluginMk3/releases">GitHub releases</a>.</p>
 <!-- docs:changelog:start -->
-<details class="release" id="v0-4-0" open><summary><span class="rel-v">0.4.0</span><time datetime="2026-12-09">2026-12-09</time><span class="tag-new">latest</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/releases/tag/v0.4.0">release</a></summary>
+<details class="release" id="v0-4-1" open><summary><span class="rel-v">0.4.1</span><time datetime="2026-12-10">2026-12-10</time><span class="tag-new">latest</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/releases/tag/v0.4.1">release</a></summary>
+<div class="release-body"><p>Published to npm; exports map; install docs.</p>
+<h4 id="v041-changed">Changed</h4>
+<ul><li>Published to npm as <code>mythicalpluginmk3</code>: <code>npm install mythicalpluginmk3 discord.js</code>. Installing from a git tag still works.</li><li><code>package.json</code> has an <code>exports</code> map (<code>.</code> and <code>./package.json</code>) and <code>sideEffects: false</code>. The code and API are unchanged from 0.4.0.</li><li>The README, the docs site and the example bot install from npm.</li></ul></div></details>
+<details class="release" id="v0-4-0"><summary><span class="rel-v">0.4.0</span><time datetime="2026-12-09">2026-12-09</time><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/releases/tag/v0.4.0">release</a></summary>
 <div class="release-body"><p>A hardening release: edge-case fixes across the 0.3.0 helpers and the core, plus a few small additions. Nothing from 0.3.0 was removed; the changes in behaviour are listed under Changed and Fixed.</p>
 <h4 id="v040-added">Added</h4>
 <ul><li><code>field.nullable(inner, def = null)</code>: a config field that is the inner field's value or <code>null</code>.</li><li><code>framework.exportGuildData(guildId)</code> (also exported as <code>exportGuildData</code>): every plugin's stored config, the permission overrides and the plugin switches of a guild, as saved. <code>framework.config.stored(guildId, plugin)</code> reads one stored entry.</li><li><code>attachGuildLifecycle(..., { purgeOnLeave: true })</code> deletes a guild's stored data when the bot is removed. Off by default.</li><li>Scheduler: <code>has(id)</code>, <code>get(id)</code>, <code>size</code>, the <code>allowOverlap</code> option (default <code>true</code>; <code>false</code> skips a recurring tick while the last run is going) and an injectable <code>now</code> clock. <code>MAX_TIMER_DELAY_MS</code> is exported.</li><li><code>tokenBucket.msUntil(n)</code>, <code>limiter.pending</code>, <code>CooldownTracker.remaining(key)</code> and <code>CooldownTracker.clear(prefix?)</code>.</li><li><code>commandPayloadHash(payloads)</code>: a stable, order-independent sha256 of the command payloads, for skipping registration when nothing changed.</li><li><code>MAX_SLASH_COMMANDS</code> (100) and <code>truncateText(text, max)</code> are exported.</li><li>Diagnostics report <code>enabledPlugins</code>, <code>componentCount</code>, <code>configCacheSize</code> and <code>activeCooldowns</code>.</li><li><code>ERROR_CODES</code> lists every code the framework throws (<code>dependency_failed</code>, <code>cannot_disable</code>, <code>already_attached</code>, <code>invalid_custom_id</code>, <code>custom_id_too_long</code>, <code>too_many_commands</code>). <code>FrameworkError</code> takes a <code>cause</code> and has <code>toJSON()</code>; <code>LifecycleError</code> sets <code>cause</code> to the first failure.</li><li><code>registry.allComponents()</code>.</li></ul>
@@ -1340,7 +1344,7 @@ else if (result.migrated) await save(result.values);</code></pre>
           <a href="https://github.com/watispro1/MythicalPluginMk3/blob/main/CONTRIBUTING.md">Contributing</a>
           <a href="https://aegis-d7af.fadehost.app">Thalor bot</a>
         </nav>
-        <p>MythicalPluginMk3 v0.4.0 · MIT licensed · <a href="#top">Back to top</a></p>
+        <p>MythicalPluginMk3 v0.4.1 · MIT licensed · <a href="#top">Back to top</a></p>
       </footer>
     </main>
   </div>

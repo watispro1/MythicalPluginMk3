@@ -1,5 +1,8 @@
 # MythicalPluginMk3
 
+[![npm version](https://img.shields.io/npm/v/mythicalpluginmk3.svg)](https://www.npmjs.com/package/mythicalpluginmk3)
+[![npm downloads](https://img.shields.io/npm/dm/mythicalpluginmk3.svg)](https://www.npmjs.com/package/mythicalpluginmk3)
+
 A small plugin framework for [discord.js](https://discord.js.org) v14 bots.
 It sits on top of discord.js and does not replace it: handlers get the real
 discord.js interaction, and everything Discord offers stays available.
@@ -29,16 +32,13 @@ What it gives a bot:
 - **Fork-friendly settings:** the bot name, customId prefix, Premium checks,
   owner ids and every member-facing message are options.
 
-Status: 0.4.0. The API may still change before 1.0; the
+Status: 0.4.1. The API may still change before 1.0; the
 [changelog](./CHANGELOG.md) says when it does. MIT licensed.
 
 ## Install
 
-The package isn't on npm. Install it from a release tag on GitHub (the tag
-carries a compiled `dist/`, so nothing is built on install):
-
 ```bash
-npm install discord.js github:watispro1/MythicalPluginMk3#v0.4.0
+npm install mythicalpluginmk3 discord.js
 ```
 
 or in `package.json`:
@@ -46,12 +46,12 @@ or in `package.json`:
 ```json
 "dependencies": {
   "discord.js": "^14.28.1",
-  "mythicalpluginmk3": "github:watispro1/MythicalPluginMk3#v0.4.0"
+  "mythicalpluginmk3": "^0.4.1"
 }
 ```
 
 Node 22 or newer. discord.js is a peer dependency, so your bot picks its
-version. Pin a tag rather than `main`.
+version. The package ships compiled CommonJS with its TypeScript types.
 
 ## Quick start
 
@@ -417,7 +417,8 @@ keep it once buttons are out: changing it makes every old button stale.
 
 To change the framework itself, fork this repository, make your change with a
 test, run `npm run build`, commit `dist/`, tag it, and point your bot at
-`github:<you>/MythicalPluginMk3#<tag>`. Fixes that would help everyone are
+`github:<you>/MythicalPluginMk3#<tag>` (forks install from git; the
+published package is `mythicalpluginmk3` on npm). Fixes that would help everyone are
 welcome back as pull requests; see [CONTRIBUTING.md](./CONTRIBUTING.md).
 
 ## Errors

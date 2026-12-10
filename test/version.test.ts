@@ -20,26 +20,31 @@ test("package-lock.json has package.json's version in both places", () => {
   assert.equal(lock.packages[""]?.version, version);
 });
 
-test("the docs site badge and install line match package.json", () => {
+const NPM_INSTALL = "npm install mythicalpluginmk3 discord.js";
+
+test("the docs site badge and install lines match package.json", () => {
   const html = read("docs/index.html");
   const badge = /<span class="badge">v([^<]+)<\/span>/.exec(html);
   assert.equal(badge?.[1], version, "docs/index.html badge");
-  const installs = [...html.matchAll(/MythicalPluginMk3#v(\d+\.\d+\.\d+)/g)].map((m) => m[1]);
-  assert.ok(installs.length > 0, "docs/index.html has an install line");
-  for (const tag of installs) assert.equal(tag, version, "docs/index.html install tag");
+  assert.ok(html.includes(NPM_INSTALL), "docs/index.html has the npm install line");
+  assert.doesNotMatch(html, /github:watispro1\/MythicalPluginMk3#/, "docs/index.html still installs from a git tag");
+  const ranges = [...html.matchAll(/"mythicalpluginmk3": "([^"]+)"/g)].map((m) => m[1]);
+  assert.ok(ranges.length > 0, "docs/index.html shows the package.json form");
+  for (const range of ranges) assert.equal(range, `^${version}`, "docs/index.html package.json range");
 });
 
-test("the README status line and install tags match package.json", () => {
+test("the README status line and install lines match package.json", () => {
   const readme = read("README.md");
   assert.equal(/^Status: (\d+\.\d+\.\d+)\./m.exec(readme)?.[1], version, "README status line");
-  const tags = [...readme.matchAll(/MythicalPluginMk3#v(\d+\.\d+\.\d+)/g)].map((m) => m[1]);
-  assert.ok(tags.length >= 2, "README shows the npm install and the package.json form");
-  for (const tag of tags) assert.equal(tag, version, "README install tag");
+  assert.ok(readme.includes(NPM_INSTALL), "README has the npm install line");
+  assert.match(readme, new RegExp(`"mythicalpluginmk3": "\\^${version.replace(/\./g, "\\.")}"`), "README shows the package.json form");
+  assert.doesNotMatch(readme, /isn't on npm/, "README still says the package isn't on npm");
+  assert.doesNotMatch(readme, /npm install[^\n]*github:/, "README still installs from a git tag");
 });
 
-test("the example bot depends on the current tag and the changelog opens with this version", () => {
+test("the example bot depends on the current version and the changelog opens with this version", () => {
   const example = JSON.parse(read("examples/basic-bot/package.json")) as { dependencies: Record<string, string> };
-  assert.equal(example.dependencies.mythicalpluginmk3, `github:watispro1/MythicalPluginMk3#v${version}`);
+  assert.equal(example.dependencies.mythicalpluginmk3, `^${version}`);
   const first = /^## (\d+\.\d+\.\d+) \(\d{4}-\d{2}-\d{2}\)$/m.exec(read("CHANGELOG.md"));
   assert.equal(first?.[1], version, "newest CHANGELOG entry");
 });

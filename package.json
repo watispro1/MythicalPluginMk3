@@ -1,16 +1,17 @@
 {
   "name": "mythicalpluginmk3",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "A plugin framework for discord.js bots: plugins, per-guild config, permission levels, cooldowns and versioned component routing.",
   "license": "MIT",
   "author": "Alteric Turner (https://github.com/watispro1)",
-  "private": true,
   "repository": {
     "type": "git",
     "url": "git+https://github.com/watispro1/MythicalPluginMk3.git"
   },
   "homepage": "https://github.com/watispro1/MythicalPluginMk3#readme",
-  "bugs": "https://github.com/watispro1/MythicalPluginMk3/issues",
+  "bugs": {
+    "url": "https://github.com/watispro1/MythicalPluginMk3/issues"
+  },
   "keywords": [
     "discord",
     "discord.js",
@@ -21,15 +22,27 @@
   ],
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "require": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "sideEffects": false,
   "files": [
     "dist",
-    "docs",
     "README.md",
     "LICENSE",
     "CHANGELOG.md"
   ],
   "engines": {
     "node": ">=22"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": false
   },
   "scripts": {
     "build": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\" && tsc -p tsconfig.json",
@@ -38,7 +51,8 @@
     "test": "tsx --test test/*.test.ts",
     "check:dist": "node scripts/check-dist.mjs",
     "docs": "node scripts/build-docs.mjs",
-    "check:docs": "node scripts/build-docs.mjs --check"
+    "check:docs": "node scripts/build-docs.mjs --check",
+    "prepublishOnly": "npm run build && npm run typecheck && npm test && npm run check:dist"
   },
   "peerDependencies": {
     "discord.js": "^14.20.0"
