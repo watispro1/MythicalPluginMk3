@@ -31,4 +31,6 @@ jobs:
       - run: npm test
       - name: Committed dist matches src
         run: npm run check:dist
+      - name: Docs site matches src, docs and CHANGELOG
+        run: npm run check:docs
       - run: npm run build
