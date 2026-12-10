@@ -6,6 +6,7 @@ exports.resolveOptions = resolveOptions;
 const permissions_1 = require("../permissions");
 const errors_1 = require("../errors");
 const customId_1 = require("../customId");
+const node_crypto_1 = require("node:crypto");
 exports.DEFAULT_MESSAGES = {
     guildOnly: () => "This command only works in a server.",
     missingLevel: (required, current) => `You need ${(0, permissions_1.describeLevel)(required)} to use this; you have ${(0, permissions_1.describeLevel)(current)}.`,
@@ -18,8 +19,35 @@ exports.DEFAULT_MESSAGES = {
     pluginDisabled: (label, scope) => (scope === "guild" ? `${label} is turned off in this server.` : `${label} is turned off right now.`),
 };
 const SILENT = { debug: () => undefined, info: () => undefined, warn: () => undefined, error: () => undefined };
+const ERROR_ID_ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+/** Eight characters from a cryptographic source, without the look-alikes I, L, O and U. */
 function defaultErrorId() {
-    return Math.random().toString(36).slice(2, 10).toUpperCase();
+    return Array.from((0, node_crypto_1.randomBytes)(8), (b) => ERROR_ID_ALPHABET[b % 32]).join("");
+}
+/** The messages option without entries set to undefined, so they can't erase a default. Wrong types are reported. */
+function checkMessages(messages, issues) {
+    if (messages === undefined)
+        return {};
+    if (typeof messages !== "object" || messages === null) {
+        issues.push({ path: "messages", message: "must be an object of functions" });
+        return {};
+    }
+    const out = {};
+    for (const [key, value] of Object.entries(messages)) {
+        if (value === undefined)
+            continue;
+        // Keys the framework doesn't send are ignored, as before.
+        if (!(key in exports.DEFAULT_MESSAGES))
+            continue;
+        if (typeof value !== "function")
+            issues.push({ path: `messages.${key}`, message: "must be a function returning text" });
+        else
+            out[key] = value;
+    }
+    return out;
+}
+function isBigIntList(value) {
+    return Array.isArray(value) && value.every((v) => typeof v === "bigint");
 }
 function prefixFromName(name) {
     return name.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 16) || "bot";
@@ -44,6 +72,24 @@ function resolveOptions(options) {
         issues.push({ path: "botOwnerIds", message: "must be Discord user ids" });
     if (options.overrideConfig !== undefined && typeof options.overrideConfig !== "function")
         issues.push({ path: "overrideConfig", message: "must be a function" });
+    for (const key of ["onError", "newErrorId"]) {
+        if (options[key] !== undefined && typeof options[key] !== "function")
+            issues.push({ path: key, message: "must be a function" });
+    }
+    const ttl = options.configCacheTtlMs;
+    if (ttl !== undefined && (typeof ttl !== "number" || !Number.isFinite(ttl) || ttl < 0))
+        issues.push({ path: "configCacheTtlMs", message: "must be a number of milliseconds, 0 or more" });
+    const readError = options.onConfigReadError;
+    if (readError !== undefined && readError !== "throw" && readError !== "defaults")
+        issues.push({ path: "onConfigReadError", message: 'must be "throw" or "defaults"' });
+    const rules = options.levelRules;
+    if (rules !== undefined && (typeof rules !== "object" || rules === null || !isBigIntList(rules.admin) || !isBigIntList(rules.moderator))) {
+        issues.push({ path: "levelRules", message: "must have admin and moderator lists of permission bits (bigint)" });
+    }
+    if (options.premium !== undefined && (typeof options.premium?.isPremium !== "function" || (options.premium.limit !== undefined && typeof options.premium.limit !== "function"))) {
+        issues.push({ path: "premium", message: "must have an isPremium function (and limit, if set, must be a function)" });
+    }
+    const messages = checkMessages(options.messages, issues);
     for (const key of ["disabledPlugins", "reservedCommands"]) {
         const list = options[key];
         if (list !== undefined && (!Array.isArray(list) || list.some((v) => typeof v !== "string")))
@@ -64,7 +110,7 @@ function resolveOptions(options) {
         overrideConfig: options.overrideConfig ?? null,
         disabledPlugins: Object.freeze([...(options.disabledPlugins ?? [])]),
         reservedCommands: Object.freeze([...(options.reservedCommands ?? [])]),
-        messages: { ...exports.DEFAULT_MESSAGES, ...options.messages },
+        messages: Object.freeze({ ...exports.DEFAULT_MESSAGES, ...messages }),
         logger: options.logger ?? SILENT,
         onError: options.onError ?? null,
         newErrorId: options.newErrorId ?? defaultErrorId,

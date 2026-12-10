@@ -45,6 +45,8 @@ declare function snowflake(def?: string | null): Field<string | null>;
 declare function list<T>(item: Field<T>, def?: readonly T[], rules?: {
     readonly max?: number;
 }): Field<readonly T[]>;
+/** `inner`, or null when unset: an optional channel name, an optional limit. Defaults to null. */
+declare function nullable<T>(inner: Field<T>, def?: T | null): Field<T | null>;
 /** True for keys that would be unsafe as Mongo field names. */
 export declare function isUnsafeKey(key: string): boolean;
 declare function record<T>(value: Field<T>, def?: Readonly<Record<string, T>>, rules?: RecordRules): Field<Readonly<Record<string, T>>>;
@@ -57,6 +59,7 @@ export declare const field: {
     readonly snowflake: typeof snowflake;
     readonly list: typeof list;
     readonly record: typeof record;
+    readonly nullable: typeof nullable;
 };
 /** The default config for a schema. */
 export declare function defaultsOf<S extends ConfigSchema>(schema: S): ConfigOf<S>;

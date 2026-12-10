@@ -28,8 +28,14 @@ class ConfigService {
     writes = new Map();
     constructor(store, options = {}) {
         this.store = store;
-        this.ttlMs = Math.max(0, options.ttlMs ?? 60_000);
-        this.maxEntries = Math.max(1, options.maxEntries ?? 10_000);
+        const ttl = options.ttlMs ?? 60_000;
+        const max = options.maxEntries ?? 10_000;
+        if (!Number.isFinite(ttl))
+            throw new TypeError("ConfigService: ttlMs must be a finite number");
+        if (!Number.isFinite(max))
+            throw new TypeError("ConfigService: maxEntries must be a finite number");
+        this.ttlMs = Math.max(0, ttl);
+        this.maxEntries = Math.max(1, Math.floor(max));
         this.now = options.now ?? Date.now;
     }
     /** The guild's config for a plugin, checked against the schema. A DM (null guild) gets the defaults. */
@@ -102,6 +108,14 @@ class ConfigService {
             if (matches(key))
                 this.inFlight.delete(key);
     }
+    /**
+     * What the store holds for one plugin in one guild, unchecked (through the
+     * cache), or null when nothing was saved. For exports and admin tooling.
+     */
+    async stored(guildId, plugin) {
+        const stored = await this.raw(guildId, plugin);
+        return stored === null ? null : structuredClone(stored);
+    }
     get cacheSize() {
         return this.cache.size;
     }
@@ -119,8 +133,12 @@ class ConfigService {
     async raw(guildId, plugin) {
         const key = `${guildId}:${plugin}`;
         const hit = this.cache.get(key);
-        if (hit && hit.expiresAt > this.now())
+        if (hit && hit.expiresAt > this.now()) {
+            // Move it to the newest end, so eviction drops the least recently used guilds first.
+            this.cache.delete(key);
+            this.cache.set(key, hit);
             return hit.stored;
+        }
         if (hit)
             this.cache.delete(key);
         const pending = this.inFlight.get(key);
@@ -144,9 +162,16 @@ class ConfigService {
     }
     remember(key, stored) {
         if (this.cache.size >= this.maxEntries) {
-            const oldest = this.cache.keys().next();
-            if (!oldest.done)
-                this.cache.delete(oldest.value);
+            // Expired entries go first; when none are, the least recently used one does.
+            const now = this.now();
+            for (const [k, entry] of this.cache)
+                if (entry.expiresAt <= now)
+                    this.cache.delete(k);
+            if (this.cache.size >= this.maxEntries) {
+                const oldest = this.cache.keys().next();
+                if (!oldest.done)
+                    this.cache.delete(oldest.value);
+            }
         }
         this.cache.set(key, { stored, expiresAt: this.now() + this.ttlMs });
     }

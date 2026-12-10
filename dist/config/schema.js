@@ -10,6 +10,25 @@ exports.field = void 0;
 exports.isUnsafeKey = isUnsafeKey;
 exports.defaultsOf = defaultsOf;
 const SNOWFLAKE = /^\d{17,20}$/;
+/**
+ * A copy of `pattern` without the g and y flags. Those make RegExp.test()
+ * remember where it stopped, so the same value would pass and fail in turns.
+ */
+function stateless(pattern) {
+    if (!pattern)
+        return undefined;
+    if (!(pattern instanceof RegExp))
+        throw new TypeError("pattern must be a RegExp");
+    return pattern.global || pattern.sticky ? new RegExp(pattern.source, pattern.flags.replace(/[gy]/g, "")) : pattern;
+}
+function checkLimits(kind, min, max) {
+    for (const [name, value] of [["min", min], ["max", max]]) {
+        if (value !== undefined && (typeof value !== "number" || Number.isNaN(value)))
+            throw new TypeError(`${kind} field: ${name} must be a number`);
+    }
+    if (min !== undefined && max !== undefined && min > max)
+        throw new TypeError(`${kind} field: min (${min}) is greater than max (${max})`);
+}
 function ok(value) {
     return { ok: true, value };
 }
@@ -27,6 +46,7 @@ function boolean(def) {
     return make("boolean", def, (v) => (typeof v === "boolean" ? ok(v) : fail("expected true or false")));
 }
 function number(def, rules = {}) {
+    checkLimits("number", rules.min, rules.max);
     return make("number", def, (v) => {
         if (typeof v !== "number" || !Number.isFinite(v))
             return fail("expected a number");
@@ -40,6 +60,8 @@ function number(def, rules = {}) {
     });
 }
 function string(def, rules = {}) {
+    checkLimits("string", rules.minLength, rules.maxLength);
+    const pattern = stateless(rules.pattern);
     return make("string", def, (v) => {
         if (typeof v !== "string")
             return fail("expected text");
@@ -47,7 +69,7 @@ function string(def, rules = {}) {
             return fail(`must be at least ${rules.minLength} characters`);
         if (rules.maxLength !== undefined && v.length > rules.maxLength)
             return fail(`must be at most ${rules.maxLength} characters`);
-        if (rules.pattern && !rules.pattern.test(v))
+        if (pattern && !pattern.test(v))
             return fail("has the wrong format");
         return ok(v);
     });
@@ -79,11 +101,16 @@ function list(item, def = [], rules = {}) {
         return ok(Object.freeze(out));
     });
 }
+/** `inner`, or null when unset: an optional channel name, an optional limit. Defaults to null. */
+function nullable(inner, def = null) {
+    return make(`nullable ${inner.kind}`, def, (v) => (v === null ? ok(null) : inner.parse(v)));
+}
 /** True for keys that would be unsafe as Mongo field names. */
 function isUnsafeKey(key) {
     return key.length === 0 || key.startsWith("$") || key.includes(".") || key === "__proto__" || key === "constructor" || key === "prototype";
 }
 function record(value, def = {}, rules = {}) {
+    const keyPattern = stateless(rules.keyPattern);
     return make("record", def, (v) => {
         if (typeof v !== "object" || v === null || Array.isArray(v))
             return fail("expected an object");
@@ -94,7 +121,7 @@ function record(value, def = {}, rules = {}) {
         for (const [key, entry] of entries) {
             if (isUnsafeKey(key))
                 return fail(`key "${key}" is not allowed`);
-            if (rules.keyPattern && !rules.keyPattern.test(key))
+            if (keyPattern && !keyPattern.test(key))
                 return fail(`key "${key}" has the wrong format`);
             const parsed = value.parse(entry);
             if (!parsed.ok)
@@ -105,7 +132,7 @@ function record(value, def = {}, rules = {}) {
     });
 }
 /** Field builders: `field.boolean(false)`, `field.number(5, { min: 1, max: 10, integer: true })`, ... */
-exports.field = { boolean, number, string, choice, snowflake, list, record };
+exports.field = { boolean, number, string, choice, snowflake, list, record, nullable };
 /** The default config for a schema. */
 function defaultsOf(schema) {
     const out = {};

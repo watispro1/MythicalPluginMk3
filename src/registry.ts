@@ -34,6 +34,7 @@ export interface RegistryOptions {
 export class PluginRegistry {
   /** Every plugin, dependencies before the plugins that need them, otherwise in the order given. */
   readonly plugins: readonly Plugin[];
+  private readonly byName = new Map<string, Plugin>();
   private readonly commands = new Map<string, CommandEntry>();
   private readonly components = new Map<string, ComponentEntry>();
 
@@ -45,6 +46,7 @@ export class PluginRegistry {
 
     this.plugins = Object.freeze([...orderPlugins(valid).ordered]);
     for (const plugin of this.plugins) {
+      this.byName.set(plugin.name, plugin);
       for (const command of plugin.definition.commands ?? []) this.commands.set(command.name, { plugin, command });
       for (const component of plugin.definition.components ?? []) {
         this.components.set(`${plugin.name}/${component.name}`, { plugin, component });
@@ -53,7 +55,7 @@ export class PluginRegistry {
   }
 
   get(name: string): Plugin | undefined {
-    return this.plugins.find((p) => p.name === name);
+    return this.byName.get(name);
   }
 
   /** The plugins `name` lists in dependsOn. */
@@ -86,15 +88,24 @@ export class PluginRegistry {
   /** The command plus subcommand an interaction names, or null when this registry doesn't own it. */
   resolve(name: string, subcommand: string | null): ResolvedCommand | null {
     const entry = this.commands.get(name);
-    if (!entry) return null;
-    const subs = entry.command.subcommands ?? [];
-    if (!subs.length) return { plugin: entry.plugin, command: entry.command, subcommand: null, path: name };
-    const sub = subs.find((s) => s.name === subcommand);
-    if (!sub) return null;
-    return { plugin: entry.plugin, command: entry.command, subcommand: sub, path: `${name} ${sub.name}` };
+    return entry ? resolveEntry(entry, subcommand) : null;
   }
 
   component(plugin: string, handler: string): ComponentEntry | undefined {
     return this.components.get(`${plugin}/${handler}`);
   }
+
+  allComponents(): ComponentEntry[] {
+    return [...this.components.values()];
+  }
+}
+
+/** The subcommand of an entry already looked up, or null when the entry has subcommands and none matches. */
+export function resolveEntry(entry: CommandEntry, subcommand: string | null): ResolvedCommand | null {
+  const name = entry.command.name;
+  const subs = entry.command.subcommands ?? [];
+  if (!subs.length) return { plugin: entry.plugin, command: entry.command, subcommand: null, path: name };
+  const sub = subs.find((s) => s.name === subcommand);
+  if (!sub) return null;
+  return { plugin: entry.plugin, command: entry.command, subcommand: sub, path: `${name} ${sub.name}` };
 }

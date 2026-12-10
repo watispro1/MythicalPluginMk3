@@ -10,6 +10,12 @@ export interface MigratedConfigResult {
     readonly fromVersion: number;
     readonly toVersion: number;
     readonly migrated: boolean;
+    /**
+     * True when the stored version is newer than `currentVersion` (written by a
+     * newer build of the bot). The values are returned untouched so a rollback
+     * never stamps newer data with an older version.
+     */
+    readonly fromNewerVersion: boolean;
 }
 /**
  * Run sequential schema migrations on a plugin's stored config object.

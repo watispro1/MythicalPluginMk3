@@ -5,6 +5,7 @@ export type ScheduledJobKind = "once" | "interval";
 export interface ScheduledJobRecord {
   readonly id: string;
   readonly kind: ScheduledJobKind;
+  /** When the job runs next (ms since the epoch). Intervals move it forward after every run. */
   readonly runAt: number;
   readonly intervalMs?: number;
   readonly payload?: unknown;
@@ -19,60 +20,111 @@ export interface SchedulerStore {
 export interface SchedulerOptions {
   readonly logger?: FrameworkLogger;
   readonly store?: SchedulerStore;
+  /**
+   * Whether a recurring job may start again while its previous run is still
+   * going. Default true (the 0.3.0 behaviour); false skips that tick and logs it.
+   */
+  readonly allowOverlap?: boolean;
+  /** Injectable clock for tests. */
+  readonly now?: () => number;
 }
 
 export type JobHandler = (payload: unknown) => Promise<void> | void;
 
 interface ActiveJob {
-  readonly record: ScheduledJobRecord;
-  readonly timer: ReturnType<typeof setTimeout>;
+  record: ScheduledJobRecord;
+  timer: ReturnType<typeof setTimeout> | null;
+  running: boolean;
+}
+
+/** setTimeout can't wait longer than this (about 24.8 days); longer waits are split. */
+export const MAX_TIMER_DELAY_MS = 2_147_483_647;
+const MIN_INTERVAL_MS = 10;
+
+function checkId(id: unknown): asserts id is string {
+  if (typeof id !== "string" || !id.trim()) throw new TypeError("A scheduled job needs a non-empty string id");
+}
+
+function checkMs(name: string, ms: unknown): asserts ms is number {
+  if (typeof ms !== "number" || !Number.isFinite(ms)) throw new TypeError(`${name} must be a finite number of milliseconds`);
 }
 
 /**
  * Lightweight, pluggable scheduler for delayed one-shot and recurring tasks.
  * Keeps no heavy cron engine; hosts can plug in any SchedulerStore for persistence.
+ * Waits longer than setTimeout allows (about 24.8 days) are split into several
+ * timers, so a 30-day reminder fires after 30 days rather than at once.
  */
 export class Scheduler {
   private readonly jobs = new Map<string, ActiveJob>();
   private readonly logger?: FrameworkLogger;
   private readonly store?: SchedulerStore;
+  private readonly allowOverlap: boolean;
+  private readonly now: () => number;
 
   constructor(options: SchedulerOptions = {}) {
     this.logger = options.logger;
     this.store = options.store;
+    this.allowOverlap = options.allowOverlap ?? true;
+    this.now = options.now ?? Date.now;
   }
 
   /** Schedule a one-shot job after `delayMs` milliseconds. Replaces any existing job with the same id. */
   async scheduleOnce(id: string, delayMs: number, handler: JobHandler, payload?: unknown): Promise<ScheduledJobRecord> {
-    this.clearTimer(id);
+    checkId(id);
+    checkMs("delayMs", delayMs);
+    if (typeof handler !== "function") throw new TypeError("handler must be a function");
     const safeDelay = Math.max(0, Math.floor(delayMs));
-    const record: ScheduledJobRecord = { id, kind: "once", runAt: Date.now() + safeDelay, payload };
+    const record: ScheduledJobRecord = { id, kind: "once", runAt: this.now() + safeDelay, payload };
+    this.clearTimer(id);
     await this.store?.save(record);
-    const timer = setTimeout(() => {
+    // Cleared again: another schedule for this id may have started while the save was in flight.
+    this.clearTimer(id);
+    const job: ActiveJob = { record, timer: null, running: false };
+    this.jobs.set(id, job);
+    this.arm(job, () => {
       this.jobs.delete(id);
       Promise.resolve()
         .then(() => handler(payload))
         .catch((err: unknown) => this.logger?.error(`Scheduled job "${id}" failed:`, err))
-        .finally(() => { void this.store?.remove(id).catch(() => undefined); });
-    }, safeDelay);
-    timer.unref?.();
-    this.jobs.set(id, { record, timer });
+        .finally(() => {
+          // A handler that scheduled the same id again owns the stored record now.
+          if (this.jobs.has(id)) return;
+          void this.store?.remove(id).catch((err: unknown) => this.logger?.warn(`Could not remove finished job "${id}" from the store:`, err));
+        });
+    });
     return record;
   }
 
   /** Schedule a recurring job every `intervalMs` milliseconds (minimum 10ms). */
   async scheduleInterval(id: string, intervalMs: number, handler: JobHandler, payload?: unknown): Promise<ScheduledJobRecord> {
+    checkId(id);
+    checkMs("intervalMs", intervalMs);
+    if (typeof handler !== "function") throw new TypeError("handler must be a function");
+    const safeInterval = Math.max(MIN_INTERVAL_MS, Math.floor(intervalMs));
+    const record: ScheduledJobRecord = { id, kind: "interval", runAt: this.now() + safeInterval, intervalMs: safeInterval, payload };
     this.clearTimer(id);
-    const safeInterval = Math.max(10, Math.floor(intervalMs));
-    const record: ScheduledJobRecord = { id, kind: "interval", runAt: Date.now() + safeInterval, intervalMs: safeInterval, payload };
     await this.store?.save(record);
-    const timer = setInterval(() => {
+    this.clearTimer(id);
+    const job: ActiveJob = { record, timer: null, running: false };
+    this.jobs.set(id, job);
+    const tick = (): void => {
+      if (this.jobs.get(id) !== job) return;
+      job.record = { ...job.record, runAt: this.now() + safeInterval };
+      this.arm(job, tick);
+      if (job.running && !this.allowOverlap) {
+        this.logger?.warn(`Recurring job "${id}" is still running; skipped this run.`);
+        return;
+      }
+      job.running = true;
       Promise.resolve()
         .then(() => handler(payload))
-        .catch((err: unknown) => this.logger?.error(`Recurring job "${id}" failed:`, err));
-    }, safeInterval);
-    timer.unref?.();
-    this.jobs.set(id, { record, timer });
+        .catch((err: unknown) => this.logger?.error(`Recurring job "${id}" failed:`, err))
+        .finally(() => {
+          job.running = false;
+        });
+    };
+    this.arm(job, tick);
     return record;
   }
 
@@ -83,39 +135,71 @@ export class Scheduler {
     return existed;
   }
 
-  /** Restore persisted jobs from the configured store using `resolveHandler(id)`. */
+  /** Restore persisted jobs from the configured store using `resolveHandler(id)`. Malformed records are skipped and logged. */
   async restore(resolveHandler: (record: ScheduledJobRecord) => JobHandler | null | undefined): Promise<number> {
     if (!this.store) return 0;
     const records = await this.store.list();
     let count = 0;
-    const now = Date.now();
+    const now = this.now();
     for (const r of records) {
+      if (!r || typeof r.id !== "string" || !r.id.trim() || (r.kind !== "once" && r.kind !== "interval")) {
+        this.logger?.warn("Skipped a malformed scheduled job record:", r);
+        continue;
+      }
       const handler = resolveHandler(r);
       if (!handler) continue;
-      if (r.kind === "interval" && r.intervalMs) {
+      if (r.kind === "interval" && typeof r.intervalMs === "number" && Number.isFinite(r.intervalMs) && r.intervalMs > 0) {
         await this.scheduleInterval(r.id, r.intervalMs, handler, r.payload);
-        count++;
       } else {
-        await this.scheduleOnce(r.id, Math.max(0, r.runAt - now), handler, r.payload);
-        count++;
+        const runAt = typeof r.runAt === "number" && Number.isFinite(r.runAt) ? r.runAt : now;
+        await this.scheduleOnce(r.id, Math.max(0, runAt - now), handler, r.payload);
       }
+      count++;
     }
     return count;
+  }
+
+  /** Whether a job with this id is scheduled. */
+  has(id: string): boolean {
+    return this.jobs.has(id);
+  }
+
+  /** The record of a scheduled job, or undefined. */
+  get(id: string): ScheduledJobRecord | undefined {
+    return this.jobs.get(id)?.record;
+  }
+
+  /** How many jobs are scheduled. */
+  get size(): number {
+    return this.jobs.size;
   }
 
   list(): ScheduledJobRecord[] {
     return Array.from(this.jobs.values(), (j) => j.record);
   }
 
+  /** Stop every timer. Stored records are kept, so restore() can bring them back after a restart. */
   stopAll(): void {
     for (const id of Array.from(this.jobs.keys())) this.clearTimer(id);
+  }
+
+  /** Set a timer for job.record.runAt, chaining timers when it is further away than setTimeout allows. */
+  private arm(job: ActiveJob, fire: () => void): void {
+    const wait = Math.max(0, job.record.runAt - this.now());
+    const step = Math.min(wait, MAX_TIMER_DELAY_MS);
+    const timer = setTimeout(() => {
+      if (this.jobs.get(job.record.id) !== job) return;
+      if (job.record.runAt - this.now() > 0 && wait > MAX_TIMER_DELAY_MS) this.arm(job, fire);
+      else fire();
+    }, step);
+    timer.unref?.();
+    job.timer = timer;
   }
 
   private clearTimer(id: string): boolean {
     const active = this.jobs.get(id);
     if (!active) return false;
-    if (active.record.kind === "interval") clearInterval(active.timer);
-    else clearTimeout(active.timer);
+    if (active.timer) clearTimeout(active.timer);
     this.jobs.delete(id);
     return true;
   }

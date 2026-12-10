@@ -4,7 +4,7 @@ import { CooldownTracker } from "../cooldowns";
 import { DefinitionError, FrameworkError, type Issue } from "../errors";
 import { buildDiagnostics, groupCommandsByCategory, recordLifecycleFailure, type FrameworkDiagnostics, type LifecycleFailureRecord } from "../diagnostics";
 import { PERMISSIONS_STORE_KEY, levelValue, memberLevel, permissionOverrideSchema, type PermissionOverrides } from "../permissions";
-import { PluginRegistry } from "../registry";
+import { PluginRegistry, resolveEntry } from "../registry";
 import { buildCommand } from "../registration";
 import { safeReply, type Repliable } from "../reply";
 import { ConfigService } from "../storage/configService";
@@ -15,6 +15,7 @@ import { eventContext, interactionContext, lifecycleContext } from "./contexts";
 import { changedKeys, runStage } from "./lifecycle";
 import { resolveOptions, type FrameworkOptions, type ResolvedOptions } from "./options";
 import { PLUGINS_STORE_KEY, disabledInGuild, effectiveConfig, pluginSwitchSchema } from "./pluginState";
+import { exportGuildData, type GuildDataExport } from "./guildData";
 
 /** One listener on the client: a plugin's event handler, or the interaction router (plugin null). */
 type Listener = { plugin: string | null; event: keyof ClientEvents; fn: (...args: unknown[]) => void };
@@ -156,6 +157,11 @@ export class Framework implements GateRuntime {
     return this.config.set(guildId, PERMISSIONS_STORE_KEY, permissionOverrideSchema, patch);
   }
 
+  /** Everything stored for a guild (plugin configs, permission overrides, plugin switches), as saved. */
+  async exportGuildData(guildId: string): Promise<GuildDataExport> {
+    return exportGuildData(this, guildId);
+  }
+
   /**
    * Run a slash command this framework owns. Returns false when it doesn't own
    * the command. Handler errors are rethrown (after the cooldown is given back)
@@ -236,7 +242,8 @@ export class Framework implements GateRuntime {
   async autocomplete(interaction: AutocompleteInteraction): Promise<boolean> {
     const entry = this.registry.command(interaction.commandName);
     if (!entry?.command.autocomplete) return false;
-    const resolved = this.registry.resolve(interaction.commandName, interaction.options.getSubcommand(false));
+    // The entry is looked up once; the subcommand is picked from it rather than resolved again.
+    const resolved = resolveEntry(entry, interaction.options.getSubcommand(false));
     const level = resolved?.subcommand?.level ?? entry.command.level;
     const allowed =
       resolved !== null &&
@@ -291,7 +298,8 @@ export class Framework implements GateRuntime {
   }
 
   diagnostics(): FrameworkDiagnostics {
-    return buildDiagnostics({ attached: this.attached, registry: this.registry, disabled: this.disabled, recentLifecycleFailures: this.lifecycleFailures });
+    const { attached, registry, disabled, lifecycleFailures: recentLifecycleFailures } = this;
+    return buildDiagnostics({ attached, registry, disabled, recentLifecycleFailures, configCacheSize: this.config.cacheSize, activeCooldowns: this.cooldowns.size });
   }
 
   commandsByCategory() { return groupCommandsByCategory(this.registry); }
@@ -344,9 +352,22 @@ export class Framework implements GateRuntime {
     } catch (error) {
       const errorId = this.options.newErrorId();
       this.options.logger.error(`[${errorId}] ${where} failed:`, error);
-      this.options.onError?.(error, { errorId, where });
+      this.reportError(error, errorId, where);
       await safeReply(interaction, this.options.messages.failed(errorId));
       return true;
+    }
+  }
+
+  /** Call the host's onError without letting a hook that throws (or rejects) stop the member's error reply. */
+  private reportError(error: unknown, errorId: string, where: string): void {
+    const hook = this.options.onError;
+    if (!hook) return;
+    const failed = (hookError: unknown): void => this.options.logger.error(`[${errorId}] onError hook failed:`, hookError);
+    try {
+      const result: unknown = hook(error, { errorId, where });
+      if (result instanceof Promise) result.catch(failed);
+    } catch (hookError) {
+      failed(hookError);
     }
   }
 

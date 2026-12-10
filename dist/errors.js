@@ -16,14 +16,25 @@ exports.ERROR_CODES = {
     unknownPlugin: "unknown_plugin",
     pluginInUse: "plugin_in_use",
     dependencyDisabled: "dependency_disabled",
+    dependencyFailed: "dependency_failed",
+    cannotDisable: "cannot_disable",
+    alreadyAttached: "already_attached",
+    invalidCustomId: "invalid_custom_id",
+    customIdTooLong: "custom_id_too_long",
+    tooManyCommands: "too_many_commands",
 };
 /** Base class for every error the framework throws on purpose. */
 class FrameworkError extends Error {
+    /** One of ERROR_CODES; typed as string so codes added later don't break exhaustive checks. */
     code;
-    constructor(code, message) {
-        super(`[${meta_1.FRAMEWORK_NAME}] ${message}`);
+    constructor(code, message, options) {
+        super(`[${meta_1.FRAMEWORK_NAME}] ${message}`, options?.cause === undefined ? undefined : { cause: options.cause });
         this.name = "FrameworkError";
         this.code = code;
+    }
+    /** A plain object for structured loggers (Error fields don't survive JSON.stringify). */
+    toJSON() {
+        return { name: this.name, code: this.code, message: this.message };
     }
 }
 exports.FrameworkError = FrameworkError;
@@ -52,7 +63,7 @@ class LifecycleError extends FrameworkError {
     failures;
     constructor(stage, failures) {
         const lines = failures.map((f) => `  - ${f.plugin}: ${f.error instanceof Error ? f.error.message : String(f.error)}`);
-        super("lifecycle_failed", `${stage} failed for ${failures.length} plugin(s):\n${lines.join("\n")}`);
+        super("lifecycle_failed", `${stage} failed for ${failures.length} plugin(s):\n${lines.join("\n")}`, { cause: failures[0]?.error });
         this.name = "LifecycleError";
         this.failures = failures;
     }

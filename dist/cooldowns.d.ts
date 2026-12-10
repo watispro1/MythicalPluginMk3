@@ -26,6 +26,13 @@ export declare class CooldownTracker {
     reserve(key: string, ms: number, now?: number): number | null;
     /** Give the use back, e.g. when the handler failed. */
     release(key: string): void;
+    /** Milliseconds left on a cooldown, 0 when it is free. Doesn't start anything. */
+    remaining(key: string, now?: number): number;
+    /**
+     * Forget cooldowns: all of them, or those whose key starts with `prefix`
+     * ("ping:" for every bucket of /ping). Returns how many were removed.
+     */
+    clear(prefix?: string): number;
     get size(): number;
     private sweep;
 }

@@ -17,6 +17,7 @@ const contexts_1 = require("./contexts");
 const lifecycle_1 = require("./lifecycle");
 const options_1 = require("./options");
 const pluginState_1 = require("./pluginState");
+const guildData_1 = require("./guildData");
 /** One running instance: the plugins, their config, and the dispatch for commands, components and events. */
 class Framework {
     options;
@@ -148,6 +149,10 @@ class Framework {
     async setPermissionOverrides(guildId, patch) {
         return this.config.set(guildId, permissions_1.PERMISSIONS_STORE_KEY, permissions_1.permissionOverrideSchema, patch);
     }
+    /** Everything stored for a guild (plugin configs, permission overrides, plugin switches), as saved. */
+    async exportGuildData(guildId) {
+        return (0, guildData_1.exportGuildData)(this, guildId);
+    }
     /**
      * Run a slash command this framework owns. Returns false when it doesn't own
      * the command. Handler errors are rethrown (after the cooldown is given back)
@@ -229,7 +234,8 @@ class Framework {
         const entry = this.registry.command(interaction.commandName);
         if (!entry?.command.autocomplete)
             return false;
-        const resolved = this.registry.resolve(interaction.commandName, interaction.options.getSubcommand(false));
+        // The entry is looked up once; the subcommand is picked from it rather than resolved again.
+        const resolved = (0, registry_1.resolveEntry)(entry, interaction.options.getSubcommand(false));
         const level = resolved?.subcommand?.level ?? entry.command.level;
         const allowed = resolved !== null &&
             !this.disabled.has(entry.plugin.name) &&
@@ -281,7 +287,8 @@ class Framework {
         await this.runTracked("onUnload", () => (0, lifecycle_1.runStage)([...this.registry.plugins].reverse(), "onUnload", (p) => p.definition.onUnload?.((0, contexts_1.lifecycleContext)(this, p)), { skipDependents: false }));
     }
     diagnostics() {
-        return (0, diagnostics_1.buildDiagnostics)({ attached: this.attached, registry: this.registry, disabled: this.disabled, recentLifecycleFailures: this.lifecycleFailures });
+        const { attached, registry, disabled, lifecycleFailures: recentLifecycleFailures } = this;
+        return (0, diagnostics_1.buildDiagnostics)({ attached, registry, disabled, recentLifecycleFailures, configCacheSize: this.config.cacheSize, activeCooldowns: this.cooldowns.size });
     }
     commandsByCategory() { return (0, diagnostics_1.groupCommandsByCategory)(this.registry); }
     async runTracked(stage, fn) {
@@ -340,9 +347,24 @@ class Framework {
         catch (error) {
             const errorId = this.options.newErrorId();
             this.options.logger.error(`[${errorId}] ${where} failed:`, error);
-            this.options.onError?.(error, { errorId, where });
+            this.reportError(error, errorId, where);
             await (0, reply_1.safeReply)(interaction, this.options.messages.failed(errorId));
             return true;
+        }
+    }
+    /** Call the host's onError without letting a hook that throws (or rejects) stop the member's error reply. */
+    reportError(error, errorId, where) {
+        const hook = this.options.onError;
+        if (!hook)
+            return;
+        const failed = (hookError) => this.options.logger.error(`[${errorId}] onError hook failed:`, hookError);
+        try {
+            const result = hook(error, { errorId, where });
+            if (result instanceof Promise)
+                result.catch(failed);
+        }
+        catch (hookError) {
+            failed(hookError);
         }
     }
     async saveConfig(plugin, guildId, patch) {

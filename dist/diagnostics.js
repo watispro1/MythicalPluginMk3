@@ -13,6 +13,10 @@ function buildDiagnostics(input) {
         plugins: input.registry.plugins.map((p) => p.name),
         disabledPlugins: [...input.disabled],
         commandCount: input.registry.allCommands().length,
+        enabledPlugins: input.registry.plugins.filter((p) => !input.disabled.has(p.name)).map((p) => p.name),
+        componentCount: input.registry.allComponents().length,
+        configCacheSize: input.configCacheSize ?? 0,
+        activeCooldowns: input.activeCooldowns ?? 0,
         recentLifecycleFailures: [...input.recentLifecycleFailures],
     };
 }

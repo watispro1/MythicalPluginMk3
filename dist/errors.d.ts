@@ -15,12 +15,27 @@ export declare const ERROR_CODES: {
     readonly unknownPlugin: "unknown_plugin";
     readonly pluginInUse: "plugin_in_use";
     readonly dependencyDisabled: "dependency_disabled";
+    readonly dependencyFailed: "dependency_failed";
+    readonly cannotDisable: "cannot_disable";
+    readonly alreadyAttached: "already_attached";
+    readonly invalidCustomId: "invalid_custom_id";
+    readonly customIdTooLong: "custom_id_too_long";
+    readonly tooManyCommands: "too_many_commands";
 };
 export type FrameworkErrorCode = (typeof ERROR_CODES)[keyof typeof ERROR_CODES];
 /** Base class for every error the framework throws on purpose. */
 export declare class FrameworkError extends Error {
+    /** One of ERROR_CODES; typed as string so codes added later don't break exhaustive checks. */
     readonly code: string;
-    constructor(code: string, message: string);
+    constructor(code: string, message: string, options?: {
+        readonly cause?: unknown;
+    });
+    /** A plain object for structured loggers (Error fields don't survive JSON.stringify). */
+    toJSON(): {
+        name: string;
+        code: string;
+        message: string;
+    };
 }
 /** Thrown when plugin definitions or framework options are invalid. Lists every problem at once. */
 export declare class DefinitionError extends FrameworkError {

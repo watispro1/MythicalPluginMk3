@@ -18,6 +18,13 @@ export interface FrameworkDiagnostics {
   readonly plugins: readonly string[];
   readonly disabledPlugins: readonly string[];
   readonly commandCount: number;
+  /** Plugins that are on bot-wide. */
+  readonly enabledPlugins: readonly string[];
+  readonly componentCount: number;
+  /** Guild/plugin entries in the config cache. */
+  readonly configCacheSize: number;
+  /** Command, component and plugin cooldowns being tracked in memory. */
+  readonly activeCooldowns: number;
   readonly recentLifecycleFailures: readonly LifecycleFailureRecord[];
 }
 
@@ -26,6 +33,8 @@ export function buildDiagnostics(input: {
   registry: PluginRegistry;
   disabled: ReadonlySet<string>;
   recentLifecycleFailures: readonly LifecycleFailureRecord[];
+  configCacheSize?: number;
+  activeCooldowns?: number;
 }): FrameworkDiagnostics {
   return {
     name: FRAMEWORK_NAME,
@@ -34,6 +43,10 @@ export function buildDiagnostics(input: {
     plugins: input.registry.plugins.map((p) => p.name),
     disabledPlugins: [...input.disabled],
     commandCount: input.registry.allCommands().length,
+    enabledPlugins: input.registry.plugins.filter((p) => !input.disabled.has(p.name)).map((p) => p.name),
+    componentCount: input.registry.allComponents().length,
+    configCacheSize: input.configCacheSize ?? 0,
+    activeCooldowns: input.activeCooldowns ?? 0,
     recentLifecycleFailures: [...input.recentLifecycleFailures],
   };
 }

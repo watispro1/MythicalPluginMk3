@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.PluginRegistry = void 0;
+exports.resolveEntry = resolveEntry;
 const errors_1 = require("./errors");
 const validate_1 = require("./validate");
 const dependencies_1 = require("./dependencies");
@@ -11,6 +12,7 @@ const dependencies_1 = require("./dependencies");
 class PluginRegistry {
     /** Every plugin, dependencies before the plugins that need them, otherwise in the order given. */
     plugins;
+    byName = new Map();
     commands = new Map();
     components = new Map();
     constructor(plugins, options = {}) {
@@ -22,6 +24,7 @@ class PluginRegistry {
             throw new errors_1.DefinitionError("Plugins failed to load", issues);
         this.plugins = Object.freeze([...(0, dependencies_1.orderPlugins)(valid).ordered]);
         for (const plugin of this.plugins) {
+            this.byName.set(plugin.name, plugin);
             for (const command of plugin.definition.commands ?? [])
                 this.commands.set(command.name, { plugin, command });
             for (const component of plugin.definition.components ?? []) {
@@ -30,7 +33,7 @@ class PluginRegistry {
         }
     }
     get(name) {
-        return this.plugins.find((p) => p.name === name);
+        return this.byName.get(name);
     }
     /** The plugins `name` lists in dependsOn. */
     dependencies(name) {
@@ -56,18 +59,24 @@ class PluginRegistry {
     /** The command plus subcommand an interaction names, or null when this registry doesn't own it. */
     resolve(name, subcommand) {
         const entry = this.commands.get(name);
-        if (!entry)
-            return null;
-        const subs = entry.command.subcommands ?? [];
-        if (!subs.length)
-            return { plugin: entry.plugin, command: entry.command, subcommand: null, path: name };
-        const sub = subs.find((s) => s.name === subcommand);
-        if (!sub)
-            return null;
-        return { plugin: entry.plugin, command: entry.command, subcommand: sub, path: `${name} ${sub.name}` };
+        return entry ? resolveEntry(entry, subcommand) : null;
     }
     component(plugin, handler) {
         return this.components.get(`${plugin}/${handler}`);
     }
+    allComponents() {
+        return [...this.components.values()];
+    }
 }
 exports.PluginRegistry = PluginRegistry;
+/** The subcommand of an entry already looked up, or null when the entry has subcommands and none matches. */
+function resolveEntry(entry, subcommand) {
+    const name = entry.command.name;
+    const subs = entry.command.subcommands ?? [];
+    if (!subs.length)
+        return { plugin: entry.plugin, command: entry.command, subcommand: null, path: name };
+    const sub = subs.find((s) => s.name === subcommand);
+    if (!sub)
+        return null;
+    return { plugin: entry.plugin, command: entry.command, subcommand: sub, path: `${name} ${sub.name}` };
+}

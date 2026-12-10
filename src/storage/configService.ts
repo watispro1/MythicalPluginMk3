@@ -6,7 +6,7 @@ import type { ConfigStore, StoredConfig } from "./types";
 export interface ConfigServiceOptions {
   /** How long a loaded config is reused before the store is asked again. Default 60 seconds; 0 turns caching off. */
   readonly ttlMs?: number;
-  /** Most cached entries kept; the oldest go first. Default 10,000. */
+  /** Most cached entries kept; expired entries go first, then the least recently used. Default 10,000. */
   readonly maxEntries?: number;
   readonly now?: () => number;
 }
@@ -39,8 +39,12 @@ export class ConfigService {
   private readonly writes = new Map<string, Promise<unknown>>();
 
   constructor(private readonly store: ConfigStore, options: ConfigServiceOptions = {}) {
-    this.ttlMs = Math.max(0, options.ttlMs ?? 60_000);
-    this.maxEntries = Math.max(1, options.maxEntries ?? 10_000);
+    const ttl = options.ttlMs ?? 60_000;
+    const max = options.maxEntries ?? 10_000;
+    if (!Number.isFinite(ttl)) throw new TypeError("ConfigService: ttlMs must be a finite number");
+    if (!Number.isFinite(max)) throw new TypeError("ConfigService: maxEntries must be a finite number");
+    this.ttlMs = Math.max(0, ttl);
+    this.maxEntries = Math.max(1, Math.floor(max));
     this.now = options.now ?? Date.now;
   }
 
@@ -115,6 +119,15 @@ export class ConfigService {
     for (const key of [...this.inFlight.keys()]) if (matches(key)) this.inFlight.delete(key);
   }
 
+  /**
+   * What the store holds for one plugin in one guild, unchecked (through the
+   * cache), or null when nothing was saved. For exports and admin tooling.
+   */
+  async stored(guildId: string, plugin: string): Promise<StoredConfig | null> {
+    const stored = await this.raw(guildId, plugin);
+    return stored === null ? null : structuredClone(stored);
+  }
+
   get cacheSize(): number {
     return this.cache.size;
   }
@@ -133,7 +146,12 @@ export class ConfigService {
   private async raw(guildId: string, plugin: string): Promise<StoredConfig | null> {
     const key = `${guildId}:${plugin}`;
     const hit = this.cache.get(key);
-    if (hit && hit.expiresAt > this.now()) return hit.stored;
+    if (hit && hit.expiresAt > this.now()) {
+      // Move it to the newest end, so eviction drops the least recently used guilds first.
+      this.cache.delete(key);
+      this.cache.set(key, hit);
+      return hit.stored;
+    }
     if (hit) this.cache.delete(key);
     const pending = this.inFlight.get(key);
     if (pending) return pending;
@@ -156,8 +174,13 @@ export class ConfigService {
 
   private remember(key: string, stored: StoredConfig | null): void {
     if (this.cache.size >= this.maxEntries) {
-      const oldest = this.cache.keys().next();
-      if (!oldest.done) this.cache.delete(oldest.value);
+      // Expired entries go first; when none are, the least recently used one does.
+      const now = this.now();
+      for (const [k, entry] of this.cache) if (entry.expiresAt <= now) this.cache.delete(k);
+      if (this.cache.size >= this.maxEntries) {
+        const oldest = this.cache.keys().next();
+        if (!oldest.done) this.cache.delete(oldest.value);
+      }
     }
     this.cache.set(key, { stored, expiresAt: this.now() + this.ttlMs });
   }
