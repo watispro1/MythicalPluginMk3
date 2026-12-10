@@ -17,7 +17,7 @@ test("the name and version come from package.json and the changelog has the vers
   const pkg = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8")) as { name: string; version: string; private?: boolean; license: string };
   assert.equal(FRAMEWORK_NAME, pkg.name);
   assert.equal(FRAMEWORK_VERSION, pkg.version);
-  assert.equal(pkg.private, true, "installed from git; not published to npm until that is decided");
+  assert.notEqual(pkg.private, true, "published to npm, so package.json must not be private");
   assert.equal(pkg.license, "MIT");
   const changelog = fs.readFileSync(path.join(root, "CHANGELOG.md"), "utf8");
   const version = FRAMEWORK_VERSION.replace(/\./g, "\\.");

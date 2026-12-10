@@ -5,6 +5,17 @@ Notable changes to MythicalPluginMk3, newest first. The format follows
 [semver](https://semver.org). Before 1.0.0 a minor release may change the API;
 the changelog says when it does.
 
+## 0.4.1 (2026-12-10)
+
+Published to npm; exports map; install docs.
+
+### Changed
+- Published to npm as `mythicalpluginmk3`: `npm install mythicalpluginmk3 discord.js`.
+  Installing from a git tag still works.
+- `package.json` has an `exports` map (`.` and `./package.json`) and
+  `sideEffects: false`. The code and API are unchanged from 0.4.0.
+- The README, the docs site and the example bot install from npm.
+
 ## 0.4.0 (2026-12-09)
 
 A hardening release: edge-case fixes across the 0.3.0 helpers and the core,
