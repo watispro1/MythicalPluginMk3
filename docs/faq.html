@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head><!-- docs:head:start -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://registry.npmjs.org https://api.npmjs.org; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>FAQ &amp; troubleshooting · MythicalPluginMk3</title>
+  <meta name="description" content="Answers to common MythicalPluginMk3 questions: gateway intents, registering slash commands, CommonJS vs ESM, and the discord.js peer version." />
+  <link rel="canonical" href="https://watispro1.github.io/MythicalPluginMk3/faq.html" />
+  <meta name="theme-color" content="#fbfaf7" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="author" content="Alteric Turner" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="assets/site.css" />
+  <script src="assets/theme.js"></script>
+  <script src="assets/site.js" defer></script>
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="MythicalPluginMk3" />
+  <meta property="og:title" content="FAQ &amp; troubleshooting · MythicalPluginMk3" />
+  <meta property="og:description" content="Answers to common MythicalPluginMk3 questions: gateway intents, registering slash commands, CommonJS vs ESM, and the discord.js peer version." />
+  <meta property="og:url" content="https://watispro1.github.io/MythicalPluginMk3/faq.html" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:image" content="https://watispro1.github.io/MythicalPluginMk3/og.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="MythicalPluginMk3: a typed plugin framework for discord.js v14" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="FAQ &amp; troubleshooting · MythicalPluginMk3" />
+  <meta name="twitter:description" content="Answers to common MythicalPluginMk3 questions: gateway intents, registering slash commands, CommonJS vs ESM, and the discord.js peer version." />
+  <meta name="twitter:image" content="https://watispro1.github.io/MythicalPluginMk3/og.png" />
+  <meta name="twitter:image:alt" content="MythicalPluginMk3: a typed plugin framework for discord.js v14" />
+  <script type="application/ld+json">[{"@context":"https://schema.org","@type":"FAQPage","url":"https://watispro1.github.io/MythicalPluginMk3/faq.html","mainEntity":[{"@type":"Question","name":"Which gateway intents does my bot need?","acceptedAnswer":{"@type":"Answer","text":"Start with GatewayIntentBits.Guilds, as every example does. Slash commands, buttons, menus, modals and autocomplete arrive as interactions, which need no intent of their own, and the member's permissions and roles come with the interaction. Guilds is still needed: it keeps the guild cache that tells the framework who the server owner is (the owner level), and it delivers guildCreate and guildDelete for plugin events and attachGuildLifecycle. Add intents only for the plugin events you use, the same as plain discord.js: messageCreate needs GuildMessages, and reading message text also needs the p"}},{"@type":"Question","name":"Which discord.js version does it need?","acceptedAnswer":{"@type":"Answer","text":"discord.js 14, version 14.20.0 or newer (the peer dependency is ^14.20.0). discord.js is a peer dependency so your bot chooses the exact version and the framework uses the same copy as your bot; install both, as in npm install mythicalpluginmk3 discord.js. discord.js 13 and any future major version are outside the range, and npm stops with an ERESOLVE peer dependency error. To see what is installed, and that there is only one copy:"}},{"@type":"Question","name":"Which Node.js version?","acceptedAnswer":{"@type":"Answer","text":"Node.js 22 or newer (\"engines\": { \"node\": \">=22\" }). The quick start's node --env-file=.env also relies on a recent Node."}},{"@type":"Question","name":"CommonJS or ES modules? Does import work?","acceptedAnswer":{"@type":"Answer","text":"Both work. The package ships compiled CommonJS with an exports map and TypeScript types. From CommonJS use require; from an ES module (a .mjs file, or \"type\": \"module\" in your package.json) named imports work, because Node reads the names from the CommonJS build. Top-level await needs an ES module; in CommonJS, do async startup inside the ClientReady handler as the quick start does. TypeScript: \"module\": \"CommonJS\" (what the examples use) and \"moduleResolution\": \"Bundler\" (for example with tsx or a bundler) work as they are. With \"module\": \"NodeNext\" in an ES module project, discord.js hands y"}},{"@type":"Question","name":"My bot forgets every server's settings when it restarts","acceptedAnswer":{"@type":"Answer","text":"MemoryConfigStore keeps config in memory only; it is meant for tests and trying things out. Use MongoConfigStore, or write a small ConfigStore adapter for your database (load, save, remove). See the storage guide."}},{"@type":"Question","name":"My slash commands don't show up","acceptedAnswer":{"@type":"Answer","text":"Register them. Defining a command in a plugin doesn't tell Discord about it. Call registerCommands(rest, applicationId, framework.commandPayloads(), target) once the client is ready. Register in one server while you test. { scope: \"guild\", guildId } shows up in that server at once. Global commands ({ scope: \"global\" }) reach every server but can take a while to appear in Discord clients; restarting Discord can help. Invite the bot with the applications.commands scope as well as bot. Each call replaces the whole set in that scope, so pass every command you want there. More than 100 slash comman"}},{"@type":"Question","name":"Every command shows up twice","acceptedAnswer":{"@type":"Answer","text":"Discord shows a command twice when it is registered both globally and in a guild. Register each command in one scope only. To clear a scope, register an empty list there: registerCommands(rest, appId, [], { scope: \"guild\", guildId })."}},{"@type":"Question","name":"Discord says \"This interaction failed\" or nothing happens","acceptedAnswer":{"@type":"Answer","text":"Something has to answer the interaction within 3 seconds. Either let the framework do it with framework.attach(client, { interactions: true }), or, inside a bot with its own handler, call framework.handleCommand(interaction) and framework.handleComponent(interaction) (or the run* versions, which rethrow errors). They return false for commands and customIds the framework doesn't own. Also check that framework.load() and framework.ready(client) ran, and that slow handlers call interaction.deferReply() first."}},{"@type":"Question","name":"Old buttons say they are \"from an older version\"","acceptedAnswer":{"@type":"Answer","text":"That's the staleComponent reply: the button's customId names a version the handler no longer lists, a handler that no longer exists, or a changed customIdPrefix. When you bump a component's version, add the old one to accepts if the handler still understands it, and keep customIdPrefix fixed once buttons are out."}},{"@type":"Question","name":"A member gets \"You need … to use this\"","acceptedAnswer":{"@type":"Answer","text":"The command's level is above the member's. Levels come from Discord permissions (moderator: Kick, Ban, Manage Messages or Timeout Members; admin: Administrator or Manage Server) and the server's overrides from framework.setPermissionOverrides. A command override matches the exact path first (\"greetings reset\"), then the top-level command. Bot owners in botOwnerIds have the developer level."}},{"@type":"Question","name":"Can I reword or translate the framework's replies?","acceptedAnswer":{"@type":"Answer","text":"Yes. Every member-facing sentence is in the messages option of createFramework; set the ones you want and the rest keep their defaults."}}]},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"MythicalPluginMk3","item":"https://watispro1.github.io/MythicalPluginMk3/"},{"@type":"ListItem","position":2,"name":"FAQ","item":"https://watispro1.github.io/MythicalPluginMk3/faq.html"}]}]</script>
+  <!-- docs:head:end --></head>
+<body data-page="faq">
+<!-- docs:header:start -->
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="./" aria-label="MythicalPluginMk3 home">
+      <img src="favicon.svg" alt="" width="28" height="28" />
+      <span class="brand-name">MythicalPluginMk3</span>
+      <span class="badge">v0.4.1</span>
+    </a>
+    <nav class="mainnav" id="mainnav" aria-label="Main">
+      <a href="docs.html" data-nav="docs">Docs</a>
+      <a href="api.html" data-nav="api">API</a>
+      <a href="generator.html" data-nav="generator">Generator</a>
+      <a href="faq.html" data-nav="faq">FAQ</a>
+      <a href="migration.html" data-nav="migration">Migrate to 0.4</a>
+      <a href="./#showcase" data-nav="showcase">Showcase</a>
+      <a class="nav-extra" href="https://github.com/watispro1/MythicalPluginMk3">GitHub</a>
+      <a class="nav-extra" href="https://www.npmjs.com/package/mythicalpluginmk3">npm</a>
+    </nav>
+    <span class="spacer"></span>
+    <button class="btn search-btn" type="button" data-open-search aria-label="Search the docs (press / or Ctrl+K)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="search-label">Search</span><kbd>/</kbd></button>
+    <a class="icon-btn gh-btn" href="https://github.com/watispro1/MythicalPluginMk3" aria-label="MythicalPluginMk3 on GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.4-5.27 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg></a>
+    <button class="icon-btn theme-btn" id="theme-btn" type="button" aria-label="Switch to dark theme" aria-pressed="false"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+    <button class="icon-btn menu-btn" id="menu-btn" type="button" aria-label="Open menu" aria-controls="mainnav" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  </div>
+</header>
+<dialog class="palette" id="palette" aria-label="Search the docs">
+  <div class="palette-head">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <label class="sr-only" for="palette-q">Search pages, guides and the API</label>
+    <input id="palette-q" type="search" placeholder="Search pages, guides and the API" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="palette-results" aria-autocomplete="list" />
+    <button class="icon-btn" id="palette-close" type="button" aria-label="Close search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </div>
+  <ul class="palette-results" id="palette-results" role="listbox" aria-label="Search results"></ul>
+  <p class="sr-only" id="palette-status" aria-live="polite"></p>
+  <div class="palette-foot"><span><kbd>↑</kbd> <kbd>↓</kbd> to move</span><span><kbd>Enter</kbd> to open</span><span><kbd>Esc</kbd> to close</span><span><kbd>/</kbd> or <kbd>Ctrl</kbd> <kbd>K</kbd> to search</span></div>
+</dialog>
+<!-- docs:header:end -->
+
+<main id="content" tabindex="-1">
+  <div class="wrap">
+    <header class="page-head">
+      <h1>FAQ &amp; troubleshooting</h1>
+      <p>The questions that come up most, with the fix. Not here? <a href="https://github.com/watispro1/MythicalPluginMk3/issues">Open an issue</a>.</p>
+    </header>
+    <div class="doc-layout no-toc">
+      <div class="content faq">
+        <section class="doc-section" aria-labelledby="faq-setup">
+          <h2 id="faq-setup">Setup</h2>
+
+          <details id="intents">
+            <summary>Which gateway intents does my bot need?</summary>
+            <div class="answer">
+              <p>Start with <code>GatewayIntentBits.Guilds</code>, as every example does. Slash commands, buttons, menus, modals and autocomplete arrive as interactions, which need no intent of their own, and the member's permissions and roles come with the interaction. <code>Guilds</code> is still needed: it keeps the guild cache that tells the framework who the server owner is (the <code>owner</code> level), and it delivers <code>guildCreate</code> and <code>guildDelete</code> for plugin events and <code>attachGuildLifecycle</code>.</p>
+              <p>Add intents only for the plugin <code>events</code> you use, the same as plain discord.js: <code>messageCreate</code> needs <code>GuildMessages</code>, and reading message text also needs the privileged <code>MessageContent</code> intent, switched on in the Discord developer portal.</p>
+              <pre data-check><code class="language-ts">import { Client, GatewayIntentBits } from "discord.js";
+
+const bot = new Client({
+  intents: [
+    GatewayIntentBits.Guilds,
+    GatewayIntentBits.GuildMessages, // only for a messageCreate event
+    GatewayIntentBits.MessageContent, // privileged: only to read message text
+  ],
+});</code></pre>
+            </div>
+          </details>
+
+          <details id="discord-js-version">
+            <summary>Which discord.js version does it need?</summary>
+            <div class="answer">
+              <p>discord.js 14, version 14.20.0 or newer (the peer dependency is <code>^14.20.0</code>). discord.js is a peer dependency so your bot chooses the exact version and the framework uses the same copy as your bot; install both, as in <code>npm install mythicalpluginmk3 discord.js</code>. discord.js 13 and any future major version are outside the range, and npm stops with an <code>ERESOLVE</code> peer dependency error.</p>
+              <p>To see what is installed, and that there is only one copy:</p>
+              <pre data-lang="bash"><code class="language-bash">npm ls discord.js</code></pre>
+            </div>
+          </details>
+
+          <details id="node-version">
+            <summary>Which Node.js version?</summary>
+            <div class="answer">
+              <p>Node.js 22 or newer (<code>"engines": { "node": "&gt;=22" }</code>). The quick start's <code>node --env-file=.env</code> also relies on a recent Node.</p>
+            </div>
+          </details>
+
+          <details id="cjs-esm">
+            <summary>CommonJS or ES modules? Does <code>import</code> work?</summary>
+            <div class="answer">
+              <p>Both work. The package ships compiled CommonJS with an <code>exports</code> map and TypeScript types. From CommonJS use <code>require</code>; from an ES module (a <code>.mjs</code> file, or <code>"type": "module"</code> in your <code>package.json</code>) named imports work, because Node reads the names from the CommonJS build.</p>
+              <pre><code class="language-js">// CommonJS
+const { createFramework, definePlugin } = require("mythicalpluginmk3");
+
+// ES modules
+import { createFramework, definePlugin } from "mythicalpluginmk3";</code></pre>
+              <p>Top-level <code>await</code> needs an ES module; in CommonJS, do async startup inside the <code>ClientReady</code> handler as the quick start does.</p>
+              <p><strong>TypeScript:</strong> <code>"module": "CommonJS"</code> (what the examples use) and <code>"moduleResolution": "Bundler"</code> (for example with tsx or a bundler) work as they are. With <code>"module": "NodeNext"</code> in an ES module project, discord.js hands your files its ES-module type definitions while this package's CommonJS types use its CommonJS ones, so <code>framework.attach(client)</code> can fail to type-check with "Types have separate declarations of a private property". The code runs fine, since both point at the same discord.js; use one of the two settings above until the package ships ES-module types.</p>
+            </div>
+          </details>
+
+          <details id="config-lost">
+            <summary>My bot forgets every server's settings when it restarts</summary>
+            <div class="answer">
+              <p><code>MemoryConfigStore</code> keeps config in memory only; it is meant for tests and trying things out. Use <code>MongoConfigStore</code>, or write a small <code>ConfigStore</code> adapter for your database (<code>load</code>, <code>save</code>, <code>remove</code>). See <a href="docs.html#guide-storage">the storage guide</a>.</p>
+            </div>
+          </details>
+        </section>
+
+        <section class="doc-section" aria-labelledby="faq-commands">
+          <h2 id="faq-commands">Commands &amp; interactions</h2>
+
+          <details id="commands-not-showing">
+            <summary>My slash commands don't show up</summary>
+            <div class="answer">
+              <ol>
+                <li><strong>Register them.</strong> Defining a command in a plugin doesn't tell Discord about it. Call <code>registerCommands(rest, applicationId, framework.commandPayloads(), target)</code> once the client is ready.</li>
+                <li><strong>Register in one server while you test.</strong> <code>{ scope: "guild", guildId }</code> shows up in that server at once. Global commands (<code>{ scope: "global" }</code>) reach every server but can take a while to appear in Discord clients; restarting Discord can help.</li>
+                <li><strong>Invite the bot with the <code>applications.commands</code> scope</strong> as well as <code>bot</code>.</li>
+                <li><strong>Each call replaces the whole set in that scope</strong>, so pass every command you want there. More than 100 slash commands in one scope throws <code>too_many_commands</code> before anything is sent.</li>
+                <li><strong>Check who can see it.</strong> <code>guildOnly: true</code> hides a command in DMs, and <code>defaultMemberPermissions</code> hides it from members without that permission until a server changes it under Integrations.</li>
+              </ol>
+              <pre data-check><code class="language-ts">import { registerCommands } from "mythicalpluginmk3";
+
+await registerCommands(rest, appId, framework.commandPayloads(), { scope: "guild", guildId: devGuild }); // instant, one server
+await registerCommands(rest, appId, framework.commandPayloads(), { scope: "global" }); // every server</code></pre>
+            </div>
+          </details>
+
+          <details id="duplicate-commands">
+            <summary>Every command shows up twice</summary>
+            <div class="answer">
+              <p>Discord shows a command twice when it is registered both globally and in a guild. Register each command in one scope only. To clear a scope, register an empty list there: <code>registerCommands(rest, appId, [], { scope: "guild", guildId })</code>.</p>
+            </div>
+          </details>
+
+          <details id="interaction-failed">
+            <summary>Discord says "This interaction failed" or nothing happens</summary>
+            <div class="answer">
+              <p>Something has to answer the interaction within 3 seconds. Either let the framework do it with <code>framework.attach(client, { interactions: true })</code>, or, inside a bot with its own handler, call <code>framework.handleCommand(interaction)</code> and <code>framework.handleComponent(interaction)</code> (or the <code>run*</code> versions, which rethrow errors). They return <code>false</code> for commands and customIds the framework doesn't own.</p>
+              <p>Also check that <code>framework.load()</code> and <code>framework.ready(client)</code> ran, and that slow handlers call <code>interaction.deferReply()</code> first.</p>
+            </div>
+          </details>
+
+          <details id="stale-buttons">
+            <summary>Old buttons say they are "from an older version"</summary>
+            <div class="answer">
+              <p>That's the <code>staleComponent</code> reply: the button's customId names a version the handler no longer lists, a handler that no longer exists, or a changed <code>customIdPrefix</code>. When you bump a component's <code>version</code>, add the old one to <code>accepts</code> if the handler still understands it, and keep <code>customIdPrefix</code> fixed once buttons are out.</p>
+            </div>
+          </details>
+
+          <details id="levels">
+            <summary>A member gets "You need … to use this"</summary>
+            <div class="answer">
+              <p>The command's <code>level</code> is above the member's. Levels come from Discord permissions (<code>moderator</code>: Kick, Ban, Manage Messages or Timeout Members; <code>admin</code>: Administrator or Manage Server) and the server's overrides from <code>framework.setPermissionOverrides</code>. A command override matches the exact path first (<code>"greetings reset"</code>), then the top-level command. Bot owners in <code>botOwnerIds</code> have the <code>developer</code> level.</p>
+            </div>
+          </details>
+
+          <details id="messages">
+            <summary>Can I reword or translate the framework's replies?</summary>
+            <div class="answer">
+              <p>Yes. Every member-facing sentence is in the <code>messages</code> option of <code>createFramework</code>; set the ones you want and the rest keep their defaults.</p>
+              <pre data-check><code class="language-ts">import { MemoryConfigStore, createFramework } from "mythicalpluginmk3";
+
+const app = createFramework({
+  branding: { name: "Mybot" },
+  store: new MemoryConfigStore(),
+  plugins: [],
+  messages: {
+    guildOnly: () =&gt; "Nur auf Servern.",
+    cooldown: (label, wait) =&gt; `Bitte warte ${wait}s, bevor du ${label} erneut nutzt.`,
+  },
+});
+console.log(app.diagnostics().commandCount);</code></pre>
+            </div>
+          </details>
+        </section>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- docs:footer:start -->
+<footer class="site">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a class="brand" href="./"><img src="favicon.svg" alt="" width="28" height="28" /><span class="brand-name">MythicalPluginMk3</span></a>
+        <p>A typed plugin framework for discord.js v14 bots. MIT licensed, no runtime dependencies.</p>
+      </div>
+      <div><h2>Learn</h2><ul><li><a href="./#quickstart">Quick start</a></li><li><a href="docs.html">Docs</a></li><li><a href="api.html">API reference</a></li><li><a href="faq.html">FAQ</a></li><li><a href="migration.html">Migrate to 0.4</a></li></ul></div>
+      <div><h2>Build</h2><ul><li><a href="generator.html">Plugin generator</a></li><li><a href="https://github.com/watispro1/MythicalPluginMk3/tree/main/examples">Example bots</a></li><li><a href="./#showcase">Showcase</a></li><li><a href="docs.html#changelog">Changelog</a></li></ul></div>
+      <div><h2>Project</h2><ul><li><a href="https://github.com/watispro1/MythicalPluginMk3">GitHub</a></li><li><a href="https://www.npmjs.com/package/mythicalpluginmk3">npm</a></li><li><a href="https://github.com/watispro1/MythicalPluginMk3/releases">Releases</a></li><li><a href="https://github.com/watispro1/MythicalPluginMk3/issues">Issues</a></li><li><a href="https://github.com/watispro1/MythicalPluginMk3/blob/main/CONTRIBUTING.md">Contributing</a></li></ul></div>
+    </div>
+    <p class="foot-legal">MythicalPluginMk3 v0.4.1 · MIT licensed · Not affiliated with Discord or discord.js. This site sets no cookies and loads nothing from third parties except the live version and download counts from npm.</p>
+  </div>
+</footer>
+<!-- docs:footer:end -->
+</body>
+</html>

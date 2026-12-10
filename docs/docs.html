@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head><!-- docs:head:start -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://registry.npmjs.org https://api.npmjs.org; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>Docs · MythicalPluginMk3</title>
+  <meta name="description" content="Install MythicalPluginMk3, then learn its plugins, contexts, config, permissions, components, command registration, helpers, guides and changelog." />
+  <link rel="canonical" href="https://watispro1.github.io/MythicalPluginMk3/docs.html" />
+  <meta name="theme-color" content="#fbfaf7" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="author" content="Alteric Turner" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="assets/site.css" />
+  <script src="assets/theme.js"></script>
+  <script src="assets/site.js" defer></script>
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="MythicalPluginMk3" />
+  <meta property="og:title" content="Docs · MythicalPluginMk3" />
+  <meta property="og:description" content="Install MythicalPluginMk3, then learn its plugins, contexts, config, permissions, components, command registration, helpers, guides and changelog." />
+  <meta property="og:url" content="https://watispro1.github.io/MythicalPluginMk3/docs.html" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:image" content="https://watispro1.github.io/MythicalPluginMk3/og.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="MythicalPluginMk3: a typed plugin framework for discord.js v14" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Docs · MythicalPluginMk3" />
+  <meta name="twitter:description" content="Install MythicalPluginMk3, then learn its plugins, contexts, config, permissions, components, command registration, helpers, guides and changelog." />
+  <meta name="twitter:image" content="https://watispro1.github.io/MythicalPluginMk3/og.png" />
+  <meta name="twitter:image:alt" content="MythicalPluginMk3: a typed plugin framework for discord.js v14" />
+  <script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Docs","description":"Install MythicalPluginMk3, then learn its plugins, contexts, config, permissions, components, command registration, helpers, guides and changelog.","url":"https://watispro1.github.io/MythicalPluginMk3/docs.html","dateModified":"2026-12-10","proficiencyLevel":"Beginner","about":{"@type":"SoftwareSourceCode","name":"MythicalPluginMk3","codeRepository":"https://github.com/watispro1/MythicalPluginMk3"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"MythicalPluginMk3","item":"https://watispro1.github.io/MythicalPluginMk3/"},{"@type":"ListItem","position":2,"name":"Docs","item":"https://watispro1.github.io/MythicalPluginMk3/docs.html"}]}]</script>
+  <!-- docs:head:end --></head>
+<body data-page="docs">
+<!-- docs:header:start -->
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="./" aria-label="MythicalPluginMk3 home">
+      <img src="favicon.svg" alt="" width="28" height="28" />
+      <span class="brand-name">MythicalPluginMk3</span>
+      <span class="badge">v0.4.1</span>
+    </a>
+    <nav class="mainnav" id="mainnav" aria-label="Main">
+      <a href="docs.html" data-nav="docs">Docs</a>
+      <a href="api.html" data-nav="api">API</a>
+      <a href="generator.html" data-nav="generator">Generator</a>
+      <a href="faq.html" data-nav="faq">FAQ</a>
+      <a href="migration.html" data-nav="migration">Migrate to 0.4</a>
+      <a href="./#showcase" data-nav="showcase">Showcase</a>
+      <a class="nav-extra" href="https://github.com/watispro1/MythicalPluginMk3">GitHub</a>
+      <a class="nav-extra" href="https://www.npmjs.com/package/mythicalpluginmk3">npm</a>
+    </nav>
+    <span class="spacer"></span>
+    <button class="btn search-btn" type="button" data-open-search aria-label="Search the docs (press / or Ctrl+K)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="search-label">Search</span><kbd>/</kbd></button>
+    <a class="icon-btn gh-btn" href="https://github.com/watispro1/MythicalPluginMk3" aria-label="MythicalPluginMk3 on GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.4-5.27 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg></a>
+    <button class="icon-btn theme-btn" id="theme-btn" type="button" aria-label="Switch to dark theme" aria-pressed="false"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+    <button class="icon-btn menu-btn" id="menu-btn" type="button" aria-label="Open menu" aria-controls="mainnav" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  </div>
+</header>
+<dialog class="palette" id="palette" aria-label="Search the docs">
+  <div class="palette-head">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <label class="sr-only" for="palette-q">Search pages, guides and the API</label>
+    <input id="palette-q" type="search" placeholder="Search pages, guides and the API" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="palette-results" aria-autocomplete="list" />
+    <button class="icon-btn" id="palette-close" type="button" aria-label="Close search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </div>
+  <ul class="palette-results" id="palette-results" role="listbox" aria-label="Search results"></ul>
+  <p class="sr-only" id="palette-status" aria-live="polite"></p>
+  <div class="palette-foot"><span><kbd>↑</kbd> <kbd>↓</kbd> to move</span><span><kbd>Enter</kbd> to open</span><span><kbd>Esc</kbd> to close</span><span><kbd>/</kbd> or <kbd>Ctrl</kbd> <kbd>K</kbd> to search</span></div>
+</dialog>
+<!-- docs:header:end -->
+
+<main id="content" tabindex="-1">
+  <div class="wrap">
+    <header class="page-head">
+      <h1>Documentation</h1>
+      <p>Everything the framework does, from install to the changelog. The reference sections come straight from the README and the guides from <code>docs/*.md</code>, so they never drift from the repository.</p>
+    </header>
+    <div class="doc-layout">
+      <nav class="toc" aria-label="On this page">
+        <p class="toc-label">Start</p>
+        <a href="#install">Installation</a>
+        <a href="#whats-new">New in 0.4</a>
+        <p class="toc-label">Reference</p>
+        <a href="#contexts">Contexts</a>
+        <a href="#config">Config</a>
+        <a href="#permissions">Permissions</a>
+        <a href="#components">Components &amp; customIds</a>
+        <a href="#registration">Command registration</a>
+        <a href="#existing-bot">Inside an existing bot</a>
+        <a href="#errors">Errors</a>
+        <p class="toc-label">Helpers</p>
+        <a href="#scheduler">Scheduler</a>
+        <a href="#lifecycle">Guild lifecycle</a>
+        <a href="#ergonomics">Modals &amp; selects</a>
+        <a href="#ratelimit">Rate limits</a>
+        <a href="#diagnostics">Diagnostics</a>
+        <a href="#helpers">Autocomplete &amp; sharding</a>
+        <p class="toc-label">More</p>
+        <a href="#guides">Guides</a>
+        <a href="#changelog">Changelog</a>
+        <a href="#examples">Examples</a>
+      </nav>
+
+      <div class="content">
+        <details class="toc-mobile">
+          <summary>On this page</summary>
+          <nav aria-label="On this page (mobile)">
+            <a href="#install">Installation</a>
+            <a href="#whats-new">New in 0.4</a>
+            <a href="#contexts">Contexts</a>
+            <a href="#config">Config</a>
+            <a href="#permissions">Permissions</a>
+            <a href="#components">Components &amp; customIds</a>
+            <a href="#registration">Command registration</a>
+            <a href="#existing-bot">Inside an existing bot</a>
+            <a href="#errors">Errors</a>
+            <a href="#scheduler">Scheduler</a>
+            <a href="#lifecycle">Guild lifecycle</a>
+            <a href="#ergonomics">Modals &amp; selects</a>
+            <a href="#ratelimit">Rate limits</a>
+            <a href="#diagnostics">Diagnostics</a>
+            <a href="#helpers">Autocomplete &amp; sharding</a>
+            <a href="#guides">Guides</a>
+            <a href="#changelog">Changelog</a>
+            <a href="#examples">Examples</a>
+          </nav>
+        </details>
+
+        <section class="doc-section" id="install">
+          <h2>Installation</h2>
+          <p>Install from npm. The package ships compiled CommonJS with its TypeScript types; <code>require</code> and <code>import</code> both work.</p>
+          <div class="tabs">
+            <div class="tablist" role="tablist" aria-label="Package manager" data-tab-group="pm">
+              <button type="button" role="tab" id="d-npm" data-key="npm" aria-controls="d-npm-p" aria-selected="true">npm</button>
+              <button type="button" role="tab" id="d-pnpm" data-key="pnpm" aria-controls="d-pnpm-p" aria-selected="false" tabindex="-1">pnpm</button>
+              <button type="button" role="tab" id="d-yarn" data-key="yarn" aria-controls="d-yarn-p" aria-selected="false" tabindex="-1">yarn</button>
+              <button type="button" role="tab" id="d-bun" data-key="bun" aria-controls="d-bun-p" aria-selected="false" tabindex="-1">bun</button>
+            </div>
+            <div role="tabpanel" id="d-npm-p" aria-labelledby="d-npm"><pre data-lang="bash"><code class="language-bash">npm install mythicalpluginmk3 discord.js</code></pre></div>
+            <div role="tabpanel" id="d-pnpm-p" aria-labelledby="d-pnpm" hidden><pre data-lang="bash"><code class="language-bash">pnpm add mythicalpluginmk3 discord.js</code></pre></div>
+            <div role="tabpanel" id="d-yarn-p" aria-labelledby="d-yarn" hidden><pre data-lang="bash"><code class="language-bash">yarn add mythicalpluginmk3 discord.js</code></pre></div>
+            <div role="tabpanel" id="d-bun-p" aria-labelledby="d-bun" hidden><pre data-lang="bash"><code class="language-bash">bun add mythicalpluginmk3 discord.js</code></pre></div>
+          </div>
+          <p>or in <code>package.json</code>:</p>
+          <!-- docs:pkgjson:start --><pre data-lang="json"><code class="language-json">"dependencies": {
+  "discord.js": "^14.28.1",
+  "mythicalpluginmk3": "^0.4.1"
+}</code></pre><!-- docs:pkgjson:end -->
+          <p class="muted">Node.js 22 or newer, and <code>discord.js</code> ^14.20.0 as a peer dependency. New here? The <a href="./#quickstart">quick start</a> builds a working bot in one file.</p>
+        </section>
+
+        <section class="doc-section" id="whats-new">
+          <h2>New in 0.4</h2>
+          <p>0.4.0 was a hardening release, and 0.4.1 put the package on npm. Nothing from 0.3.0 was removed; upgrading? Read the <a href="migration.html">migration guide</a>.</p>
+          <ul>
+            <li><strong>Replies:</strong> <code>safeReply</code> follows up after a component's <code>deferUpdate()</code> instead of overwriting the message the button sits on. A throwing <code>onError</code> hook no longer stops the member's error reply.</li>
+            <li><strong>Scheduler:</strong> waits longer than about 24.8 days are split instead of firing at once; a handler may reschedule its own id; NaN delays throw; <code>has</code>, <code>get</code>, <code>size</code> and <code>allowOverlap</code>.</li>
+            <li><strong>Config:</strong> <code>field.nullable(inner)</code>; <code>g</code>/<code>y</code> regex flags no longer make values pass and fail in turns; <code>migrateConfig</code> leaves config from a newer version alone (<code>fromNewerVersion</code>).</li>
+            <li><strong>Guild data:</strong> <code>framework.exportGuildData(guildId)</code> and <code>attachGuildLifecycle(..., { purgeOnLeave: true })</code>; leaving a guild clears its whole cache.</li>
+            <li><strong>Registration:</strong> <code>commandPayloadHash(payloads)</code> to skip re-registering unchanged commands, and a clear error past Discord's 100-command limit (<code>MAX_SLASH_COMMANDS</code>).</li>
+            <li><strong>Limits:</strong> <code>bucket.msUntil()</code>, <code>limiter.pending</code>, <code>CooldownTracker.remaining()</code> / <code>clear(prefix)</code>; NaN limits throw instead of blocking forever.</li>
+          </ul>
+<pre data-check><code class="language-ts">import { commandPayloadHash, registerCommands } from "mythicalpluginmk3";
+
+const payloads = framework.commandPayloads();
+const hash = commandPayloadHash(payloads);
+if (hash !== (await kv.get("commandHash"))) {
+  await registerCommands(rest, appId, payloads, { scope: "global" });
+  await kv.set("commandHash", hash);
+}
+
+const data = await framework.exportGuildData(guildId);
+// { guildId, exportedAt, framework, plugins: { greet: {...} }, permissions, pluginSwitches }</code></pre>
+        </section>
+
+<!-- docs:readme:start --><section class="doc-section" id="contexts">
+<h2>Contexts</h2>
+<p>Commands get <code>CommandContext</code>, components get <code>ComponentContext</code>:</p>
+<div class="table-wrap"><table><thead><tr><th scope="col">Field</th><th scope="col">What it is</th></tr></thead><tbody><tr><td><code>interaction</code></td><td>The discord.js interaction.</td></tr><tr><td><code>config</code></td><td>This guild's config, typed from the schema (defaults in DMs).</td></tr><tr><td><code>configIssues</code></td><td>Stored values that were ignored because they don't fit the schema.</td></tr><tr><td><code>level</code></td><td>The member's permission level.</td></tr><tr><td><code>premium</code></td><td><code>isPremium()</code> and <code>limit(key, free)</code> from the host's Premium hooks.</td></tr><tr><td><code>customId(handler, ...args)</code></td><td>A customId for one of this plugin's components.</td></tr><tr><td><code>replyPrivately(text)</code></td><td>Reply, edit or follow up as the interaction allows; never throws; never pings.</td></tr><tr><td><code>useCooldown(key, ms)</code></td><td>A cooldown the plugin keeps itself: <code>null</code> when free (and starts it), else seconds left.</td></tr><tr><td><code>args</code>, <code>version</code></td><td>Components only: the customId arguments and the version it was made with.</td></tr></tbody></table></div>
+<p>Lifecycle and event handlers get <code>LifecycleContext</code> / <code>EventContext</code>, with <code>config(guildId)</code>, <code>setConfig(guildId, patch)</code>, <code>enabledIn(guildId)</code>, <code>useCooldown(key, ms)</code> and, for events, <code>client</code>.</p>
+</section>
+<section class="doc-section" id="config">
+<h2>Config</h2>
+<p>A schema is an object of fields. Each field has a default and checks stored values:</p>
+<div class="table-wrap"><table><thead><tr><th scope="col">Builder</th><th scope="col">Value</th></tr></thead><tbody><tr><td><code>field.boolean(def)</code></td><td><code>true</code> / <code>false</code></td></tr><tr><td><code>field.number(def, { min, max, integer })</code></td><td>a finite number</td></tr><tr><td><code>field.string(def, { minLength, maxLength, pattern })</code></td><td>text</td></tr><tr><td><code>field.choice([&quot;a&quot;, &quot;b&quot;], &quot;a&quot;)</code></td><td>one of the choices (typed as the union)</td></tr><tr><td><code>field.snowflake(def?)</code></td><td>a Discord id or <code>null</code></td></tr><tr><td><code>field.list(itemField, def, { max })</code></td><td>a list of items</td></tr><tr><td><code>field.record(valueField, def, { maxEntries, keyPattern })</code></td><td>an id-keyed map</td></tr><tr><td><code>field.nullable(innerField, def = null)</code></td><td>the inner field's value, or <code>null</code> when unset</td></tr></tbody></table></div>
+<p>Field rules are checked when the schema is built: <code>min</code> above <code>max</code>, or a limit that isn't a number, throws at startup. A <code>pattern</code> or <code>keyPattern</code> with the <code>g</code> or <code>y</code> flag is copied without them, since those flags make a regex remember where it stopped and the same value would pass and fail in turns.</p>
+<p>A stored value that fails its field falls back to the default and is listed in <code>configIssues</code>; unknown stored keys are ignored and listed too. Writes go through <code>framework.setPluginConfig(plugin, guildId, patch)</code> (or <code>ctx.setConfig</code> in lifecycle and event handlers), which rejects the whole patch with a <code>ConfigValidationError</code> when any key is unknown, unsafe (<code>$</code>-prefixed, dotted, <code>__proto__</code>) or invalid.</p>
+</section>
+<section class="doc-section" id="permissions">
+<h2>Permissions</h2>
+<p>Levels are numbers. The named ones:</p>
+<div class="table-wrap"><table><thead><tr><th scope="col">Name</th><th scope="col">Level</th><th scope="col">Who</th></tr></thead><tbody><tr><td><code>everyone</code></td><td>0</td><td>anyone</td></tr><tr><td><code>moderator</code></td><td>50</td><td>Kick, Ban, Manage Messages or Timeout Members</td></tr><tr><td><code>admin</code></td><td>100</td><td>Administrator or Manage Server</td></tr><tr><td><code>owner</code></td><td>200</td><td>the guild owner</td></tr><tr><td><code>developer</code></td><td>1000</td><td>a user in <code>botOwnerIds</code></td></tr></tbody></table></div>
+<p>Change which Discord permissions grant <code>admin</code> and <code>moderator</code> with the <code>levelRules</code> option. Per-guild overrides are saved with <code>framework.setPermissionOverrides(guildId, patch)</code>:</p>
+<pre data-lang="ts"><code class="language-ts">await framework.setPermissionOverrides(guildId, {
+  roles: { &quot;123456789012345678&quot;: 50 },   // this role counts as moderator
+  users: { &quot;234567890123456789&quot;: 0 },    // this user is treated as everyone
+  commands: { greetings: 50, &quot;greetings reset&quot;: 100, &quot;greet/again&quot;: 0 },
+});</code></pre>
+<p>A user override is exact; role overrides only raise a level. The guild owner and bot owners can't be locked out. Command overrides match the exact path first (&quot;greetings reset&quot;), then the top-level command, then what the plugin declared. Components are named <code>plugin/handler</code>.</p>
+</section>
+<section class="doc-section" id="components">
+<h2>Components and customIds</h2>
+<p>A customId is <code>prefix:plugin:handler:vN:arg1:arg2</code>, at most 100 characters (longer ones throw when made). <code>:</code> and <code>%</code> inside arguments are escaped.</p>
+<p>When a handler changes what its arguments mean, bump <code>version</code>. List older versions it still understands in <code>accepts</code>. A press with any other version, an unknown handler or a malformed id gets the <code>staleComponent</code> message instead of Discord's &quot;This interaction failed&quot;. Ids without the framework's prefix are left alone (<code>runComponent</code> returns <code>false</code>), so a bot can run the framework next to its own routes.</p>
+</section>
+<section class="doc-section" id="registration">
+<h2>Command registration</h2>
+<p><code>framework.commandPayloads()</code> returns the JSON for every plugin command, and <code>registerCommands(rest, applicationId, payloads, target)</code> replaces the application's commands in one scope:</p>
+<pre data-lang="ts"><code class="language-ts">await registerCommands(rest, appId, framework.commandPayloads(), { scope: &quot;guild&quot;, guildId: devGuild }); // instant, one server
+await registerCommands(rest, appId, framework.commandPayloads(), { scope: &quot;global&quot; });                  // every server</code></pre>
+<p>Each call replaces the whole set in that scope, so pass every command you want there. More than <code>MAX_SLASH_COMMANDS</code> (100) slash commands in one scope throws a <code>FrameworkError</code> with code <code>too_many_commands</code> before anything is sent, and an application or guild id that isn't a Discord id throws too.</p>
+<p>Registering on every start counts against Discord's rate limit. Store <code>commandPayloadHash(payloads)</code> after a successful call and skip the next one when it hasn't changed (the hash ignores command order):</p>
+<pre data-lang="ts"><code class="language-ts">const payloads = framework.commandPayloads();
+const hash = commandPayloadHash(payloads);
+if (hash !== (await kv.get(&quot;commandHash&quot;))) {
+  await registerCommands(rest, appId, payloads, { scope: &quot;global&quot; });
+  await kv.set(&quot;commandHash&quot;, hash);
+}</code></pre>
+<p>Discord shows a command twice when it is registered both globally and in a guild; register each command in one scope only. A command with <code>guildOnly: true</code> is hidden in DMs, and <code>defaultMemberPermissions</code> sets who sees it before a server changes it in its integration settings.</p>
+</section>
+<section class="doc-section" id="existing-bot">
+<h2>Using it inside an existing bot</h2>
+<p><code>attach(client)</code> without <code>interactions: true</code> only attaches plugin events. A bot with its own interaction handler calls:</p>
+<ul><li><code>runCommand(interaction)</code> / <code>runComponent(interaction)</code>: return <code>false</code> when the framework doesn't own the command or id, and rethrow handler errors so the bot's own error reporting sees them.</li><li><code>handleCommand</code> / <code>handleComponent</code>: the same, but the framework answers errors itself with an error id (<code>messages.failed</code>) and calls <code>onError</code>.</li><li><code>commandBuilder(name)</code> / <code>commandPayloads()</code>: the slash-command data, for a bot that registers commands itself.</li><li><code>declaredLevel(name)</code> / <code>levelFromPermissions(bits)</code>: for a help page that lists only what a member can run (without the guild's overrides).</li></ul>
+<p>Pick a <code>customIdPrefix</code> none of your existing buttons start with, and the two routers never collide.</p>
+<p>Autocomplete goes through the same level check as the command: a member below the command's (or subcommand's) level, after overrides, gets an empty list and your handler isn't called.</p>
+</section>
+<section class="doc-section" id="errors">
+<h2>Errors</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col">Error</th><th scope="col">When</th></tr></thead><tbody><tr><td><code>DefinitionError</code></td><td>Invalid options or plugins; <code>issues</code> lists each one with its path.</td></tr><tr><td><code>ConfigValidationError</code></td><td>A config or override patch was rejected; nothing was saved.</td></tr><tr><td><code>LifecycleError</code></td><td>One or more lifecycle hooks threw (or were skipped because a dependency failed); the others still ran.</td></tr><tr><td><code>FrameworkError</code></td><td>Base class; <code>code</code> is one of <code>ERROR_CODES</code> (<code>custom_id_too_long</code>, <code>unknown_component</code>, <code>too_many_commands</code>, ...). <code>toJSON()</code> gives <code>{ name, code, message }</code> for structured loggers.</td></tr></tbody></table></div>
+</section>
+<!-- docs:readme:end -->
+
+        <section class="doc-section" id="scheduler">
+          <h2>Scheduler</h2>
+          <p>One-shot and recurring jobs with optional <code>SchedulerStore</code> persistence and <code>restore()</code>. Delays longer than <code>setTimeout</code> allows are split, so a 30-day reminder fires after 30 days.</p>
+<pre data-check><code class="language-ts">import { createScheduler } from "mythicalpluginmk3";
+
+const scheduler = createScheduler();
+await scheduler.scheduleOnce("unlock-123", 60_000, async () =&gt; {
+  // unlock the channel after a minute
+});
+await scheduler.scheduleInterval("heartbeat", 300_000, async () =&gt; {
+  // every five minutes
+});
+await scheduler.cancel("heartbeat");
+
+// Inspect jobs, and skip a tick while the last run is still going.
+const strict = createScheduler({ allowOverlap: false });
+scheduler.has("unlock-123"); // true
+scheduler.get("unlock-123")?.runAt;
+console.log(scheduler.size, strict.size);</code></pre>
+        </section>
+
+        <section class="doc-section" id="lifecycle">
+          <h2>Guild lifecycle</h2>
+          <p><code>guildCreate</code> and <code>guildDelete</code> wiring that clears the guild's cache when the bot leaves, and with <code>purgeOnLeave</code> deletes what it stored.</p>
+<pre data-check><code class="language-ts">import { attachGuildLifecycle } from "mythicalpluginmk3";
+
+const detach = attachGuildLifecycle(client, framework, {
+  onGuildJoin: (guild) =&gt; console.log("Joined", guild.id),
+  onGuildLeave: (guild) =&gt; console.log("Cleaned up", guild.id),
+  purgeOnLeave: true, // delete the guild's stored config when the bot is removed
+});
+// later: detach();</code></pre>
+        </section>
+
+        <section class="doc-section" id="ergonomics">
+          <h2>Modals, paged selects &amp; follow-ups</h2>
+          <p><code>defineModal</code> checks required fields and lengths before your handler runs; <code>pagedSelectMenu</code> slices options into Discord's 25-per-page limit.</p>
+<pre data-check><code class="language-ts">import { defineModal, pagedSelectMenu, replyAndFollowUp } from "mythicalpluginmk3";
+
+const appealModal = defineModal({
+  name: "appeal",
+  version: 1,
+  fields: [{ id: "reason", required: true, minLength: 10, maxLength: 500 }],
+  async run(ctx) {
+    await replyAndFollowUp(ctx.interaction, "Appeal received.", `Saved: ${ctx.values.reason ?? ""}`);
+  },
+});
+
+const page = pagedSelectMenu(options, 0); // { page, totalPages, options }</code></pre>
+        </section>
+
+        <section class="doc-section" id="ratelimit">
+          <h2>Rate limits &amp; concurrency</h2>
+<pre data-check><code class="language-ts">import { createConcurrencyLimiter, createTokenBucket } from "mythicalpluginmk3";
+
+const limiter = createConcurrencyLimiter(3);
+const apiBucket = createTokenBucket({ capacity: 10, refillPerSecond: 2 });
+
+await limiter.run(async () =&gt; {
+  if (!apiBucket.take()) throw new Error(`Rate limited; retry in ${apiBucket.msUntil()} ms`);
+  // call the external API
+});</code></pre>
+        </section>
+
+        <section class="doc-section" id="diagnostics">
+          <h2>Diagnostics, error codes &amp; categories</h2>
+<pre data-check><code class="language-ts">import { ERROR_CODES } from "mythicalpluginmk3";
+
+const snap = framework.diagnostics();
+// { plugins, enabledPlugins, disabledPlugins, commandCount, componentCount,
+//   configCacheSize, activeCooldowns, recentLifecycleFailures, ... }
+
+const byCategory = framework.commandsByCategory(); // grouped by meta.category, for help pages
+console.log(snap, byCategory, ERROR_CODES);</code></pre>
+        </section>
+
+        <section class="doc-section" id="helpers">
+          <h2>Autocomplete, migrations &amp; sharding</h2>
+          <ul>
+            <li><strong>Autocomplete:</strong> <code>filterChoices</code>, <code>memberChoices</code>, <code>roleChoices</code>, <code>channelChoices</code> keep to Discord's 25 choices and 100 characters, never splitting an emoji.</li>
+            <li><strong>Config migrations:</strong> <code>migrateConfig({ currentVersion, migrations, values })</code> upgrades stored config step by step and leaves config from a newer version alone.</li>
+            <li><strong>Sharding:</strong> <code>shardInfo(client)</code> and <code>isPrimaryShard(client)</code> run once-per-bot work on one shard only.</li>
+          </ul>
+        </section>
+
+        <section class="doc-section" id="guides">
+          <h2>Guides</h2>
+<!-- docs:guides:start --><p class="muted">The guides in <a href="https://github.com/watispro1/MythicalPluginMk3/tree/main/docs"><code>docs/</code></a>, rendered here. Each one also opens on GitHub.</p>
+<div class="chips"><a class="chip" href="#guide-plugins">Dependencies, switches and config hooks</a><a class="chip" href="#guide-storage">Storage</a></div>
+<article class="guide" id="guide-plugins"><header class="guide-head"><h3>Dependencies, switches and config hooks</h3><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/docs/plugins.md">docs/plugins.md</a></header>
+<p>Everything here arrived in 0.2.0; the last section covers what 0.4.0 added for cooldowns.</p>
+<h3 id="plugins-dependencies">Dependencies</h3>
+<p>A plugin lists the plugins it needs by name:</p>
+<pre data-lang="ts"><code class="language-ts">export const shopPlugin = definePlugin({
+  name: &quot;shop&quot;,
+  dependsOn: [&quot;economy&quot;],
+  onLoad: async (ctx) =&gt; { /* economy's onLoad has already run */ },
+});</code></pre>
+<p>The registry puts every plugin after the plugins it depends on and otherwise keeps the order you listed them in, so a bot without <code>dependsOn</code> sees its own order. <code>framework.registry.plugins</code> is that order.</p>
+<p>Startup fails with a <code>DefinitionError</code> when a dependency isn't in the plugin list, when a plugin depends on itself, or when there is a cycle; the message spells the cycle out (<code>dependency cycle: a -&gt; b -&gt; a</code>).</p>
+<p>Hooks run in this order:</p>
+<div class="table-wrap"><table><thead><tr><th scope="col">Stage</th><th scope="col">Order</th><th scope="col">When a plugin fails</th></tr></thead><tbody><tr><td><code>onLoad</code></td><td>dependencies first</td><td>its dependents are skipped and listed as skipped</td></tr><tr><td><code>onReady</code></td><td>dependencies first</td><td>the same</td></tr><tr><td><code>onUnload</code></td><td>dependents first</td><td>every plugin's hook still runs</td></tr></tbody></table></div>
+<p>All failures of a stage end up in one <code>LifecycleError</code>. A skipped plugin's entry in <code>failures</code> has an error with code <code>dependency_failed</code>.</p>
+<p><code>registry.dependencies(name)</code> and <code>registry.dependents(name)</code> say who needs whom, for an admin page or a status command.</p>
+<h3 id="plugins-turning-a-plugin-off-for-the-whole-bot">Turning a plugin off for the whole bot</h3>
+<pre data-lang="ts"><code class="language-ts">await framework.disablePlugin(&quot;economy&quot;);
+framework.isPluginEnabled(&quot;economy&quot;); // false
+await framework.enablePlugin(&quot;economy&quot;);</code></pre>
+<p>While a plugin is off:</p>
+<ul><li>its event listeners are removed from the client (they come back when it is turned on, if the framework is attached);</li><li>its commands and components answer with <code>messages.pluginDisabled(label, &quot;bot&quot;)</code>;</li><li>autocomplete for its commands returns no choices.</li></ul>
+<p>Its commands stay registered with Discord, so the command list doesn't change under your users. <code>onDisable</code> runs after the listeners are removed, and <code>onEnable</code> after they are back. Both return <code>false</code> when nothing changed.</p>
+<p>Turning off a plugin that an enabled plugin depends on throws a <code>FrameworkError</code> with code <code>plugin_in_use</code>; turn the dependents off first. Turning one on while a dependency is off throws <code>dependency_disabled</code>.</p>
+<p><code>disabledPlugins: [&quot;economy&quot;]</code> in the framework options starts plugins off. A plugin that is off still goes through <code>onLoad</code>, <code>onReady</code> and <code>onUnload</code>; only the switch hooks bracket the time it is off.</p>
+<h3 id="plugins-turning-a-plugin-off-in-one-server">Turning a plugin off in one server</h3>
+<pre data-lang="ts"><code class="language-ts">await framework.setPluginEnabledIn(&quot;economy&quot;, guildId, false);
+await framework.pluginEnabledIn(&quot;economy&quot;, guildId); // false
+await framework.disabledPluginsIn(guildId);          // [&quot;economy&quot;]</code></pre>
+<p>The switches are stored per guild under the reserved <code>_plugins</code> key, through the same store and cache as plugin config. Commands and components answer with <code>messages.pluginDisabled(label, &quot;guild&quot;)</code>. A switch that can't be read follows <code>onConfigReadError</code>: <code>&quot;throw&quot;</code> fails the interaction, <code>&quot;defaults&quot;</code> treats the plugin as on.</p>
+<p>Events can't be filtered for you, because many of them don't belong to one server. Check in the handler:</p>
+<pre data-lang="ts"><code class="language-ts">events: {
+  guildMemberAdd: async (ctx, member) =&gt; {
+    if (!(await ctx.enabledIn(member.guild.id))) return;
+    // ...
+  },
+},</code></pre>
+<p><code>canDisable: false</code> keeps a plugin on in every server, for the plugin that holds your settings commands, say. <code>setPluginEnabledIn</code> refuses to turn it off, and a stored switch for it is ignored. Bot-wide <code>disablePlugin</code> still works on it.</p>
+<h3 id="plugins-reacting-to-config-changes">Reacting to config changes</h3>
+<pre data-lang="ts"><code class="language-ts">onConfigChange: async (ctx, { guildId, values, previous, changed }) =&gt; {
+  if (changed.includes(&quot;channel&quot;)) await rebuildCache(guildId, values.channel);
+},</code></pre>
+<p>It runs after <code>framework.setPluginConfig</code> or <code>ctx.setConfig</code> saved a change that actually changed a value. A patch that was rejected, or that set the same values again, doesn't call it. If the hook throws, the error is logged and the save stands. Changes made by another process or straight in the database don't call it.</p>
+<h3 id="plugins-overriding-config-per-server">Overriding config per server</h3>
+<p><code>overrideConfig</code> changes a guild's config as plugins see it, without saving anything. It gets the stored, checked values and returns the keys to replace:</p>
+<pre data-lang="ts"><code class="language-ts">createFramework({
+  // ...
+  overrideConfig: async ({ guildId, plugin, values }) =&gt; {
+    if (plugin === &quot;tags&quot; &amp;&amp; !(await billing.isActive(guildId))) {
+      return { maxTags: Math.min(Number(values.maxTags), 10) };
+    }
+  },
+});</code></pre>
+<p>What it returns goes through the plugin's schema. Unknown keys and values that don't fit are dropped, logged, and listed in the handler's <code>configIssues</code>. It isn't called in DMs, which always get the defaults. <code>pluginConfig()</code> and <code>ctx.config()</code> return the overridden values; <code>setPluginConfig()</code> and <code>ctx.setConfig()</code> return what was saved.</p>
+<h3 id="plugins-commands-the-host-bot-owns">Commands the host bot owns</h3>
+<p>A bot that runs plugins next to commands of its own can list those names:</p>
+<pre data-lang="ts"><code class="language-ts">createFramework({ reservedCommands: [&quot;help&quot;, &quot;settings&quot;], /* ... */ });</code></pre>
+<p>A plugin that defines one of them fails at startup with <code>/help is defined by plugin info and by the host bot (reservedCommands)</code>.</p>
+<h3 id="plugins-cooldowns-a-plugin-keeps-itself">Cooldowns a plugin keeps itself</h3>
+<p>Command and component cooldowns are declared on the definition. For anything else, every context has <code>useCooldown(key, ms)</code>:</p>
+<pre data-lang="ts"><code class="language-ts">events: {
+  messageCreate: async (ctx, message) =&gt; {
+    if (ctx.useCooldown(`xp:${message.author.id}`, 60_000) !== null) return;
+    await grantXp(message.author.id);
+  },
+},</code></pre>
+<p>It returns <code>null</code> and starts the cooldown when the key is free, or the whole seconds left. Keys belong to the plugin, so two plugins can use the same key without sharing it. Like the declared cooldowns, these live in memory and reset when the bot restarts.</p>
+<h4 id="plugins-reading-and-clearing-cooldowns-0-4-0">Reading and clearing cooldowns (0.4.0)</h4>
+<p><code>framework.cooldowns</code> is the <code>CooldownTracker</code> behind every cooldown. Two calls help admin commands and tests:</p>
+<pre data-lang="ts"><code class="language-ts">framework.cooldowns.remaining(&quot;ping:user:200000000000000002&quot;); // ms left, 0 when free; starts nothing
+framework.cooldowns.clear(&quot;ping:&quot;);      // every bucket of /ping; returns how many were removed
+framework.cooldowns.clear(&quot;economy#&quot;);   // every useCooldown key of the economy plugin
+framework.cooldowns.clear();             // all of them</code></pre>
+<p>Declared cooldowns use keys like <code>ping:user:&lt;id&gt;</code>, <code>ping:guild:&lt;id&gt;</code> or <code>greet/again:user:&lt;id&gt;</code>; <code>useCooldown</code> keys are <code>&lt;plugin&gt;#&lt;your key&gt;</code>. <code>framework.diagnostics().activeCooldowns</code> reports how many are tracked.</p>
+</article>
+<article class="guide" id="guide-storage"><header class="guide-head"><h3>Storage</h3><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/docs/storage.md">docs/storage.md</a></header>
+<h3 id="storage-mongodb-with-mongoose">MongoDB with Mongoose</h3>
+<p><code>MongoConfigStore</code> keeps one document per guild and plugin, <code>{ guildId, plugin, values, updatedAt }</code>, unique on <code>{ guildId, plugin }</code>. It takes a small collection interface rather than a driver, so wrap a Mongoose model and make <code>findOne</code> return a plain object:</p>
+<pre data-lang="ts"><code class="language-ts">const store = new MongoConfigStore({
+  findOne: (filter) =&gt; Model.findOne(filter).select(&quot;values&quot;).lean&lt;{ values?: unknown }&gt;().exec(),
+  updateOne: (filter, update, options) =&gt; Model.updateOne(filter, update, options).exec(),
+  deleteMany: (filter) =&gt; Model.deleteMany(filter).exec(),
+});</code></pre>
+<p>Permission overrides and per-server plugin switches are stored in the same collection under the reserved keys <code>_permissions</code> and <code>_plugins</code>. Plugin names can't start with <code>_</code>, so they never clash with a plugin's config.</p>
+<h3 id="storage-caching-and-several-processes">Caching and several processes</h3>
+<p>Reads are cached for <code>configCacheTtlMs</code> (60 seconds by default). Concurrent reads of one key share a single store call, and a write clears the key at once. Writes and resets for one guild run one after another, so a reset can't be undone by a save that was already on its way.</p>
+<p>The cache holds up to 10,000 guild/plugin entries. When it is full, expired entries go first, then the least recently read ones, so busy guilds stay cached. <code>framework.diagnostics().configCacheSize</code> reports how many are held.</p>
+<p>When several processes share a database, call <code>framework.config.invalidate(guildId)</code> after another process changes a guild's config, or lower the TTL. A read still in flight when you invalidate can't put its older value back in the cache. <code>onConfigChange</code> only runs in the process that saved the change.</p>
+<h3 id="storage-exporting-and-deleting-a-guild-s-data-0-4-0">Exporting and deleting a guild's data (0.4.0)</h3>
+<p><code>framework.exportGuildData(guildId)</code> collects everything the framework stored for a guild, as saved (not merged with defaults):</p>
+<pre data-lang="ts"><code class="language-ts">const data = await framework.exportGuildData(guildId);
+// {
+//   guildId, exportedAt: &quot;2026-12-09T12:00:00.000Z&quot;,
+//   framework: { name: &quot;mythicalpluginmk3&quot;, version: &quot;0.4.0&quot; },
+//   plugins: { greet: { greeting: &quot;Hi&quot; } },   // plugins that never saved are left out
+//   permissions: { roles: {...}, ... } | null,
+//   pluginSwitches: { disabled: [...] } | null,
+// }</code></pre>
+<p>Use it to answer a server owner's data request, or to keep a backup before deleting. <code>framework.config.reset(guildId)</code> deletes it all. To do that automatically when the bot is removed from a server:</p>
+<pre data-lang="ts"><code class="language-ts">attachGuildLifecycle(client, framework, { purgeOnLeave: true });</code></pre>
+<p>The purge is off by default, because a server that adds the bot back then starts from the defaults. Whether or not it is on, leaving a guild clears all of its cached entries (plugin config, <code>_permissions</code> and <code>_plugins</code>). discord.js emits <code>guildUnavailable</code>, not <code>guildDelete</code>, during a Discord outage, so an outage never purges anything.</p>
+<h3 id="storage-versioned-config">Versioned config</h3>
+<p>Stamp stored config with a schema version and upgrade it step by step with <code>migrateConfig</code>. Each step must return an object. Config written by a newer build of the bot (after a rollback, say) is returned untouched with <code>fromNewerVersion: true</code>, so it is never stamped with an older version:</p>
+<pre data-lang="ts"><code class="language-ts">const result = migrateConfig({ currentVersion: 2, values: stored, migrations: { 1: up1, 2: up2 } });
+if (result.fromNewerVersion) log.warn(&quot;Config is from a newer bot version; leaving it alone.&quot;);
+else if (result.migrated) await save(result.values);</code></pre>
+<h3 id="storage-writing-your-own-adapter">Writing your own adapter</h3>
+<p>Anything that implements the three <code>ConfigStore</code> calls works: SQLite, Postgres, Redis, a JSON file. Call <code>assertStoreKey(guildId, plugin)</code> at the top of each method so bad ids never reach your database, and copy values in and out so callers can't mutate what is stored. <code>test/storage.test.ts</code> shows the behaviour the framework expects.</p>
+</article>
+<!-- docs:guides:end -->
+        </section>
+
+        <section class="doc-section" id="changelog">
+          <h2>Changelog</h2>
+          <p class="muted">From <a href="https://github.com/watispro1/MythicalPluginMk3/blob/main/CHANGELOG.md"><code>CHANGELOG.md</code></a>. Before 1.0 a minor release may change the API; the changelog says when it does.</p>
+<!-- docs:changelog:start --><details class="release" id="v0-4-1" open><summary><span class="rel-v">0.4.1</span><time datetime="2026-12-10">2026-12-10</time><span class="tag-new">latest</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/releases/tag/v0.4.1">release</a></summary>
+<div class="release-body"><p>Published to npm; exports map; install docs.</p>
+<h4 id="v041-changed">Changed</h4>
+<ul><li>Published to npm as <code>mythicalpluginmk3</code>: <code>npm install mythicalpluginmk3 discord.js</code>. Installing from a git tag still works.</li><li><code>package.json</code> has an <code>exports</code> map (<code>.</code> and <code>./package.json</code>) and <code>sideEffects: false</code>. The code and API are unchanged from 0.4.0.</li><li>The README, the docs site and the example bot install from npm.</li></ul></div></details>
+<details class="release" id="v0-4-0"><summary><span class="rel-v">0.4.0</span><time datetime="2026-12-09">2026-12-09</time><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/releases/tag/v0.4.0">release</a></summary>
+<div class="release-body"><p>A hardening release: edge-case fixes across the 0.3.0 helpers and the core, plus a few small additions. Nothing from 0.3.0 was removed; the changes in behaviour are listed under Changed and Fixed.</p>
+<h4 id="v040-added">Added</h4>
+<ul><li><code>field.nullable(inner, def = null)</code>: a config field that is the inner field's value or <code>null</code>.</li><li><code>framework.exportGuildData(guildId)</code> (also exported as <code>exportGuildData</code>): every plugin's stored config, the permission overrides and the plugin switches of a guild, as saved. <code>framework.config.stored(guildId, plugin)</code> reads one stored entry.</li><li><code>attachGuildLifecycle(..., { purgeOnLeave: true })</code> deletes a guild's stored data when the bot is removed. Off by default.</li><li>Scheduler: <code>has(id)</code>, <code>get(id)</code>, <code>size</code>, the <code>allowOverlap</code> option (default <code>true</code>; <code>false</code> skips a recurring tick while the last run is going) and an injectable <code>now</code> clock. <code>MAX_TIMER_DELAY_MS</code> is exported.</li><li><code>tokenBucket.msUntil(n)</code>, <code>limiter.pending</code>, <code>CooldownTracker.remaining(key)</code> and <code>CooldownTracker.clear(prefix?)</code>.</li><li><code>commandPayloadHash(payloads)</code>: a stable, order-independent sha256 of the command payloads, for skipping registration when nothing changed.</li><li><code>MAX_SLASH_COMMANDS</code> (100) and <code>truncateText(text, max)</code> are exported.</li><li>Diagnostics report <code>enabledPlugins</code>, <code>componentCount</code>, <code>configCacheSize</code> and <code>activeCooldowns</code>.</li><li><code>ERROR_CODES</code> lists every code the framework throws (<code>dependency_failed</code>, <code>cannot_disable</code>, <code>already_attached</code>, <code>invalid_custom_id</code>, <code>custom_id_too_long</code>, <code>too_many_commands</code>). <code>FrameworkError</code> takes a <code>cause</code> and has <code>toJSON()</code>; <code>LifecycleError</code> sets <code>cause</code> to the first failure.</li><li><code>registry.allComponents()</code>.</li></ul>
+<h4 id="v040-changed">Changed</h4>
+<ul><li><code>registerCommands</code> throws <code>too_many_commands</code> for more than 100 slash commands in one scope, and a <code>TypeError</code> for an application or guild id that isn't a Discord id, before calling Discord.</li><li><code>migrateConfig</code> returns config stamped with a newer version untouched, with the new <code>fromNewerVersion: true</code>, instead of stamping it with the older version. A migration step that doesn't return an object throws, and so does a <code>currentVersion</code> that isn't a whole number.</li><li>Leaving a guild clears all of its cache entries, including <code>_permissions</code> and <code>_plugins</code>, not only plugin config.</li><li>The config cache evicts expired entries first, then the least recently used.</li><li><code>createFramework</code> checks more options up front (<code>onError</code>, <code>newErrorId</code>, <code>configCacheTtlMs</code>, <code>onConfigReadError</code>, <code>levelRules</code>, <code>premium</code>, <code>messages</code>), and a <code>messages</code> entry set to <code>undefined</code> keeps its default.</li><li>Config fields with <code>min</code> above <code>max</code>, or limits that aren't numbers, throw when the schema is built.</li><li>Plugin validation reports non-function <code>options</code> and <code>autocomplete</code>, a non-boolean <code>guildOnly</code>, and a version listed twice in <code>accepts</code>.</li><li>Error ids are drawn from <code>crypto.randomBytes</code> with an alphabet that has no I, L, O or U.</li><li><code>framework.autocomplete()</code> looks the command up once.</li></ul>
+<h4 id="v040-fixed">Fixed</h4>
+<ul><li><code>safeReply</code> (and so <code>replyPrivately</code> and the framework's error reply) sent <code>editReply</code> after a component's <code>deferUpdate()</code>, overwriting the message the button was on. It now sends an ephemeral follow-up.</li><li>An <code>onError</code> hook that threw (or rejected) stopped the member from getting the error reply. It is now logged and the reply is sent.</li><li>A <code>pattern</code> or <code>keyPattern</code> with the <code>g</code> or <code>y</code> flag made the same value pass and fail in turns. The flags are dropped.</li><li>Scheduler: delays over about 24.8 days fired at once (Node's <code>setTimeout</code> limit); they are now split. A one-shot handler that rescheduled its own id had the new record removed from the store. Two schedules of one id racing a slow store save could leave two timers. NaN or non-number delays and intervals fired at once; they now throw. Malformed stored records are skipped on <code>restore()</code> with a warning.</li><li><code>createConcurrencyLimiter(NaN)</code> blocked every call forever; it throws now. <code>createTokenBucket</code> rejects a non-finite capacity, NaN refill and non-positive token counts.</li><li><code>readModalFields</code> reported length errors for an optional field left empty. <code>defineModal</code> answers a non-modal interaction instead of throwing.</li><li>Autocomplete and select-menu text cut at 100 characters could split an emoji, which Discord rejects. <code>memberChoices</code> keeps the member id when a long name is cut. Empty choices are dropped.</li><li><code>pagedSelectMenu</code> and <code>filterChoices</code> handled NaN page sizes and limits badly.</li></ul></div></details>
+<details class="release" id="v0-3-0"><summary><span class="rel-v">0.3.0</span><time datetime="2026-12-07">2026-12-07</time><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/releases/tag/v0.3.0">release</a></summary>
+<div class="release-body"><p>Practical additions for real-world bots while keeping the core lightweight and unopinionated. Nothing from 0.2.0 was removed.</p>
+<h4 id="v030-added">Added</h4>
+<ul><li>Built-in pluggable scheduler (<code>createScheduler</code>, <code>Scheduler</code>) supporting one-shot and recurring jobs with optional <code>SchedulerStore</code> persistence and restore.</li><li>Guild lifecycle helpers (<code>attachGuildLifecycle</code>) for <code>guildCreate</code> and <code>guildDelete</code> with automatic per-guild config cache invalidation.</li><li>Interaction ergonomics: <code>defineModal</code>, <code>readModalFields</code>, <code>pagedSelectMenu</code>, and <code>replyAndFollowUp</code>.</li><li>Rate-limit and concurrency primitives: <code>createConcurrencyLimiter</code> and <code>createTokenBucket</code>.</li><li>Diagnostics and structured errors: <code>ERROR_CODES</code>, <code>framework.diagnostics()</code>, recent lifecycle failure tracking, and <code>framework.commandsByCategory()</code>.</li><li>Autocomplete helpers (<code>filterChoices</code>, <code>memberChoices</code>, <code>roleChoices</code>, <code>channelChoices</code>), config schema migrations (<code>migrateConfig</code>), and sharding awareness (<code>shardInfo</code>, <code>isPrimaryShard</code>).</li><li>New example bots (<code>examples/moderation-bot</code>, <code>examples/utility-scheduler-bot</code>) and GitHub Pages documentation.</li></ul></div></details>
+<details class="release" id="v0-2-0"><summary><span class="rel-v">0.2.0</span><time datetime="2026-12-02">2026-12-02</time><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/releases/tag/v0.2.0">release</a></summary>
+<div class="release-body"><p>Plugins can now depend on each other and be switched off at runtime, bot-wide or per server. Nothing from 0.1.0 was removed; the changes in behaviour are listed under Changed.</p>
+<h4 id="v020-added">Added</h4>
+<ul><li><code>dependsOn</code> on a plugin. The registry orders plugins so dependencies come first, and reports unknown dependencies, self-dependencies and cycles (with the cycle spelled out) in the startup <code>DefinitionError</code>. <code>registry.dependencies()</code> and <code>registry.dependents()</code> answer who needs whom, and <code>orderPlugins</code> is exported for hosts that want the order themselves.</li><li><code>onLoad</code> and <code>onReady</code> skip a plugin whose dependency failed in the same stage and list it in the <code>LifecycleError</code> as skipped (code <code>dependency_failed</code>), instead of running it against a half-started dependency.</li><li><code>framework.disablePlugin(name)</code> and <code>enablePlugin(name)</code> turn a plugin off and on without a restart. Its event listeners come off and go back on, its commands and components answer with the new <code>pluginDisabled</code> message, and the new <code>onDisable</code> / <code>onEnable</code> hooks run. Turning off a plugin that an enabled plugin depends on is refused, and so is turning one on while its dependency is off. <code>isPluginEnabled(name)</code> reads the state, and the <code>disabledPlugins</code> option starts plugins off.</li><li>Per-server switches: <code>setPluginEnabledIn(plugin, guildId, enabled)</code>, <code>pluginEnabledIn(plugin, guildId)</code> and <code>disabledPluginsIn(guildId)</code>, stored under the reserved <code>_plugins</code> key next to the permission overrides. A plugin with <code>canDisable: false</code> stays on everywhere. Commands, components and autocomplete respect the switch; event handlers can check <code>ctx.enabledIn(guildId)</code>.</li><li><code>onConfigChange(ctx, { guildId, values, previous, changed })</code>, called after this framework saves a config change that actually changed something. Errors in it are logged; the save stands.</li><li><code>overrideConfig</code> option: a hook that adjusts a guild's config as plugins see it, without saving, for example to cap a limit for servers without Premium. What it returns is checked against the schema; keys that don't fit are dropped and listed in <code>configIssues</code>.</li><li><code>reservedCommands</code> option: command names the host bot registers itself. A plugin that uses one fails at startup with a message naming the plugin and the host.</li><li><code>ctx.useCooldown(key, ms)</code> on every context, for cooldowns a plugin keeps itself (one XP grant per user per minute, say). Keys are kept apart per plugin.</li><li><code>ConfigService.update()</code>, which returns the previous config with the saved one and accepts a function of the current config that runs in the guild's write queue.</li></ul>
+<h4 id="v020-changed">Changed</h4>
+<ul><li><code>onUnload</code> now runs in reverse dependency order (dependents first). With no <code>dependsOn</code> this is the reverse of the plugin list, where 0.1.0 used the list order.</li><li>Duplicate errors name both sides: <code>/ping is defined by both plugin one and plugin two</code>, and a repeated plugin name gives the two positions in the plugin list. Code that matched the old message text needs updating.</li><li><code>pluginConfig()</code> and <code>ctx.config()</code> in lifecycle and event handlers return the config with <code>overrideConfig</code> applied. <code>setPluginConfig()</code> and <code>ctx.setConfig()</code> still return what was saved.</li><li><code>Messages</code> has a new <code>pluginDisabled(label, scope)</code> entry. The <code>messages</code> option takes a partial object, so existing options keep working; code that builds a complete <code>Messages</code> object of its own has to add it.</li></ul>
+<h4 id="v020-fixed">Fixed</h4>
+<ul><li><code>attach()</code> refused a second call only when the first one had added a listener; a framework whose plugins had no events could be attached twice.</li></ul></div></details>
+<details class="release" id="v0-1-0"><summary><span class="rel-v">0.1.0</span><time datetime="2026-12-02">2026-12-02</time><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/releases/tag/v0.1.0">release</a></summary>
+<div class="release-body"><p>First public release.</p>
+<h4 id="v010-added">Added</h4>
+<ul><li><code>definePlugin</code>, <code>defineCommand</code> and <code>defineComponent</code>: plugins with commands, subcommands, components, client events and <code>onLoad</code>/<code>onReady</code>/<code>onUnload</code> hooks, with the config type carried into every handler.</li><li>Plugin validation and a registry that report every problem in one <code>DefinitionError</code> (names, descriptions, levels, cooldowns, versions, duplicates within and across plugins).</li><li>Typed per-guild config: <code>field.boolean/number/string/choice/snowflake/list/record</code>, defaults, fallback for bad stored values, and patch checks that reject unknown, unsafe or invalid keys.</li><li><code>ConfigStore</code> with <code>MemoryConfigStore</code> and <code>MongoConfigStore</code>, and a <code>ConfigService</code> with a TTL cache and shared in-flight reads. Writes and resets for a guild run one after another, a reset waits for a save already on its way, and <code>invalidate()</code> detaches reads in flight so they can't put an old value back in the cache.</li><li>Permission levels (everyone, moderator, admin, owner, developer) from Discord permissions, with per-guild user, role and command overrides. Overrides that can't be read refuse the run.</li><li>Autocomplete checks the command's (or subcommand's) level, overrides included, before calling the plugin; members below it get no choices.</li><li>Cooldowns per command, subcommand and component, scoped to user, channel, guild or global, given back when a handler fails.</li><li>Versioned customIds (<code>prefix:plugin:handler:vN:args</code>) with escaping, a 100-character check, accepted older versions, owner-only buttons and a stale-button reply.</li><li><code>safeReply</code>, which never throws and never pings.</li><li>Slash-command payloads and <code>registerCommands</code> for global or per-guild registration.</li><li><code>declaredLevel</code> and <code>levelFromPermissions</code> for help pages.</li><li>Fork options: branding, customId prefix, owner ids, Premium hooks, replaceable member-facing messages, logger and error hook.</li><li><code>examples/basic-bot</code>, a complete small bot built on the framework.</li></ul></div></details>
+<!-- docs:changelog:end -->
+        </section>
+
+        <section class="doc-section" id="examples">
+          <h2>Examples</h2>
+          <div class="cards">
+            <a class="card" href="https://github.com/watispro1/MythicalPluginMk3/tree/main/examples/basic-bot"><strong>basic-bot</strong><span>A complete bot with greet and notes plugins, ready to copy out and run.</span></a>
+            <a class="card" href="https://github.com/watispro1/MythicalPluginMk3/tree/main/examples/moderation-bot"><strong>moderation-bot</strong><span>Category metadata, typed config and concurrency limiting.</span></a>
+            <a class="card" href="https://github.com/watispro1/MythicalPluginMk3/tree/main/examples/utility-scheduler-bot"><strong>utility-scheduler-bot</strong><span>Scheduler, guild lifecycle cleanup and a primary-shard guard.</span></a>
+            <a class="card" href="generator.html"><strong>Plugin generator</strong><span>Make a starter plugin file in your browser.</span></a>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- docs:footer:start -->
+<footer class="site">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a class="brand" href="./"><img src="favicon.svg" alt="" width="28" height="28" /><span class="brand-name">MythicalPluginMk3</span></a>
+        <p>A typed plugin framework for discord.js v14 bots. MIT licensed, no runtime dependencies.</p>
+      </div>
+      <div><h2>Learn</h2><ul><li><a href="./#quickstart">Quick start</a></li><li><a href="docs.html">Docs</a></li><li><a href="api.html">API reference</a></li><li><a href="faq.html">FAQ</a></li><li><a href="migration.html">Migrate to 0.4</a></li></ul></div>
+      <div><h2>Build</h2><ul><li><a href="generator.html">Plugin generator</a></li><li><a href="https://github.com/watispro1/MythicalPluginMk3/tree/main/examples">Example bots</a></li><li><a href="./#showcase">Showcase</a></li><li><a href="docs.html#changelog">Changelog</a></li></ul></div>
+      <div><h2>Project</h2><ul><li><a href="https://github.com/watispro1/MythicalPluginMk3">GitHub</a></li><li><a href="https://www.npmjs.com/package/mythicalpluginmk3">npm</a></li><li><a href="https://github.com/watispro1/MythicalPluginMk3/releases">Releases</a></li><li><a href="https://github.com/watispro1/MythicalPluginMk3/issues">Issues</a></li><li><a href="https://github.com/watispro1/MythicalPluginMk3/blob/main/CONTRIBUTING.md">Contributing</a></li></ul></div>
+    </div>
+    <p class="foot-legal">MythicalPluginMk3 v0.4.1 · MIT licensed · Not affiliated with Discord or discord.js. This site sets no cookies and loads nothing from third parties except the live version and download counts from npm.</p>
+  </div>
+</footer>
+<!-- docs:footer:end -->
+</body>
+</html>

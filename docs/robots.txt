@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://watispro1.github.io/MythicalPluginMk3/sitemap.xml

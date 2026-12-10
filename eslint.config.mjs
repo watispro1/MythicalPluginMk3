@@ -2,7 +2,7 @@ import js from "@eslint/js";
 import tseslint from "typescript-eslint";
 
 export default tseslint.config(
-  { ignores: ["dist/**", "node_modules/**", "examples/*/dist/**", "examples/*/node_modules/**", "**/*.mjs"] },
+  { ignores: ["dist/**", "node_modules/**", "examples/*/dist/**", "examples/*/node_modules/**", "**/*.mjs", "docs/assets/search-index.js"] },
   js.configs.recommended,
   ...tseslint.configs.recommendedTypeChecked,
   {
@@ -29,6 +29,23 @@ export default tseslint.config(
       "@typescript-eslint/no-unsafe-assignment": "off",
       "@typescript-eslint/no-unsafe-member-access": "off",
       "@typescript-eslint/unbound-method": "off",
+    },
+  },
+  {
+    // The docs site's plain browser scripts (no build step, no types). The
+    // generator also runs in Node for its test, hence module and self.
+    files: ["docs/assets/*.js"],
+    ...tseslint.configs.disableTypeChecked,
+    languageOptions: {
+      sourceType: "script",
+      parserOptions: { project: null, program: null },
+      globals: Object.fromEntries(
+        ["window", "document", "navigator", "location", "localStorage", "self", "module", "fetch", "AbortController", "URL", "URLSearchParams", "Blob", "requestAnimationFrame", "setTimeout", "console"].map((g) => [g, "readonly"]),
+      ),
+    },
+    rules: {
+      ...tseslint.configs.disableTypeChecked.rules,
+      "@typescript-eslint/no-unused-vars": "error",
     },
   },
 );

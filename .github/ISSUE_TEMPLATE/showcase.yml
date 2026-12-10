@@ -1,0 +1,54 @@
+name: Showcase submission
+description: Add a bot or tool built with MythicalPluginMk3 to the community showcase on the docs site.
+title: "Showcase: "
+labels: ["showcase"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for sharing what you built! Showcase entries appear on
+        https://watispro1.github.io/MythicalPluginMk3/#showcase as a name, a link
+        and one line about the project. The showcase is a neutral community list:
+        a listing isn't an endorsement, and projects are run by their own authors.
+  - type: input
+    id: name
+    attributes:
+      label: Project name
+      placeholder: My Bot
+    validations:
+      required: true
+  - type: input
+    id: url
+    attributes:
+      label: Link
+      description: The project's website, invite page or repository (https only).
+      placeholder: https://example.com
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: One line about it
+      description: Shown on the card. Keep it short and factual, without prices or claims about other bots.
+      placeholder: A moderation and utility bot for community servers.
+    validations:
+      required: true
+  - type: textarea
+    id: usage
+    attributes:
+      label: How it uses MythicalPluginMk3 (optional)
+      description: Which features you rely on, for example plugins, per-guild config or versioned buttons.
+  - type: input
+    id: source
+    attributes:
+      label: Source code (optional)
+      description: A link to the source, if it's public.
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Confirm
+      options:
+        - label: I maintain this project, or have the maintainer's permission to list it.
+          required: true
+        - label: The project follows Discord's Terms of Service and Developer Policy.
+          required: true
