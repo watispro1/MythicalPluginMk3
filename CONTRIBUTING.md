@@ -32,6 +32,10 @@ Node 22 or newer.
 - **Commit `dist/`.** Bots install this package straight from git, and they
   get the compiled `dist/` from the repository. Run `npm run build` and commit
   the result with your change; `npm run check:dist` tells you if you forgot.
+- **Docs site.** The API reference, guides and changelog on the GitHub Pages
+  site (`docs/index.html`) are generated from `src/index.ts`, `docs/*.md` and
+  `CHANGELOG.md`. Run `npm run docs` after changing any of them and commit
+  the page; `npm run check:docs` tells you if you forgot.
 
 ## Rules for the code
 

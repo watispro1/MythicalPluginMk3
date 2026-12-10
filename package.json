@@ -36,7 +36,9 @@
     "typecheck": "tsc -p tsconfig.test.json && tsc -p tsconfig.examples.json",
     "lint": "eslint .",
     "test": "tsx --test test/*.test.ts",
-    "check:dist": "node scripts/check-dist.mjs"
+    "check:dist": "node scripts/check-dist.mjs",
+    "docs": "node scripts/build-docs.mjs",
+    "check:docs": "node scripts/build-docs.mjs --check"
   },
   "peerDependencies": {
     "discord.js": "^14.20.0"
