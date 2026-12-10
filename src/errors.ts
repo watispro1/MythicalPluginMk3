@@ -21,18 +21,30 @@ export const ERROR_CODES = {
   unknownPlugin: "unknown_plugin",
   pluginInUse: "plugin_in_use",
   dependencyDisabled: "dependency_disabled",
+  dependencyFailed: "dependency_failed",
+  cannotDisable: "cannot_disable",
+  alreadyAttached: "already_attached",
+  invalidCustomId: "invalid_custom_id",
+  customIdTooLong: "custom_id_too_long",
+  tooManyCommands: "too_many_commands",
 } as const;
 
 export type FrameworkErrorCode = (typeof ERROR_CODES)[keyof typeof ERROR_CODES];
 
 /** Base class for every error the framework throws on purpose. */
 export class FrameworkError extends Error {
+  /** One of ERROR_CODES; typed as string so codes added later don't break exhaustive checks. */
   readonly code: string;
 
-  constructor(code: string, message: string) {
-    super(`[${FRAMEWORK_NAME}] ${message}`);
+  constructor(code: string, message: string, options?: { readonly cause?: unknown }) {
+    super(`[${FRAMEWORK_NAME}] ${message}`, options?.cause === undefined ? undefined : { cause: options.cause });
     this.name = "FrameworkError";
     this.code = code;
+  }
+
+  /** A plain object for structured loggers (Error fields don't survive JSON.stringify). */
+  toJSON(): { name: string; code: string; message: string } {
+    return { name: this.name, code: this.code, message: this.message };
   }
 }
 
@@ -64,7 +76,7 @@ export class LifecycleError extends FrameworkError {
 
   constructor(stage: string, failures: ReadonlyArray<{ plugin: string; error: unknown }>) {
     const lines = failures.map((f) => `  - ${f.plugin}: ${f.error instanceof Error ? f.error.message : String(f.error)}`);
-    super("lifecycle_failed", `${stage} failed for ${failures.length} plugin(s):\n${lines.join("\n")}`);
+    super("lifecycle_failed", `${stage} failed for ${failures.length} plugin(s):\n${lines.join("\n")}`, { cause: failures[0]?.error });
     this.name = "LifecycleError";
     this.failures = failures;
   }

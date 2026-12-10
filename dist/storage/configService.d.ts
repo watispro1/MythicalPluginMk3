@@ -1,10 +1,10 @@
 import { type ResolvedConfig } from "../config/resolve";
 import { type ConfigOf, type ConfigSchema } from "../config/schema";
-import type { ConfigStore } from "./types";
+import type { ConfigStore, StoredConfig } from "./types";
 export interface ConfigServiceOptions {
     /** How long a loaded config is reused before the store is asked again. Default 60 seconds; 0 turns caching off. */
     readonly ttlMs?: number;
-    /** Most cached entries kept; the oldest go first. Default 10,000. */
+    /** Most cached entries kept; expired entries go first, then the least recently used. Default 10,000. */
     readonly maxEntries?: number;
     readonly now?: () => number;
 }
@@ -59,6 +59,11 @@ export declare class ConfigService {
      * them, but they don't fill the cache and later reads start fresh.
      */
     invalidate(guildId?: string, plugin?: string): void;
+    /**
+     * What the store holds for one plugin in one guild, unchecked (through the
+     * cache), or null when nothing was saved. For exports and admin tooling.
+     */
+    stored(guildId: string, plugin: string): Promise<StoredConfig | null>;
     get cacheSize(): number;
     private serialize;
     private raw;

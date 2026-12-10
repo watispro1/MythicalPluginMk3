@@ -20,6 +20,23 @@ export type ConfigOf<S extends ConfigSchema> = { readonly [K in keyof S]: S[K] e
 
 const SNOWFLAKE = /^\d{17,20}$/;
 
+/**
+ * A copy of `pattern` without the g and y flags. Those make RegExp.test()
+ * remember where it stopped, so the same value would pass and fail in turns.
+ */
+function stateless(pattern: RegExp | undefined): RegExp | undefined {
+  if (!pattern) return undefined;
+  if (!(pattern instanceof RegExp)) throw new TypeError("pattern must be a RegExp");
+  return pattern.global || pattern.sticky ? new RegExp(pattern.source, pattern.flags.replace(/[gy]/g, "")) : pattern;
+}
+
+function checkLimits(kind: string, min: number | undefined, max: number | undefined): void {
+  for (const [name, value] of [["min", min], ["max", max]] as const) {
+    if (value !== undefined && (typeof value !== "number" || Number.isNaN(value))) throw new TypeError(`${kind} field: ${name} must be a number`);
+  }
+  if (min !== undefined && max !== undefined && min > max) throw new TypeError(`${kind} field: min (${min}) is greater than max (${max})`);
+}
+
 function ok<T>(value: T): ParseResult<T> {
   return { ok: true, value };
 }
@@ -58,6 +75,7 @@ function boolean(def: boolean): Field<boolean> {
 }
 
 function number(def: number, rules: NumberRules = {}): Field<number> {
+  checkLimits("number", rules.min, rules.max);
   return make("number", def, (v) => {
     if (typeof v !== "number" || !Number.isFinite(v)) return fail("expected a number");
     if (rules.integer && !Number.isInteger(v)) return fail("expected a whole number");
@@ -68,11 +86,13 @@ function number(def: number, rules: NumberRules = {}): Field<number> {
 }
 
 function string(def: string, rules: StringRules = {}): Field<string> {
+  checkLimits("string", rules.minLength, rules.maxLength);
+  const pattern = stateless(rules.pattern);
   return make("string", def, (v) => {
     if (typeof v !== "string") return fail("expected text");
     if (rules.minLength !== undefined && v.length < rules.minLength) return fail(`must be at least ${rules.minLength} characters`);
     if (rules.maxLength !== undefined && v.length > rules.maxLength) return fail(`must be at most ${rules.maxLength} characters`);
-    if (rules.pattern && !rules.pattern.test(v)) return fail("has the wrong format");
+    if (pattern && !pattern.test(v)) return fail("has the wrong format");
     return ok(v);
   });
 }
@@ -105,12 +125,18 @@ function list<T>(item: Field<T>, def: readonly T[] = [], rules: { readonly max?:
   });
 }
 
+/** `inner`, or null when unset: an optional channel name, an optional limit. Defaults to null. */
+function nullable<T>(inner: Field<T>, def: T | null = null): Field<T | null> {
+  return make(`nullable ${inner.kind}`, def, (v) => (v === null ? ok(null) : inner.parse(v)));
+}
+
 /** True for keys that would be unsafe as Mongo field names. */
 export function isUnsafeKey(key: string): boolean {
   return key.length === 0 || key.startsWith("$") || key.includes(".") || key === "__proto__" || key === "constructor" || key === "prototype";
 }
 
 function record<T>(value: Field<T>, def: Readonly<Record<string, T>> = {}, rules: RecordRules = {}): Field<Readonly<Record<string, T>>> {
+  const keyPattern = stateless(rules.keyPattern);
   return make("record", def, (v) => {
     if (typeof v !== "object" || v === null || Array.isArray(v)) return fail("expected an object");
     const entries = Object.entries(v as Record<string, unknown>);
@@ -118,7 +144,7 @@ function record<T>(value: Field<T>, def: Readonly<Record<string, T>> = {}, rules
     const out: Record<string, T> = Object.create(null) as Record<string, T>;
     for (const [key, entry] of entries) {
       if (isUnsafeKey(key)) return fail(`key "${key}" is not allowed`);
-      if (rules.keyPattern && !rules.keyPattern.test(key)) return fail(`key "${key}" has the wrong format`);
+      if (keyPattern && !keyPattern.test(key)) return fail(`key "${key}" has the wrong format`);
       const parsed = value.parse(entry);
       if (!parsed.ok) return fail(`"${key}" ${parsed.error}`);
       out[key] = parsed.value;
@@ -128,7 +154,7 @@ function record<T>(value: Field<T>, def: Readonly<Record<string, T>> = {}, rules
 }
 
 /** Field builders: `field.boolean(false)`, `field.number(5, { min: 1, max: 10, integer: true })`, ... */
-export const field = { boolean, number, string, choice, snowflake, list, record } as const;
+export const field = { boolean, number, string, choice, snowflake, list, record, nullable } as const;
 
 /** The default config for a schema. */
 export function defaultsOf<S extends ConfigSchema>(schema: S): ConfigOf<S> {

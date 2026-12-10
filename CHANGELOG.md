@@ -5,6 +5,84 @@ Notable changes to MythicalPluginMk3, newest first. The format follows
 [semver](https://semver.org). Before 1.0.0 a minor release may change the API;
 the changelog says when it does.
 
+## 0.4.0 (2026-12-09)
+
+A hardening release: edge-case fixes across the 0.3.0 helpers and the core,
+plus a few small additions. Nothing from 0.3.0 was removed; the changes in
+behaviour are listed under Changed and Fixed.
+
+### Added
+- `field.nullable(inner, def = null)`: a config field that is the inner
+  field's value or `null`.
+- `framework.exportGuildData(guildId)` (also exported as `exportGuildData`):
+  every plugin's stored config, the permission overrides and the plugin
+  switches of a guild, as saved. `framework.config.stored(guildId, plugin)`
+  reads one stored entry.
+- `attachGuildLifecycle(..., { purgeOnLeave: true })` deletes a guild's
+  stored data when the bot is removed. Off by default.
+- Scheduler: `has(id)`, `get(id)`, `size`, the `allowOverlap` option (default
+  `true`; `false` skips a recurring tick while the last run is going) and an
+  injectable `now` clock. `MAX_TIMER_DELAY_MS` is exported.
+- `tokenBucket.msUntil(n)`, `limiter.pending`, `CooldownTracker.remaining(key)`
+  and `CooldownTracker.clear(prefix?)`.
+- `commandPayloadHash(payloads)`: a stable, order-independent sha256 of the
+  command payloads, for skipping registration when nothing changed.
+- `MAX_SLASH_COMMANDS` (100) and `truncateText(text, max)` are exported.
+- Diagnostics report `enabledPlugins`, `componentCount`, `configCacheSize`
+  and `activeCooldowns`.
+- `ERROR_CODES` lists every code the framework throws (`dependency_failed`,
+  `cannot_disable`, `already_attached`, `invalid_custom_id`,
+  `custom_id_too_long`, `too_many_commands`). `FrameworkError` takes a
+  `cause` and has `toJSON()`; `LifecycleError` sets `cause` to the first failure.
+- `registry.allComponents()`.
+
+### Changed
+- `registerCommands` throws `too_many_commands` for more than 100 slash
+  commands in one scope, and a `TypeError` for an application or guild id
+  that isn't a Discord id, before calling Discord.
+- `migrateConfig` returns config stamped with a newer version untouched, with
+  the new `fromNewerVersion: true`, instead of stamping it with the older
+  version. A migration step that doesn't return an object throws, and so
+  does a `currentVersion` that isn't a whole number.
+- Leaving a guild clears all of its cache entries, including
+  `_permissions` and `_plugins`, not only plugin config.
+- The config cache evicts expired entries first, then the least recently used.
+- `createFramework` checks more options up front (`onError`, `newErrorId`,
+  `configCacheTtlMs`, `onConfigReadError`, `levelRules`, `premium`,
+  `messages`), and a `messages` entry set to `undefined` keeps its default.
+- Config fields with `min` above `max`, or limits that aren't numbers, throw
+  when the schema is built.
+- Plugin validation reports non-function `options` and `autocomplete`, a
+  non-boolean `guildOnly`, and a version listed twice in `accepts`.
+- Error ids are drawn from `crypto.randomBytes` with an alphabet that has no
+  I, L, O or U.
+- `framework.autocomplete()` looks the command up once.
+
+### Fixed
+- `safeReply` (and so `replyPrivately` and the framework's error reply) sent
+  `editReply` after a component's `deferUpdate()`, overwriting the message the
+  button was on. It now sends an ephemeral follow-up.
+- An `onError` hook that threw (or rejected) stopped the member from getting
+  the error reply. It is now logged and the reply is sent.
+- A `pattern` or `keyPattern` with the `g` or `y` flag made the same value
+  pass and fail in turns. The flags are dropped.
+- Scheduler: delays over about 24.8 days fired at once (Node's `setTimeout`
+  limit); they are now split. A one-shot handler that rescheduled its own id
+  had the new record removed from the store. Two schedules of one id racing
+  a slow store save could leave two timers. NaN or non-number delays and
+  intervals fired at once; they now throw. Malformed stored records are
+  skipped on `restore()` with a warning.
+- `createConcurrencyLimiter(NaN)` blocked every call forever; it throws now.
+  `createTokenBucket` rejects a non-finite capacity, NaN refill and
+  non-positive token counts.
+- `readModalFields` reported length errors for an optional field left empty.
+  `defineModal` answers a non-modal interaction instead of throwing.
+- Autocomplete and select-menu text cut at 100 characters could split an
+  emoji, which Discord rejects. `memberChoices` keeps the member id when a
+  long name is cut. Empty choices are dropped.
+- `pagedSelectMenu` and `filterChoices` handled NaN page sizes and limits
+  badly.
+
 ## 0.3.0 (2026-12-07)
 
 Practical additions for real-world bots while keeping the core lightweight and unopinionated. Nothing from 0.2.0 was removed.

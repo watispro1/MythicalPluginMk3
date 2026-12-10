@@ -7,6 +7,7 @@ import { ConfigService } from "../storage/configService";
 import type { ComponentInteraction } from "../types";
 import { type GateRuntime } from "./gates";
 import { type FrameworkOptions, type ResolvedOptions } from "./options";
+import { type GuildDataExport } from "./guildData";
 /** One running instance: the plugins, their config, and the dispatch for commands, components and events. */
 export declare class Framework implements GateRuntime {
     readonly options: ResolvedOptions;
@@ -52,6 +53,8 @@ export declare class Framework implements GateRuntime {
     setPluginEnabledIn(plugin: string, guildId: string, enabled: boolean): Promise<readonly string[]>;
     permissionOverrides(guildId: string): Promise<PermissionOverrides>;
     setPermissionOverrides(guildId: string, patch: Partial<PermissionOverrides>): Promise<PermissionOverrides>;
+    /** Everything stored for a guild (plugin configs, permission overrides, plugin switches), as saved. */
+    exportGuildData(guildId: string): Promise<GuildDataExport>;
     /**
      * Run a slash command this framework owns. Returns false when it doesn't own
      * the command. Handler errors are rethrown (after the cooldown is given back)
@@ -94,6 +97,8 @@ export declare class Framework implements GateRuntime {
     private onInteraction;
     private guarded;
     private answerFailures;
+    /** Call the host's onError without letting a hook that throws (or rejects) stop the member's error reply. */
+    private reportError;
     private saveConfig;
     private mustGet;
 }

@@ -26,6 +26,7 @@ export interface RegistryOptions {
 export declare class PluginRegistry {
     /** Every plugin, dependencies before the plugins that need them, otherwise in the order given. */
     readonly plugins: readonly Plugin[];
+    private readonly byName;
     private readonly commands;
     private readonly components;
     constructor(plugins: readonly unknown[], options?: RegistryOptions);
@@ -41,4 +42,7 @@ export declare class PluginRegistry {
     /** The command plus subcommand an interaction names, or null when this registry doesn't own it. */
     resolve(name: string, subcommand: string | null): ResolvedCommand | null;
     component(plugin: string, handler: string): ComponentEntry | undefined;
+    allComponents(): ComponentEntry[];
 }
+/** The subcommand of an entry already looked up, or null when the entry has subcommands and none matches. */
+export declare function resolveEntry(entry: CommandEntry, subcommand: string | null): ResolvedCommand | null;

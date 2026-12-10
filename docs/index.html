@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MythicalPluginMk3 — Docs</title>
   <meta name="description" content="A focused, typed plugin framework for discord.js v14 bots: plugins, per-guild config, permission levels, cooldowns, scheduler, and versioned component routing." />
+  <script>
+    // Apply the saved theme before the page paints, so it doesn't flash.
+    try { if (localStorage.getItem("mpm3-theme") === "light") document.documentElement.setAttribute("data-theme", "light"); } catch (e) {}
+  </script>
   <style>
     :root {
       --bg: #0f1115;
@@ -37,12 +41,15 @@
       top: 0;
       z-index: 10;
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
+      gap: .5rem 1rem;
       padding: .85rem 1.5rem;
       background: var(--surface);
       border-bottom: 1px solid var(--border);
     }
+    .brand-wrap { display: flex; align-items: center; flex-wrap: wrap; gap: .25rem; min-width: 0; }
     .brand { font-weight: 700; font-size: 1.05rem; text-decoration: none; color: var(--text); }
     .badge {
       font-size: .75rem;
@@ -52,7 +59,7 @@
       color: var(--accent);
       margin-left: .5rem;
     }
-    .actions { display: flex; gap: .75rem; align-items: center; }
+    .actions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
     .btn {
       background: var(--code-bg);
       color: var(--text);
@@ -100,6 +107,17 @@
     h2 { font-size: 1.35rem; border-bottom: 1px solid var(--border); padding-bottom: .4rem; }
     p { color: var(--text); }
     .muted { color: var(--muted); }
+    .code-wrap { position: relative; }
+    .code-wrap pre { padding-top: 2.1rem; }
+    .copy-btn {
+      position: absolute;
+      top: .45rem;
+      right: .45rem;
+      font-size: .75rem;
+      padding: .2rem .55rem;
+      opacity: .85;
+    }
+    .copy-btn:hover, .copy-btn:focus-visible { opacity: 1; }
     pre {
       background: var(--code-bg);
       border: 1px solid var(--border);
@@ -112,17 +130,27 @@
     code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
     ul { padding-left: 1.25rem; }
     li + li { margin-top: .35rem; }
+    table { border-collapse: collapse; width: 100%; font-size: .9rem; display: block; overflow-x: auto; }
+    th, td { border: 1px solid var(--border); padding: .4rem .6rem; text-align: left; vertical-align: top; }
+    a { color: var(--accent); }
     @media (max-width: 820px) {
-      .layout { grid-template-columns: 1fr; }
-      nav { position: static; flex-direction: row; flex-wrap: wrap; }
+      header { position: static; padding: .75rem 1rem; }
+      .layout { grid-template-columns: 1fr; gap: 1rem; padding: 1rem; }
+      nav { position: static; flex-direction: row; flex-wrap: wrap; gap: .3rem; }
+      nav a { border: 1px solid var(--border); background: var(--surface); font-size: .85rem; padding: .25rem .55rem; }
+      section { padding: 1rem; border-radius: 10px; }
+      h1 { font-size: 1.6rem; overflow-wrap: anywhere; }
+      pre { font-size: .8rem; }
+      code { overflow-wrap: anywhere; }
+      pre code { overflow-wrap: normal; }
     }
   </style>
 </head>
 <body>
   <header>
-    <div>
+    <div class="brand-wrap">
       <a class="brand" href="#overview">MythicalPluginMk3</a>
-      <span class="badge">v0.3.0</span>
+      <span class="badge">v0.4.0</span>
     </div>
     <div class="actions">
       <a class="btn" href="https://github.com/watispro1/MythicalPluginMk3" rel="noopener noreferrer">GitHub</a>
@@ -135,6 +163,7 @@
       <a href="#overview">Overview</a>
       <a href="#install">Installation</a>
       <a href="#quickstart">Quickstart</a>
+      <a href="#whats-new">New in 0.4.0</a>
       <a href="#scheduler">Scheduler</a>
       <a href="#lifecycle">Guild Lifecycle</a>
       <a href="#ergonomics">Modals &amp; Selects</a>
@@ -151,13 +180,14 @@
         <ul>
           <li><strong>Plugin dependencies &amp; runtime switches:</strong> <code>dependsOn</code> ordering, bot-wide <code>enablePlugin</code>/<code>disablePlugin</code>, and per-guild switches.</li>
           <li><strong>Typed per-guild config:</strong> Schema fields, defaults, <code>overrideConfig</code>, <code>onConfigChange</code>, and <code>migrateConfig</code>.</li>
+          <li><strong>0.4.0 hardening:</strong> dozens of edge-case fixes (scheduler, rate limits, replies, config fields, migrations), <code>field.nullable</code>, guild data export and purge, command payload hashing and richer diagnostics.</li>
           <li><strong>Batteries-included helpers (v0.3.0):</strong> Lightweight scheduler, guild lifecycle hooks, modal/select ergonomics, concurrency &amp; token-bucket limiters, autocomplete helpers, sharding info, and <code>framework.diagnostics()</code>.</li>
         </ul>
       </section>
 
       <section id="install">
         <h2>Installation</h2>
-        <pre><code>npm install discord.js github:watispro1/MythicalPluginMk3#v0.3.0</code></pre>
+        <pre><code>npm install discord.js github:watispro1/MythicalPluginMk3#v0.4.0</code></pre>
         <p class="muted">Requires Node.js &gt;= 22 and <code>discord.js</code> ^14.20.0.</p>
       </section>
 
@@ -192,6 +222,31 @@ framework.attach(client, { interactions: true });
 await framework.load();</code></pre>
       </section>
 
+      <section id="whats-new">
+        <h2>New in 0.4.0</h2>
+        <p>A hardening release: nothing from 0.3.0 was removed. Full list in the <a href="https://github.com/watispro1/MythicalPluginMk3/blob/main/CHANGELOG.md">changelog</a>.</p>
+        <ul>
+          <li><strong>Replies:</strong> <code>safeReply</code> follows up after a component's <code>deferUpdate()</code> instead of overwriting the message the button sits on. A throwing <code>onError</code> hook no longer stops the member's error reply.</li>
+          <li><strong>Scheduler:</strong> waits longer than ~24.8 days are split instead of firing at once; a handler may reschedule its own id; NaN delays throw; <code>has</code>, <code>get</code>, <code>size</code> and <code>allowOverlap</code>.</li>
+          <li><strong>Config:</strong> <code>field.nullable(inner)</code>; <code>g</code>/<code>y</code> regex flags no longer make values pass and fail in turns; <code>migrateConfig</code> leaves config from a newer version alone (<code>fromNewerVersion</code>).</li>
+          <li><strong>Guild data:</strong> <code>framework.exportGuildData(guildId)</code> and <code>attachGuildLifecycle(..., { purgeOnLeave: true })</code>; leaving a guild clears its whole cache.</li>
+          <li><strong>Registration:</strong> <code>commandPayloadHash(payloads)</code> to skip re-registering unchanged commands, and a clear error past Discord's 100-command limit (<code>MAX_SLASH_COMMANDS</code>).</li>
+          <li><strong>Limits:</strong> <code>bucket.msUntil()</code>, <code>limiter.pending</code>, <code>CooldownTracker.remaining()</code> / <code>clear(prefix)</code>; NaN limits throw instead of blocking forever.</li>
+          <li><strong>Text:</strong> <code>truncateText</code> never splits an emoji; autocomplete member labels keep the id.</li>
+        </ul>
+        <pre><code>import { commandPayloadHash, registerCommands } from "mythicalpluginmk3";
+
+const payloads = framework.commandPayloads();
+const hash = commandPayloadHash(payloads);
+if (hash !== (await kv.get("commandHash"))) {
+  await registerCommands(rest, appId, payloads, { scope: "global" });
+  await kv.set("commandHash", hash);
+}
+
+const data = await framework.exportGuildData(guildId);
+// { guildId, exportedAt, framework, plugins: { greet: {...} }, permissions, pluginSwitches }</code></pre>
+      </section>
+
       <section id="scheduler">
         <h2>Scheduler (v0.3.0)</h2>
         <p>Lightweight one-shot and recurring job runner with optional <code>SchedulerStore</code> persistence and <code>restore()</code>.</p>
@@ -204,7 +259,13 @@ await scheduler.scheduleOnce("unlock-123", 60_000, async () => {
 await scheduler.scheduleInterval("heartbeat", 300_000, async () => {
   // periodic task
 });
-await scheduler.cancel("heartbeat");</code></pre>
+await scheduler.cancel("heartbeat");
+
+// 0.4.0: inspect jobs, and skip a tick while the last run is still going.
+const strict = createScheduler({ allowOverlap: false });
+scheduler.has("unlock-123"); // true
+scheduler.get("unlock-123")?.runAt;
+scheduler.size;</code></pre>
       </section>
 
       <section id="lifecycle">
@@ -215,6 +276,7 @@ await scheduler.cancel("heartbeat");</code></pre>
 const detach = attachGuildLifecycle(client, framework, {
   onGuildJoin: (guild) => console.log("Joined", guild.id),
   onGuildLeave: (guild) => console.log("Cleaned up", guild.id),
+  purgeOnLeave: true, // 0.4.0: delete the guild's stored config when the bot is removed
 });</code></pre>
       </section>
 
@@ -242,7 +304,7 @@ const limiter = createConcurrencyLimiter(3);
 const apiBucket = createTokenBucket({ capacity: 10, refillPerSecond: 2 });
 
 await limiter.run(async () => {
-  if (!apiBucket.take()) throw new Error("Rate limited");
+  if (!apiBucket.take()) throw new Error(`Rate limited; retry in ${apiBucket.msUntil()} ms`);
   // perform external API call
 });</code></pre>
       </section>
@@ -252,7 +314,8 @@ await limiter.run(async () => {
         <pre><code>import { ERROR_CODES } from "mythicalpluginmk3";
 
 const snap = framework.diagnostics();
-// { name, version, attached, plugins, disabledPlugins, commandCount, recentLifecycleFailures }
+// { name, version, attached, plugins, enabledPlugins, disabledPlugins, commandCount,
+//   componentCount, configCacheSize, activeCooldowns, recentLifecycleFailures }
 
 const byCategory = framework.commandsByCategory();
 // { moderation: [...], utility: [...], general: [...] }</code></pre>
@@ -261,7 +324,7 @@ const byCategory = framework.commandsByCategory();
       <section id="helpers">
         <h2>Autocomplete, Config Migrations &amp; Sharding (v0.3.0)</h2>
         <ul>
-          <li><strong>Autocomplete:</strong> <code>filterChoices</code>, <code>memberChoices</code>, <code>roleChoices</code>, <code>channelChoices</code> (enforces 25 choices / 100 chars).</li>
+          <li><strong>Autocomplete:</strong> <code>filterChoices</code>, <code>memberChoices</code>, <code>roleChoices</code>, <code>channelChoices</code> (enforces 25 choices / 100 chars, never splitting an emoji).</li>
           <li><strong>Config migrations:</strong> <code>migrateConfig({ currentVersion, migrations, values })</code> upgrades stored config sequentially.</li>
           <li><strong>Sharding awareness:</strong> <code>shardInfo(client)</code> and <code>isPrimaryShard(client)</code> help avoid duplicate work across shards.</li>
         </ul>
@@ -270,10 +333,11 @@ const byCategory = framework.commandsByCategory();
       <section id="examples">
         <h2>Examples &amp; Guides</h2>
         <ul>
-          <li><code>examples/basic-bot</code> — Minimal bot with greet &amp; notes plugins</li>
-          <li><code>examples/moderation-bot</code> — Category metadata, typed config, and concurrency limiting</li>
-          <li><code>examples/utility-scheduler-bot</code> — Scheduler, guild lifecycle cleanup, and primary-shard guard</li>
-          <li><a href="./plugins.md">plugins.md</a> &amp; <a href="./storage.md">storage.md</a> in the repository</li>
+          <li><a href="https://github.com/watispro1/MythicalPluginMk3/tree/main/examples/basic-bot"><code>examples/basic-bot</code></a> — Minimal bot with greet &amp; notes plugins</li>
+          <li><a href="https://github.com/watispro1/MythicalPluginMk3/tree/main/examples/moderation-bot"><code>examples/moderation-bot</code></a> — Category metadata, typed config, and concurrency limiting</li>
+          <li><a href="https://github.com/watispro1/MythicalPluginMk3/tree/main/examples/utility-scheduler-bot"><code>examples/utility-scheduler-bot</code></a> — Scheduler, guild lifecycle cleanup, and primary-shard guard</li>
+          <li>Guides: <a href="https://github.com/watispro1/MythicalPluginMk3/blob/main/docs/plugins.md">Plugins: dependencies, switches and config hooks</a> &amp; <a href="https://github.com/watispro1/MythicalPluginMk3/blob/main/docs/storage.md">Storage adapters and caching</a></li>
+          <li><a href="https://github.com/watispro1/MythicalPluginMk3#readme">README</a> · <a href="https://github.com/watispro1/MythicalPluginMk3/blob/main/CHANGELOG.md">Changelog</a></li>
         </ul>
       </section>
     </main>
@@ -281,17 +345,58 @@ const byCategory = framework.commandsByCategory();
 
   <script>
     (function () {
+      var KEY = "mpm3-theme";
       var btn = document.getElementById("theme-btn");
       var root = document.documentElement;
+      function show(light) {
+        if (light) root.setAttribute("data-theme", "light");
+        else root.removeAttribute("data-theme");
+        btn.textContent = light ? "Dark mode" : "Light mode";
+        btn.setAttribute("aria-pressed", light ? "true" : "false");
+      }
+      show(root.getAttribute("data-theme") === "light");
       btn.addEventListener("click", function () {
-        var light = root.getAttribute("data-theme") === "light";
-        if (light) {
-          root.removeAttribute("data-theme");
-          btn.textContent = "Light mode";
-        } else {
-          root.setAttribute("data-theme", "light");
-          btn.textContent = "Dark mode";
-        }
+        var light = root.getAttribute("data-theme") !== "light";
+        show(light);
+        try { localStorage.setItem(KEY, light ? "light" : "dark"); } catch (e) {}
+      });
+
+      // A copy button on every code block.
+      function copyText(text) {
+        if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+        return new Promise(function (resolve, reject) {
+          var area = document.createElement("textarea");
+          area.value = text;
+          area.setAttribute("readonly", "");
+          area.style.position = "fixed";
+          area.style.opacity = "0";
+          document.body.appendChild(area);
+          area.select();
+          var ok = false;
+          try { ok = document.execCommand("copy"); } catch (e) {}
+          document.body.removeChild(area);
+          if (ok) resolve(); else reject(new Error("copy failed"));
+        });
+      }
+      Array.prototype.forEach.call(document.querySelectorAll("pre"), function (pre) {
+        var wrap = document.createElement("div");
+        wrap.className = "code-wrap";
+        pre.parentNode.insertBefore(wrap, pre);
+        wrap.appendChild(pre);
+        var copy = document.createElement("button");
+        copy.type = "button";
+        copy.className = "btn copy-btn";
+        copy.textContent = "Copy";
+        copy.setAttribute("aria-label", "Copy code");
+        copy.addEventListener("click", function () {
+          copyText(pre.innerText).then(function () {
+            copy.textContent = "Copied";
+          }, function () {
+            copy.textContent = "Press Ctrl+C";
+          });
+          setTimeout(function () { copy.textContent = "Copy"; }, 1600);
+        });
+        wrap.appendChild(copy);
       });
     })();
   </script>

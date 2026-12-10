@@ -47,6 +47,30 @@ class CooldownTracker {
     release(key) {
         this.until.delete(key);
     }
+    /** Milliseconds left on a cooldown, 0 when it is free. Doesn't start anything. */
+    remaining(key, now = Date.now()) {
+        const expiresAt = this.until.get(key);
+        return expiresAt === undefined ? 0 : Math.max(0, expiresAt - now);
+    }
+    /**
+     * Forget cooldowns: all of them, or those whose key starts with `prefix`
+     * ("ping:" for every bucket of /ping). Returns how many were removed.
+     */
+    clear(prefix) {
+        if (prefix === undefined) {
+            const count = this.until.size;
+            this.until.clear();
+            return count;
+        }
+        let count = 0;
+        for (const key of [...this.until.keys()]) {
+            if (key.startsWith(prefix)) {
+                this.until.delete(key);
+                count++;
+            }
+        }
+        return count;
+    }
     get size() {
         return this.until.size;
     }

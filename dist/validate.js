@@ -49,6 +49,8 @@ function checkSubcommand(issues, path, sub, seen) {
     checkDescription(issues, where, sub.description);
     if (typeof sub.run !== "function")
         issues.push({ path: where, message: "run must be a function" });
+    if (sub.options !== undefined && typeof sub.options !== "function")
+        issues.push({ path: where, message: "options must be a function of the subcommand builder" });
     checkGates(issues, where, sub);
 }
 function checkCommand(issues, path, command) {
@@ -66,6 +68,12 @@ function checkCommand(issues, path, command) {
         issues.push({ path: where, message: `has ${subs.length} subcommands; Discord allows ${MAX_SUBCOMMANDS}` });
     if (subs.length && command.options)
         issues.push({ path: where, message: "options belong on each subcommand when a command has subcommands" });
+    if (command.options !== undefined && typeof command.options !== "function")
+        issues.push({ path: where, message: "options must be a function of the command builder" });
+    if (command.autocomplete !== undefined && typeof command.autocomplete !== "function")
+        issues.push({ path: where, message: "autocomplete must be a function" });
+    if (command.guildOnly !== undefined && typeof command.guildOnly !== "boolean")
+        issues.push({ path: where, message: "guildOnly must be true or false" });
     const seen = new Set();
     for (const sub of subs)
         checkSubcommand(issues, where, sub, seen);
@@ -76,9 +84,13 @@ function checkComponent(issues, path, component, pluginName) {
         issues.push({ path: where, message: "name must be 1-32 lowercase letters, digits or -" });
     if (!Number.isInteger(component.version) || component.version < 1 || component.version > 9999)
         issues.push({ path: where, message: "version must be a whole number from 1 to 9999" });
+    const accepted = new Set();
     for (const v of component.accepts ?? []) {
         if (!Number.isInteger(v) || v < 1 || v >= component.version)
             issues.push({ path: where, message: `accepts lists version ${String(v)}, which is not older than ${component.version}` });
+        else if (accepted.has(v))
+            issues.push({ path: where, message: `accepts lists version ${v} twice` });
+        accepted.add(v);
     }
     if (component.ownerArg !== undefined && (!Number.isInteger(component.ownerArg) || component.ownerArg < 0)) {
         issues.push({ path: where, message: "ownerArg must be an argument index (0 or more)" });

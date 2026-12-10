@@ -2,6 +2,7 @@ import type { ModalSubmitInteraction } from "discord.js";
 import { defineComponent, type ComponentContext, type ComponentDefinition } from "./types";
 import type { ConfigSchema } from "./config/schema";
 import { safeReply, type Repliable } from "./reply";
+import { truncateText } from "./autocomplete";
 
 export interface ModalFieldRule {
   readonly id: string;
@@ -29,10 +30,14 @@ export function readModalFields(
     } catch {
       raw = "";
     }
-    if (rule.required && !raw) errors.push(`${rule.id} is required.`);
+    values[rule.id] = raw;
+    if (!raw) {
+      // An optional field left empty is fine whatever its length rules say.
+      if (rule.required) errors.push(`${rule.id} is required.`);
+      continue;
+    }
     if (rule.minLength !== undefined && raw.length < rule.minLength) errors.push(`${rule.id} must be at least ${rule.minLength} characters.`);
     if (rule.maxLength !== undefined && raw.length > rule.maxLength) errors.push(`${rule.id} must be at most ${rule.maxLength} characters.`);
-    values[rule.id] = raw;
   }
   return errors.length ? { ok: false, errors } : { ok: true, values };
 }
@@ -44,6 +49,12 @@ export function defineModal<S extends ConfigSchema = ConfigSchema>(def: ModalDef
     ...def,
     async run(ctx) {
       const interaction = ctx.interaction as ModalSubmitInteraction;
+      // A button or menu whose customId points at a modal handler carries no fields.
+      if (!interaction.fields || typeof interaction.fields.getTextInputValue !== "function") {
+        ctx.log.warn(`Modal handler ${ctx.plugin}/${def.name} was called by an interaction without modal fields.`);
+        await ctx.replyPrivately("That form could not be read. Please open it again.");
+        return;
+      }
       const parsed = readModalFields(interaction, rules);
       if (!parsed.ok) {
         await ctx.replyPrivately(parsed.errors.join("\n"));
@@ -68,13 +79,13 @@ export interface PagedSelectResult {
 
 /** Slice select-menu options into Discord's 25-option page limit (100-char labels/values). */
 export function pagedSelectMenu(options: readonly SelectOptionItem[], page = 0, pageSize = 25): PagedSelectResult {
-  const size = Math.max(1, Math.min(25, Math.floor(pageSize)));
+  const size = Number.isFinite(pageSize) ? Math.max(1, Math.min(25, Math.floor(pageSize))) : 25;
   const totalPages = Math.max(1, Math.ceil(options.length / size));
-  const safePage = Math.max(0, Math.min(totalPages - 1, Math.floor(page)));
+  const safePage = Number.isFinite(page) ? Math.max(0, Math.min(totalPages - 1, Math.floor(page))) : 0;
   const slice = options.slice(safePage * size, (safePage + 1) * size).map((o) => ({
-    label: o.label.slice(0, 100),
-    value: o.value.slice(0, 100),
-    ...(o.description ? { description: o.description.slice(0, 100) } : {}),
+    label: truncateText(o.label, 100),
+    value: truncateText(o.value, 100),
+    ...(o.description ? { description: truncateText(o.description, 100) } : {}),
   }));
   return { page: safePage, totalPages, options: slice };
 }

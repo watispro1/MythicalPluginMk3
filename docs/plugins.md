@@ -1,6 +1,7 @@
 # Dependencies, switches and config hooks
 
-Back to the [README](../README.md). Everything here arrived in 0.2.0.
+Back to the [README](../README.md). Everything here arrived in 0.2.0; the
+last section covers what 0.4.0 added for cooldowns.
 
 ## Dependencies
 
@@ -159,3 +160,19 @@ It returns `null` and starts the cooldown when the key is free, or the whole
 seconds left. Keys belong to the plugin, so two plugins can use the same key
 without sharing it. Like the declared cooldowns, these live in memory and
 reset when the bot restarts.
+
+### Reading and clearing cooldowns (0.4.0)
+
+`framework.cooldowns` is the `CooldownTracker` behind every cooldown. Two
+calls help admin commands and tests:
+
+```ts
+framework.cooldowns.remaining("ping:user:200000000000000002"); // ms left, 0 when free; starts nothing
+framework.cooldowns.clear("ping:");      // every bucket of /ping; returns how many were removed
+framework.cooldowns.clear("economy#");   // every useCooldown key of the economy plugin
+framework.cooldowns.clear();             // all of them
+```
+
+Declared cooldowns use keys like `ping:user:<id>`, `ping:guild:<id>` or
+`greet/again:user:<id>`; `useCooldown` keys are `<plugin>#<your key>`.
+`framework.diagnostics().activeCooldowns` reports how many are tracked.

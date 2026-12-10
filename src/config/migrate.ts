@@ -12,6 +12,12 @@ export interface MigratedConfigResult {
   readonly fromVersion: number;
   readonly toVersion: number;
   readonly migrated: boolean;
+  /**
+   * True when the stored version is newer than `currentVersion` (written by a
+   * newer build of the bot). The values are returned untouched so a rollback
+   * never stamps newer data with an older version.
+   */
+  readonly fromNewerVersion: boolean;
 }
 
 /**
@@ -20,21 +26,33 @@ export interface MigratedConfigResult {
  */
 export function migrateConfig(options: MigrateConfigOptions): MigratedConfigResult {
   const key = options.versionKey ?? "_schemaVersion";
+  const target = options.currentVersion;
+  if (!Number.isInteger(target) || target < 0) throw new TypeError(`migrateConfig: currentVersion must be a whole number, 0 or more (got ${String(target)})`);
   const rawVersion = options.values[key];
   const fromVersion = typeof rawVersion === "number" && Number.isInteger(rawVersion) && rawVersion >= 0 ? rawVersion : 0;
+  if (fromVersion > target) {
+    return { values: { ...options.values }, fromVersion, toVersion: fromVersion, migrated: false, fromNewerVersion: true };
+  }
   let current: Record<string, unknown> = { ...options.values };
   let version = fromVersion;
-  while (version < options.currentVersion) {
+  while (version < target) {
     const next = version + 1;
     const step = options.migrations[next];
-    if (step) current = { ...step(current) };
+    if (step) {
+      const result: unknown = step(current);
+      if (typeof result !== "object" || result === null || Array.isArray(result)) {
+        throw new TypeError(`migrateConfig: migration ${next} must return an object`);
+      }
+      current = { ...(result as Record<string, unknown>) };
+    }
     version = next;
   }
-  current[key] = options.currentVersion;
+  current[key] = target;
   return {
     values: current,
     fromVersion,
-    toVersion: options.currentVersion,
-    migrated: fromVersion < options.currentVersion,
+    toVersion: target,
+    migrated: fromVersion < target,
+    fromNewerVersion: false,
   };
 }

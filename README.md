@@ -22,10 +22,14 @@ What it gives a bot:
 - **Versioned customIds** for buttons that keep working for months, with a
   router that tells an old button from a broken one and always answers.
 - **Slash-command registration** (global or per guild) built from the plugins.
+- **Helpers for real bots:** a scheduler with persistence, guild join/leave
+  hooks with optional data purge, modal and paged-select helpers, rate
+  limiters, autocomplete helpers, config migrations, sharding info and
+  diagnostics.
 - **Fork-friendly settings:** the bot name, customId prefix, Premium checks,
   owner ids and every member-facing message are options.
 
-Status: 0.2.0. The API may still change before 1.0; the
+Status: 0.4.0. The API may still change before 1.0; the
 [changelog](./CHANGELOG.md) says when it does. MIT licensed.
 
 ## Install
@@ -34,7 +38,7 @@ The package isn't on npm. Install it from a release tag on GitHub (the tag
 carries a compiled `dist/`, so nothing is built on install):
 
 ```bash
-npm install discord.js github:watispro1/MythicalPluginMk3#v0.2.0
+npm install discord.js github:watispro1/MythicalPluginMk3#v0.4.0
 ```
 
 or in `package.json`:
@@ -42,7 +46,7 @@ or in `package.json`:
 ```json
 "dependencies": {
   "discord.js": "^14.28.1",
-  "mythicalpluginmk3": "github:watispro1/MythicalPluginMk3#v0.2.0"
+  "mythicalpluginmk3": "github:watispro1/MythicalPluginMk3#v0.4.0"
 }
 ```
 
@@ -218,6 +222,13 @@ values:
 | `field.snowflake(def?)` | a Discord id or `null` |
 | `field.list(itemField, def, { max })` | a list of items |
 | `field.record(valueField, def, { maxEntries, keyPattern })` | an id-keyed map |
+| `field.nullable(innerField, def = null)` | the inner field's value, or `null` when unset |
+
+Field rules are checked when the schema is built: `min` above `max`, or a
+limit that isn't a number, throws at startup. A `pattern` or `keyPattern`
+with the `g` or `y` flag is copied without them, since those flags make a
+regex remember where it stopped and the same value would pass and fail in
+turns.
 
 A stored value that fails its field falls back to the default and is listed in
 `configIssues`; unknown stored keys are ignored and listed too. Writes go
@@ -251,6 +262,10 @@ for that key at once.
 To delete everything a guild stored (for example when the bot leaves or an
 owner asks), call `framework.config.reset(guildId)`. It removes every plugin's
 config, the permission overrides and the plugin switches, and clears the cache.
+`framework.exportGuildData(guildId)` returns all of it first, for a data
+request or a backup, and `attachGuildLifecycle(client, framework, { purgeOnLeave: true })`
+resets a guild automatically when the bot is removed. See
+[docs/storage.md](./docs/storage.md).
 
 `onConfigReadError` decides what happens when a plugin's config can't be read
 during an interaction: `"throw"` (default) fails it; `"defaults"` runs the
@@ -333,10 +348,49 @@ await registerCommands(rest, appId, framework.commandPayloads(), { scope: "globa
 ```
 
 Each call replaces the whole set in that scope, so pass every command you
-want there. Discord shows a command twice when it is registered both globally
+want there. More than `MAX_SLASH_COMMANDS` (100) slash commands in one scope
+throws a `FrameworkError` with code `too_many_commands` before anything is
+sent, and an application or guild id that isn't a Discord id throws too.
+
+Registering on every start counts against Discord's rate limit. Store
+`commandPayloadHash(payloads)` after a successful call and skip the next one
+when it hasn't changed (the hash ignores command order):
+
+```ts
+const payloads = framework.commandPayloads();
+const hash = commandPayloadHash(payloads);
+if (hash !== (await kv.get("commandHash"))) {
+  await registerCommands(rest, appId, payloads, { scope: "global" });
+  await kv.set("commandHash", hash);
+}
+```
+ Discord shows a command twice when it is registered both globally
 and in a guild; register each command in one scope only. A command with
 `guildOnly: true` is hidden in DMs, and `defaultMemberPermissions` sets who
 sees it before a server changes it in its integration settings.
+
+## Helpers (0.3.0 and 0.4.0)
+
+| Helper | What it does |
+| --- | --- |
+| `createScheduler({ store, allowOverlap })` | One-shot (`scheduleOnce`) and recurring (`scheduleInterval`) jobs, with `cancel`, `has`, `get`, `size`, `list` and `restore()` from a `SchedulerStore`. Delays longer than `setTimeout` allows (`MAX_TIMER_DELAY_MS`, about 24.8 days) are split, so a 30-day reminder fires after 30 days. A handler may reschedule its own id. `allowOverlap: false` skips a recurring tick while the last run is still going. |
+| `attachGuildLifecycle(client, framework, hooks)` | `onGuildJoin` / `onGuildLeave` hooks; clears the guild's cache on leave and, with `purgeOnLeave: true`, deletes its stored data. Returns a detach function. |
+| `defineModal`, `readModalFields` | A modal handler with required/length rules per field. An optional field left empty passes its length rules. |
+| `pagedSelectMenu(options, page)` | Slices select options into Discord's 25-per-page limit. |
+| `replyAndFollowUp`, `safeReply` | `safeReply` replies, edits or follows up as the interaction allows. After a component's `deferUpdate()` it follows up rather than overwriting the message the button sits on. |
+| `createConcurrencyLimiter(n)` | At most `n` calls at once; `active`, `pending`, `max`. |
+| `createTokenBucket({ capacity, refillPerSecond })` | `take(n)`, `available()` and `msUntil(n)`, the wait before `n` tokens are there. |
+| `filterChoices`, `memberChoices`, `roleChoices`, `channelChoices` | Autocomplete lists within Discord's 25 choices and 100 characters. `truncateText` never cuts an emoji in half. |
+| `migrateConfig` | Upgrades stored config step by step; leaves config from a newer version alone. |
+| `shardInfo`, `isPrimaryShard` | Run once-per-bot work on one shard only. |
+| `framework.diagnostics()` | Plugins (all, enabled, disabled), command and component counts, config cache size, active cooldowns and recent lifecycle failures. |
+| `framework.commandsByCategory()` | Commands grouped by `meta.category`, for help pages. |
+
+Invalid inputs fail early: a NaN delay, interval, limit or token count throws
+a `TypeError` instead of firing at once or blocking forever. Error ids from
+`messages.failed` come from a cryptographic source and skip look-alike
+characters, and an `onError` hook that throws is logged without stopping the
+member's error reply.
 
 ## Building your own bot on it (forking)
 
@@ -373,7 +427,7 @@ welcome back as pull requests; see [CONTRIBUTING.md](./CONTRIBUTING.md).
 | `DefinitionError` | Invalid options or plugins; `issues` lists each one with its path. |
 | `ConfigValidationError` | A config or override patch was rejected; nothing was saved. |
 | `LifecycleError` | One or more lifecycle hooks threw (or were skipped because a dependency failed); the others still ran. |
-| `FrameworkError` | Base class; `code` says what happened (`custom_id_too_long`, `unknown_component`, ...). |
+| `FrameworkError` | Base class; `code` is one of `ERROR_CODES` (`custom_id_too_long`, `unknown_component`, `too_many_commands`, ...). `toJSON()` gives `{ name, code, message }` for structured loggers. |
 
 ## Development
 
@@ -385,6 +439,10 @@ npm test
 npm run build       # then commit dist/
 npm run check:dist  # dist/ matches src/
 ```
+
+The documentation site at <https://watispro1.github.io/MythicalPluginMk3/> is
+built from `docs/` by `.github/workflows/pages.yml` on every push to `main`
+that touches it.
 
 ## Licence
 
