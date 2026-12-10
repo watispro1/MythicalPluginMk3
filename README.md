@@ -2,6 +2,14 @@
 
 [![npm version](https://img.shields.io/npm/v/mythicalpluginmk3.svg)](https://www.npmjs.com/package/mythicalpluginmk3)
 [![npm downloads](https://img.shields.io/npm/dm/mythicalpluginmk3.svg)](https://www.npmjs.com/package/mythicalpluginmk3)
+[![docs](https://img.shields.io/badge/docs-watispro1.github.io-12675a.svg)](https://watispro1.github.io/MythicalPluginMk3/)
+
+**Website and docs: <https://watispro1.github.io/MythicalPluginMk3/>**
+([quick start](https://watispro1.github.io/MythicalPluginMk3/#quickstart) ·
+[API reference](https://watispro1.github.io/MythicalPluginMk3/api.html) ·
+[plugin generator](https://watispro1.github.io/MythicalPluginMk3/generator.html) ·
+[FAQ](https://watispro1.github.io/MythicalPluginMk3/faq.html) ·
+[migrating from 0.3](https://watispro1.github.io/MythicalPluginMk3/migration.html))
 
 A small plugin framework for [discord.js](https://discord.js.org) v14 bots.
 It sits on top of discord.js and does not replace it: handlers get the real
@@ -439,11 +447,15 @@ npm run lint
 npm test
 npm run build       # then commit dist/
 npm run check:dist  # dist/ matches src/
+npm run docs        # regenerate the docs site in docs/
+npm run check:docs  # the docs site matches src/, README, docs/*.md and CHANGELOG
 ```
 
 The documentation site at <https://watispro1.github.io/MythicalPluginMk3/> is
-built from `docs/` by `.github/workflows/pages.yml` on every push to `main`
-that touches it.
+the static site in `docs/`, deployed by `.github/workflows/pages.yml` on every
+push to `main` that touches it. `npm run docs` regenerates its API reference,
+guides, changelog, search index and sitemap from the source, the README and
+`CHANGELOG.md`; `npm run check:docs` (run in CI) fails when they are stale.
 
 ## Licence
 

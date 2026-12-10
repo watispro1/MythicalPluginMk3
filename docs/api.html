@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head><!-- docs:head:start -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://registry.npmjs.org https://api.npmjs.org; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>API reference · MythicalPluginMk3</title>
+  <meta name="description" content="Every export of mythicalpluginmk3 with its signature and doc comment, generated from the source. Filter by name or kind." />
+  <link rel="canonical" href="https://watispro1.github.io/MythicalPluginMk3/api.html" />
+  <meta name="theme-color" content="#fbfaf7" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="author" content="Alteric Turner" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="assets/site.css" />
+  <script src="assets/theme.js"></script>
+  <script src="assets/site.js" defer></script>
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="MythicalPluginMk3" />
+  <meta property="og:title" content="API reference · MythicalPluginMk3" />
+  <meta property="og:description" content="Every export of mythicalpluginmk3 with its signature and doc comment, generated from the source. Filter by name or kind." />
+  <meta property="og:url" content="https://watispro1.github.io/MythicalPluginMk3/api.html" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:image" content="https://watispro1.github.io/MythicalPluginMk3/og.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="MythicalPluginMk3: a typed plugin framework for discord.js v14" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="API reference · MythicalPluginMk3" />
+  <meta name="twitter:description" content="Every export of mythicalpluginmk3 with its signature and doc comment, generated from the source. Filter by name or kind." />
+  <meta name="twitter:image" content="https://watispro1.github.io/MythicalPluginMk3/og.png" />
+  <meta name="twitter:image:alt" content="MythicalPluginMk3: a typed plugin framework for discord.js v14" />
+  <script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"API reference","description":"Every export of mythicalpluginmk3 with its signature and doc comment, generated from the source. Filter by name or kind.","url":"https://watispro1.github.io/MythicalPluginMk3/api.html","dateModified":"2026-12-10","proficiencyLevel":"Beginner","about":{"@type":"SoftwareSourceCode","name":"MythicalPluginMk3","codeRepository":"https://github.com/watispro1/MythicalPluginMk3"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"MythicalPluginMk3","item":"https://watispro1.github.io/MythicalPluginMk3/"},{"@type":"ListItem","position":2,"name":"API reference","item":"https://watispro1.github.io/MythicalPluginMk3/api.html"}]}]</script>
+  <!-- docs:head:end --></head>
+<body data-page="api">
+<!-- docs:header:start -->
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="./" aria-label="MythicalPluginMk3 home">
+      <img src="favicon.svg" alt="" width="28" height="28" />
+      <span class="brand-name">MythicalPluginMk3</span>
+      <span class="badge">v0.4.1</span>
+    </a>
+    <nav class="mainnav" id="mainnav" aria-label="Main">
+      <a href="docs.html" data-nav="docs">Docs</a>
+      <a href="api.html" data-nav="api">API</a>
+      <a href="generator.html" data-nav="generator">Generator</a>
+      <a href="faq.html" data-nav="faq">FAQ</a>
+      <a href="migration.html" data-nav="migration">Migrate to 0.4</a>
+      <a href="./#showcase" data-nav="showcase">Showcase</a>
+      <a class="nav-extra" href="https://github.com/watispro1/MythicalPluginMk3">GitHub</a>
+      <a class="nav-extra" href="https://www.npmjs.com/package/mythicalpluginmk3">npm</a>
+    </nav>
+    <span class="spacer"></span>
+    <button class="btn search-btn" type="button" data-open-search aria-label="Search the docs (press / or Ctrl+K)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="search-label">Search</span><kbd>/</kbd></button>
+    <a class="icon-btn gh-btn" href="https://github.com/watispro1/MythicalPluginMk3" aria-label="MythicalPluginMk3 on GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.4-5.27 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg></a>
+    <button class="icon-btn theme-btn" id="theme-btn" type="button" aria-label="Switch to dark theme" aria-pressed="false"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+    <button class="icon-btn menu-btn" id="menu-btn" type="button" aria-label="Open menu" aria-controls="mainnav" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  </div>
+</header>
+<dialog class="palette" id="palette" aria-label="Search the docs">
+  <div class="palette-head">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <label class="sr-only" for="palette-q">Search pages, guides and the API</label>
+    <input id="palette-q" type="search" placeholder="Search pages, guides and the API" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="palette-results" aria-autocomplete="list" />
+    <button class="icon-btn" id="palette-close" type="button" aria-label="Close search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </div>
+  <ul class="palette-results" id="palette-results" role="listbox" aria-label="Search results"></ul>
+  <p class="sr-only" id="palette-status" aria-live="polite"></p>
+  <div class="palette-foot"><span><kbd>↑</kbd> <kbd>↓</kbd> to move</span><span><kbd>Enter</kbd> to open</span><span><kbd>Esc</kbd> to close</span><span><kbd>/</kbd> or <kbd>Ctrl</kbd> <kbd>K</kbd> to search</span></div>
+</dialog>
+<!-- docs:header:end -->
+
+<main id="content" tabindex="-1">
+  <div class="wrap">
+    <header class="page-head">
+      <h1>API reference</h1>
+      <p>Every export of <code>mythicalpluginmk3</code>, with its signature and doc comment. Filter by keyword below, or press <kbd>/</kbd> or <kbd>Ctrl</kbd> <kbd>K</kbd> to search the whole site.</p>
+    </header>
+    <div class="doc-layout no-toc">
+      <div class="content">
+<!-- docs:api:start --><div class="api-tools">
+<div class="api-filter" role="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+<label class="sr-only" for="api-q">Filter the API by keyword</label><input id="api-q" type="search" placeholder="Filter by keyword: cooldown, customId…" autocomplete="off" spellcheck="false" aria-describedby="api-count" /></div>
+<div class="chips" role="group" aria-label="Filter by kind"><button type="button" class="chip" data-kind-filter="all" aria-pressed="true">All</button><button type="button" class="chip" data-kind-filter="class" aria-pressed="false">class</button><button type="button" class="chip" data-kind-filter="function" aria-pressed="false">function</button><button type="button" class="chip" data-kind-filter="const" aria-pressed="false">const</button><button type="button" class="chip" data-kind-filter="interface" aria-pressed="false">interface</button><button type="button" class="chip" data-kind-filter="type" aria-pressed="false">type</button></div>
+<p class="api-count" id="api-count" aria-live="polite">138 exports</p>
+</div>
+<p class="muted">Generated from <a href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/index.ts"><code>src/index.ts</code></a>: 138 exports in 19 groups. Every entry has a link (#) and its source file.</p>
+<nav class="chips" aria-label="API groups"><a class="chip" href="#api-g-meta">Meta</a><a class="chip" href="#api-g-errors">Errors</a><a class="chip" href="#api-g-config-schema">Config schema</a><a class="chip" href="#api-g-storage">Storage</a><a class="chip" href="#api-g-permissions">Permissions</a><a class="chip" href="#api-g-cooldowns">Cooldowns</a><a class="chip" href="#api-g-components-customids">Components &amp; customIds</a><a class="chip" href="#api-g-replies">Replies</a><a class="chip" href="#api-g-plugins-registry">Plugins &amp; registry</a><a class="chip" href="#api-g-command-registration">Command registration</a><a class="chip" href="#api-g-framework">Framework</a><a class="chip" href="#api-g-diagnostics">Diagnostics</a><a class="chip" href="#api-g-scheduler">Scheduler</a><a class="chip" href="#api-g-guild-lifecycle">Guild lifecycle</a><a class="chip" href="#api-g-modals-selects">Modals &amp; selects</a><a class="chip" href="#api-g-rate-limits">Rate limits</a><a class="chip" href="#api-g-autocomplete">Autocomplete</a><a class="chip" href="#api-g-sharding">Sharding</a><a class="chip" href="#api-g-defining-plugins">Defining plugins</a></nav>
+<section class="api-group doc-section" aria-labelledby="api-g-meta"><h3 id="api-g-meta">Meta</h3>
+<div class="api-list">
+<article class="api-item" id="api-FRAMEWORK_NAME" data-name="FRAMEWORK_NAME" data-kind="const" data-search="FRAMEWORK_NAME const Meta"><header><h4><a href="#api-FRAMEWORK_NAME"><code>FRAMEWORK_NAME</code></a></h4><span class="kind kind-const">const</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/meta.ts" aria-label="Source of FRAMEWORK_NAME: src/meta.ts">src/meta.ts</a></header><pre class="sig"><code class="language-ts">const FRAMEWORK_NAME: string</code></pre></article>
+<article class="api-item" id="api-FRAMEWORK_VERSION" data-name="FRAMEWORK_VERSION" data-kind="const" data-search="FRAMEWORK_VERSION const Meta"><header><h4><a href="#api-FRAMEWORK_VERSION"><code>FRAMEWORK_VERSION</code></a></h4><span class="kind kind-const">const</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/meta.ts" aria-label="Source of FRAMEWORK_VERSION: src/meta.ts">src/meta.ts</a></header><pre class="sig"><code class="language-ts">const FRAMEWORK_VERSION: string</code></pre></article>
+</div></section>
+<section class="api-group doc-section" aria-labelledby="api-g-errors"><h3 id="api-g-errors">Errors</h3>
+<div class="api-list">
+<article class="api-item" id="api-ConfigValidationError" data-name="ConfigValidationError" data-kind="class" data-search="ConfigValidationError class Errors"><header><h4><a href="#api-ConfigValidationError"><code>ConfigValidationError</code></a></h4><span class="kind kind-class">class</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/errors.ts" aria-label="Source of ConfigValidationError: src/errors.ts">src/errors.ts</a></header><pre class="sig"><code class="language-ts">class ConfigValidationError(plugin: string, issues: readonly Issue[])
+  issues</code></pre><div class="doc"><p>Thrown when a config update does not match the plugin's schema. Nothing is saved.</p></div></article>
+<article class="api-item" id="api-DefinitionError" data-name="DefinitionError" data-kind="class" data-search="DefinitionError class Errors"><header><h4><a href="#api-DefinitionError"><code>DefinitionError</code></a></h4><span class="kind kind-class">class</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/errors.ts" aria-label="Source of DefinitionError: src/errors.ts">src/errors.ts</a></header><pre class="sig"><code class="language-ts">class DefinitionError(summary: string, issues: readonly Issue[])
+  issues</code></pre><div class="doc"><p>Thrown when plugin definitions or framework options are invalid. Lists every problem at once.</p></div></article>
+<article class="api-item" id="api-FrameworkError" data-name="FrameworkError" data-kind="class" data-search="FrameworkError class Errors"><header><h4><a href="#api-FrameworkError"><code>FrameworkError</code></a></h4><span class="kind kind-class">class</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/errors.ts" aria-label="Source of FrameworkError: src/errors.ts">src/errors.ts</a></header><pre class="sig"><code class="language-ts">class FrameworkError(code: string, message: string, options?: { readonly cause?: unknown })
+  code, toJSON()</code></pre><div class="doc"><p>Base class for every error the framework throws on purpose.</p></div></article>
+<article class="api-item" id="api-LifecycleError" data-name="LifecycleError" data-kind="class" data-search="LifecycleError class Errors"><header><h4><a href="#api-LifecycleError"><code>LifecycleError</code></a></h4><span class="kind kind-class">class</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/errors.ts" aria-label="Source of LifecycleError: src/errors.ts">src/errors.ts</a></header><pre class="sig"><code class="language-ts">class LifecycleError(stage: string, failures: ReadonlyArray&lt;{ plugin: string; error: unknown }&gt;)
+  failures</code></pre><div class="doc"><p>Thrown when one or more lifecycle hooks fail. Every failing plugin is listed.</p></div></article>
+<article class="api-item" id="api-formatIssues" data-name="formatIssues" data-kind="function" data-search="formatIssues function Errors"><header><h4><a href="#api-formatIssues"><code>formatIssues</code></a></h4><span class="kind kind-function">function</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/errors.ts" aria-label="Source of formatIssues: src/errors.ts">src/errors.ts</a></header><pre class="sig"><code class="language-ts">formatIssues(issues: readonly Issue[]): string</code></pre></article>
+<article class="api-item" id="api-ERROR_CODES" data-name="ERROR_CODES" data-kind="const" data-search="ERROR_CODES const Errors"><header><h4><a href="#api-ERROR_CODES"><code>ERROR_CODES</code></a></h4><span class="kind kind-const">const</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/errors.ts" aria-label="Source of ERROR_CODES: src/errors.ts">src/errors.ts</a></header><pre class="sig"><code class="language-ts">const ERROR_CODES: { readonly invalidDefinition: &quot;invalid_definition&quot;; readonly invalidConfig: &quot;invalid_config&quot;; readonly lifecycleFailed: &quot;lifecycle_failed&quot;; readonly unknownCommand: &quot;unknown_command&quot;; readonly unknownComponent: &quot;unknown_component&quot;; readonly unknownPlugin: &quot;unknown_plugin&quot;; readonly pluginInUse: &quot;plugin_in_use&quot;; readonly dependencyDisabled: &quot;dependency_disabled&quot;; readonly …</code></pre><div class="doc"><p>Structured error codes emitted by FrameworkError subclasses.</p></div></article>
+<article class="api-item" id="api-Issue" data-name="Issue" data-kind="interface" data-search="Issue interface Errors"><header><h4><a href="#api-Issue"><code>Issue</code></a></h4><span class="kind kind-interface">interface</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/errors.ts" aria-label="Source of Issue: src/errors.ts">src/errors.ts</a></header><pre class="sig"><code class="language-ts">interface Issue {
+  readonly path: string;
+  readonly message: string;
+}</code></pre><div class="doc"><p>One problem found while checking a plugin, an option or a config value.</p></div></article>
+<article class="api-item" id="api-FrameworkErrorCode" data-name="FrameworkErrorCode" data-kind="type" data-search="FrameworkErrorCode type Errors"><header><h4><a href="#api-FrameworkErrorCode"><code>FrameworkErrorCode</code></a></h4><span class="kind kind-type">type</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/errors.ts" aria-label="Source of FrameworkErrorCode: src/errors.ts">src/errors.ts</a></header><pre class="sig"><code class="language-ts">type FrameworkErrorCode = (typeof ERROR_CODES)[keyof typeof ERROR_CODES];</code></pre></article>
+</div></section>
+<section class="api-group doc-section" aria-labelledby="api-g-config-schema"><h3 id="api-g-config-schema">Config schema</h3>
+<div class="api-list">
+<article class="api-item" id="api-checkPatch" data-name="checkPatch" data-kind="function" data-search="checkPatch function Config schema"><header><h4><a href="#api-checkPatch"><code>checkPatch</code></a></h4><span class="kind kind-function">function</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/config/resolve.ts" aria-label="Source of checkPatch: src/config/resolve.ts">src/config/resolve.ts</a></header><pre class="sig"><code class="language-ts">checkPatch&lt;S extends ConfigSchema&gt;(schema: S, patch: Readonly&lt;Record&lt;string, unknown&gt;&gt;): { values: Partial&lt;ConfigOf&lt;S&gt;&gt;; issues: Issue[]; }</code></pre><div class="doc"><p>Checks a partial update against the schema. Unknown keys, unsafe keys and invalid values are all reported; the caller saves nothing when any are found.</p></div></article>
+<article class="api-item" id="api-defaultsOf" data-name="defaultsOf" data-kind="function" data-search="defaultsOf function Config schema"><header><h4><a href="#api-defaultsOf"><code>defaultsOf</code></a></h4><span class="kind kind-function">function</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/config/schema.ts" aria-label="Source of defaultsOf: src/config/schema.ts">src/config/schema.ts</a></header><pre class="sig"><code class="language-ts">defaultsOf&lt;S extends ConfigSchema&gt;(schema: S): ConfigOf&lt;S&gt;</code></pre><div class="doc"><p>The default config for a schema.</p></div></article>
+<article class="api-item" id="api-isUnsafeKey" data-name="isUnsafeKey" data-kind="function" data-search="isUnsafeKey function Config schema"><header><h4><a href="#api-isUnsafeKey"><code>isUnsafeKey</code></a></h4><span class="kind kind-function">function</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/config/schema.ts" aria-label="Source of isUnsafeKey: src/config/schema.ts">src/config/schema.ts</a></header><pre class="sig"><code class="language-ts">isUnsafeKey(key: string): boolean</code></pre><div class="doc"><p>True for keys that would be unsafe as Mongo field names.</p></div></article>
+<article class="api-item" id="api-migrateConfig" data-name="migrateConfig" data-kind="function" data-search="migrateConfig function Config schema"><header><h4><a href="#api-migrateConfig"><code>migrateConfig</code></a></h4><span class="kind kind-function">function</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/config/migrate.ts" aria-label="Source of migrateConfig: src/config/migrate.ts">src/config/migrate.ts</a></header><pre class="sig"><code class="language-ts">migrateConfig(options: MigrateConfigOptions): MigratedConfigResult</code></pre><div class="doc"><p>Run sequential schema migrations on a plugin's stored config object. Each step key <code>n</code> upgrades version <code>n - 1</code> -&gt; <code>n</code>.</p></div></article>
+<article class="api-item" id="api-resolveConfig" data-name="resolveConfig" data-kind="function" data-search="resolveConfig function Config schema"><header><h4><a href="#api-resolveConfig"><code>resolveConfig</code></a></h4><span class="kind kind-function">function</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/config/resolve.ts" aria-label="Source of resolveConfig: src/config/resolve.ts">src/config/resolve.ts</a></header><pre class="sig"><code class="language-ts">resolveConfig&lt;S extends ConfigSchema&gt;(schema: S, stored: Readonly&lt;Record&lt;string, unknown&gt;&gt; | null): ResolvedConfig&lt;S&gt;</code></pre><div class="doc"><p>Stored values merged over the schema's defaults. A bad stored value never reaches a plugin: it falls back to the default and is reported in <code>issues</code>.</p></div></article>
+<article class="api-item" id="api-field" data-name="field" data-kind="const" data-search="field const Config schema"><header><h4><a href="#api-field"><code>field</code></a></h4><span class="kind kind-const">const</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/config/schema.ts" aria-label="Source of field: src/config/schema.ts">src/config/schema.ts</a></header><pre class="sig"><code class="language-ts">const field: { readonly boolean: (def: boolean) =&gt; Field&lt;boolean&gt;; readonly number: (def: number, rules?: NumberRules) =&gt; Field&lt;number&gt;; readonly string: (def: string, rules?: StringRules) =&gt; Field&lt;string&gt;; readonly choice: &lt;const C extends readonly [string, ...string[]]&gt;(choices: C, def: C[number]) =&gt; Field&lt;C[number]&gt;; readonly snowflake: (def?: string | null) =&gt; Field&lt;string | null&gt;; readonly …</code></pre><div class="doc"><p>Field builders: <code>field.boolean(false)</code>, <code>field.number(5, { min: 1, max: 10, integer: true })</code>, ...</p></div></article>
+<article class="api-item" id="api-Field" data-name="Field" data-kind="interface" data-search="Field interface Config schema"><header><h4><a href="#api-Field"><code>Field</code></a></h4><span class="kind kind-interface">interface</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/config/schema.ts" aria-label="Source of Field: src/config/schema.ts">src/config/schema.ts</a></header><pre class="sig"><code class="language-ts">interface Field&lt;T&gt; {
+  readonly kind: string;
+  readonly default: T;
+  parse(value: unknown): ParseResult&lt;T&gt;;
+}</code></pre></article>
+<article class="api-item" id="api-MigrateConfigOptions" data-name="MigrateConfigOptions" data-kind="interface" data-search="MigrateConfigOptions interface Config schema"><header><h4><a href="#api-MigrateConfigOptions"><code>MigrateConfigOptions</code></a></h4><span class="kind kind-interface">interface</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/config/migrate.ts" aria-label="Source of MigrateConfigOptions: src/config/migrate.ts">src/config/migrate.ts</a></header><pre class="sig"><code class="language-ts">interface MigrateConfigOptions {
+  readonly currentVersion: number;
+  readonly versionKey?: string;
+  readonly migrations: Readonly&lt;Record&lt;number, ConfigMigration&gt;&gt;;
+  readonly values: Readonly&lt;Record&lt;string, unknown&gt;&gt;;
+}</code></pre></article>
+<article class="api-item" id="api-MigratedConfigResult" data-name="MigratedConfigResult" data-kind="interface" data-search="MigratedConfigResult interface Config schema"><header><h4><a href="#api-MigratedConfigResult"><code>MigratedConfigResult</code></a></h4><span class="kind kind-interface">interface</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/config/migrate.ts" aria-label="Source of MigratedConfigResult: src/config/migrate.ts">src/config/migrate.ts</a></header><pre class="sig"><code class="language-ts">interface MigratedConfigResult {
+  readonly values: Record&lt;string, unknown&gt;;
+  readonly fromVersion: number;
+  readonly toVersion: number;
+  readonly migrated: boolean;
+  readonly fromNewerVersion: boolean;
+}</code></pre></article>
+<article class="api-item" id="api-ResolvedConfig" data-name="ResolvedConfig" data-kind="interface" data-search="ResolvedConfig interface Config schema"><header><h4><a href="#api-ResolvedConfig"><code>ResolvedConfig</code></a></h4><span class="kind kind-interface">interface</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/config/resolve.ts" aria-label="Source of ResolvedConfig: src/config/resolve.ts">src/config/resolve.ts</a></header><pre class="sig"><code class="language-ts">interface ResolvedConfig&lt;S extends ConfigSchema&gt; {
+  readonly values: ConfigOf&lt;S&gt;;
+  readonly issues: readonly Issue[];
+}</code></pre></article>
+<article class="api-item" id="api-ConfigMigration" data-name="ConfigMigration" data-kind="type" data-search="ConfigMigration type Config schema"><header><h4><a href="#api-ConfigMigration"><code>ConfigMigration</code></a></h4><span class="kind kind-type">type</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/config/migrate.ts" aria-label="Source of ConfigMigration: src/config/migrate.ts">src/config/migrate.ts</a></header><pre class="sig"><code class="language-ts">type ConfigMigration = (values: Record&lt;string, unknown&gt;) =&gt; Record&lt;string, unknown&gt;;</code></pre></article>
+<article class="api-item" id="api-ConfigOf" data-name="ConfigOf" data-kind="type" data-search="ConfigOf type Config schema"><header><h4><a href="#api-ConfigOf"><code>ConfigOf</code></a></h4><span class="kind kind-type">type</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/config/schema.ts" aria-label="Source of ConfigOf: src/config/schema.ts">src/config/schema.ts</a></header><pre class="sig"><code class="language-ts">type ConfigOf&lt;S extends ConfigSchema&gt; = {
+  readonly [K in keyof S]: S[K] extends Field&lt;infer T&gt; ? T : never;
+};</code></pre><div class="doc"><p>The config object a plugin's handlers receive for a schema.</p></div></article>
+<article class="api-item" id="api-ConfigSchema" data-name="ConfigSchema" data-kind="type" data-search="ConfigSchema type Config schema"><header><h4><a href="#api-ConfigSchema"><code>ConfigSchema</code></a></h4><span class="kind kind-type">type</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/config/schema.ts" aria-label="Source of ConfigSchema: src/config/schema.ts">src/config/schema.ts</a></header><pre class="sig"><code class="language-ts">type ConfigSchema = Readonly&lt;Record&lt;string, Field&lt;unknown&gt;&gt;&gt;;</code></pre></article>
+<article class="api-item" id="api-ParseResult" data-name="ParseResult" data-kind="type" data-search="ParseResult type Config schema"><header><h4><a href="#api-ParseResult"><code>ParseResult</code></a></h4><span class="kind kind-type">type</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/config/schema.ts" aria-label="Source of ParseResult: src/config/schema.ts">src/config/schema.ts</a></header><pre class="sig"><code class="language-ts">type ParseResult&lt;T&gt; = {
+  readonly ok: true;
+  readonly value: T;
+} | {
+  readonly ok: false;
+  readonly error: string;
+};</code></pre><div class="doc"><p>A small typed schema for per-guild plugin config. Each field knows its default and how to check a stored value, so a plugin always sees a complete, valid config object even when the stored document is old, partial or was edited by hand.</p></div></article>
+</div></section>
+<section class="api-group doc-section" aria-labelledby="api-g-storage"><h3 id="api-g-storage">Storage</h3>
+<div class="api-list">
+<article class="api-item" id="api-ConfigService" data-name="ConfigService" data-kind="class" data-search="ConfigService class Storage"><header><h4><a href="#api-ConfigService"><code>ConfigService</code></a></h4><span class="kind kind-class">class</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/storage/configService.ts" aria-label="Source of ConfigService: src/storage/configService.ts">src/storage/configService.ts</a></header><pre class="sig"><code class="language-ts">class ConfigService(store: ConfigStore, options: ConfigServiceOptions = {})
+  get(), set(), update(), reset(), invalidate(), stored(), cacheSize</code></pre><div class="doc"><p>Per-guild config reads and writes with a small TTL cache. Concurrent reads of the same key share one store call, and every write clears the key, so a guild sees its own change at once.</p>
+<p>A read only caches its result while it is still the key's current read. Writes, resets and invalidate() detach reads in flight, so a slow read can never put an older value back.</p></div></article>
+<article class="api-item" id="api-MemoryConfigStore" data-name="MemoryConfigStore" data-kind="class" data-search="MemoryConfigStore class Storage"><header><h4><a href="#api-MemoryConfigStore"><code>MemoryConfigStore</code></a></h4><span class="kind kind-class">class</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/storage/memory.ts" aria-label="Source of MemoryConfigStore: src/storage/memory.ts">src/storage/memory.ts</a></header><pre class="sig"><code class="language-ts">class MemoryConfigStore
+  loads, load(), save(), remove()</code></pre><div class="doc"><p>Keeps config in a Map. Values are copied in and out, so callers can't mutate what is stored.</p></div></article>
+<article class="api-item" id="api-MongoConfigStore" data-name="MongoConfigStore" data-kind="class" data-search="MongoConfigStore class Storage"><header><h4><a href="#api-MongoConfigStore"><code>MongoConfigStore</code></a></h4><span class="kind kind-class">class</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/storage/mongo.ts" aria-label="Source of MongoConfigStore: src/storage/mongo.ts">src/storage/mongo.ts</a></header><pre class="sig"><code class="language-ts">class MongoConfigStore(collection: MongoConfigCollection)
+  load(), save(), remove()</code></pre><div class="doc"><p>One document per guild and plugin: <code>{ guildId, plugin, values, updatedAt }</code>. Index <code>{ guildId: 1, plugin: 1 }</code> unique.</p></div></article>
+<article class="api-item" id="api-assertStoreKey" data-name="assertStoreKey" data-kind="function" data-search="assertStoreKey function Storage"><header><h4><a href="#api-assertStoreKey"><code>assertStoreKey</code></a></h4><span class="kind kind-function">function</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/storage/types.ts" aria-label="Source of assertStoreKey: src/storage/types.ts">src/storage/types.ts</a></header><pre class="sig"><code class="language-ts">assertStoreKey(guildId: string, plugin?: string | undefined): void</code></pre><div class="doc"><p>Rejects ids that could not have come from Discord or a plugin definition before they reach a database query.</p></div></article>
+<article class="api-item" id="api-ConfigServiceOptions" data-name="ConfigServiceOptions" data-kind="interface" data-search="ConfigServiceOptions interface Storage"><header><h4><a href="#api-ConfigServiceOptions"><code>ConfigServiceOptions</code></a></h4><span class="kind kind-interface">interface</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/storage/configService.ts" aria-label="Source of ConfigServiceOptions: src/storage/configService.ts">src/storage/configService.ts</a></header><pre class="sig"><code class="language-ts">interface ConfigServiceOptions {
+  readonly ttlMs?: number;
+  readonly maxEntries?: number;
+  readonly now?: () =&gt; number;
+}</code></pre></article>
+<article class="api-item" id="api-ConfigStore" data-name="ConfigStore" data-kind="interface" data-search="ConfigStore interface Storage"><header><h4><a href="#api-ConfigStore"><code>ConfigStore</code></a></h4><span class="kind kind-interface">interface</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/storage/types.ts" aria-label="Source of ConfigStore: src/storage/types.ts">src/storage/types.ts</a></header><pre class="sig"><code class="language-ts">interface ConfigStore {
+  load(guildId: string, plugin: string): Promise&lt;StoredConfig | null&gt;;
+  save(guildId: string, plugin: string, values: StoredConfig): Promise&lt;void&gt;;
+  remove(guildId: string, plugin?: string): Promise&lt;number&gt;;
+}</code></pre><div class="doc"><p>Where per-guild plugin config lives. The framework ships an in-memory store (tests, single-process bots) and a Mongo store; a fork can plug in anything that implements these three calls.</p></div></article>
+<article class="api-item" id="api-MongoConfigCollection" data-name="MongoConfigCollection" data-kind="interface" data-search="MongoConfigCollection interface Storage"><header><h4><a href="#api-MongoConfigCollection"><code>MongoConfigCollection</code></a></h4><span class="kind kind-interface">interface</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/storage/mongo.ts" aria-label="Source of MongoConfigCollection: src/storage/mongo.ts">src/storage/mongo.ts</a></header><pre class="sig"><code class="language-ts">interface MongoConfigCollection {
+  findOne(filter: ConfigDocFilter): PromiseLike&lt;{
+    values?: unknown;
+  } | null&gt;;
+  updateOne(filter: ConfigDocFilter, update: {
+    $set: {
+      values: StoredConfig;
+      updatedAt: Date;
+    };
+  }, options: {
+    upsert: true;
+  }): PromiseLike&lt;unknown&gt;;
+  deleteMany(filter: ConfigDocFilter): PromiseLike&lt;{
+    deletedCount?: number;
+  }&gt;;
+}</code></pre><div class="doc"><p>The few collection calls the Mongo store makes. A native driver collection fits as is; with Mongoose, wrap the model (see the README) so findOne returns a plain object.</p></div></article>
+<article class="api-item" id="api-StoredConfig" data-name="StoredConfig" data-kind="type" data-search="StoredConfig type Storage"><header><h4><a href="#api-StoredConfig"><code>StoredConfig</code></a></h4><span class="kind kind-type">type</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/storage/types.ts" aria-label="Source of StoredConfig: src/storage/types.ts">src/storage/types.ts</a></header><pre class="sig"><code class="language-ts">type StoredConfig = Readonly&lt;Record&lt;string, unknown&gt;&gt;;</code></pre><div class="doc"><p>Raw stored config for one plugin in one guild, before it is checked against the schema.</p></div></article>
+</div></section>
+<section class="api-group doc-section" aria-labelledby="api-g-permissions"><h3 id="api-g-permissions">Permissions</h3>
+<div class="api-list">
+<article class="api-item" id="api-describeLevel" data-name="describeLevel" data-kind="function" data-search="describeLevel function Permissions"><header><h4><a href="#api-describeLevel"><code>describeLevel</code></a></h4><span class="kind kind-function">function</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/permissions.ts" aria-label="Source of describeLevel: src/permissions.ts">src/permissions.ts</a></header><pre class="sig"><code class="language-ts">describeLevel(level: number): string</code></pre><div class="doc"><p>A level as words for replies: &quot;moderator (50)&quot;.</p></div></article>
+<article class="api-item" id="api-levelValue" data-name="levelValue" data-kind="function" data-search="levelValue function Permissions"><header><h4><a href="#api-levelValue"><code>levelValue</code></a></h4><span class="kind kind-function">function</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/permissions.ts" aria-label="Source of levelValue: src/permissions.ts">src/permissions.ts</a></header><pre class="sig"><code class="language-ts">levelValue(level: Level | undefined): number</code></pre></article>
+<article class="api-item" id="api-memberLevel" data-name="memberLevel" data-kind="function" data-search="memberLevel function Permissions"><header><h4><a href="#api-memberLevel"><code>memberLevel</code></a></h4><span class="kind kind-function">function</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/permissions.ts" aria-label="Source of memberLevel: src/permissions.ts">src/permissions.ts</a></header><pre class="sig"><code class="language-ts">memberLevel(member: MemberSnapshot, overrides?: ConfigOf&lt;{ users: Field&lt;Readonly&lt;Record&lt;string, number&gt;&gt;&gt;; roles: Field&lt;Readonly&lt;Record&lt;string, number&gt;&gt;&gt;; commands: Field&lt;Readonly&lt;Record&lt;string, number&gt;&gt;&gt;; }&gt;, rules?: LevelRules, botOwnerIds?: readonly string[]): number</code></pre><div class="doc"><p>A member's level. Bot owners are always <code>developer</code>. A user override is exact (it can lower a moderator too); otherwise the member gets the highest of their Discord-derived level and their roles' overrides.</p></div></article>
+<article class="api-item" id="api-requiredLevel" data-name="requiredLevel" data-kind="function" data-search="requiredLevel function Permissions"><header><h4><a href="#api-requiredLevel"><code>requiredLevel</code></a></h4><span class="kind kind-function">function</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/permissions.ts" aria-label="Source of requiredLevel: src/permissions.ts">src/permissions.ts</a></header><pre class="sig"><code class="language-ts">requiredLevel(path: string, declared: Level | undefined, overrides?: ConfigOf&lt;{ users: Field&lt;Readonly&lt;Record&lt;string, number&gt;&gt;&gt;; roles: Field&lt;Readonly&lt;Record&lt;string, number&gt;&gt;&gt;; commands: Field&lt;Readonly&lt;Record&lt;string, number&gt;&gt;&gt;; }&gt;): number</code></pre><div class="doc"><p>The level a command or component needs in a guild: the most specific override, else what it declares.</p></div></article>
+<article class="api-item" id="api-DEFAULT_LEVEL_RULES" data-name="DEFAULT_LEVEL_RULES" data-kind="const" data-search="DEFAULT_LEVEL_RULES const Permissions"><header><h4><a href="#api-DEFAULT_LEVEL_RULES"><code>DEFAULT_LEVEL_RULES</code></a></h4><span class="kind kind-const">const</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/permissions.ts" aria-label="Source of DEFAULT_LEVEL_RULES: src/permissions.ts">src/permissions.ts</a></header><pre class="sig"><code class="language-ts">const DEFAULT_LEVEL_RULES: LevelRules</code></pre></article>
+<article class="api-item" id="api-LEVELS" data-name="LEVELS" data-kind="const" data-search="LEVELS const Permissions"><header><h4><a href="#api-LEVELS"><code>LEVELS</code></a></h4><span class="kind kind-const">const</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/permissions.ts" aria-label="Source of LEVELS: src/permissions.ts">src/permissions.ts</a></header><pre class="sig"><code class="language-ts">const LEVELS: { readonly everyone: 0; readonly moderator: 50; readonly admin: 100; readonly owner: 200; readonly developer: 1000; }</code></pre></article>
+<article class="api-item" id="api-permissionOverrideSchema" data-name="permissionOverrideSchema" data-kind="const" data-search="permissionOverrideSchema const Permissions"><header><h4><a href="#api-permissionOverrideSchema"><code>permissionOverrideSchema</code></a></h4><span class="kind kind-const">const</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/permissions.ts" aria-label="Source of permissionOverrideSchema: src/permissions.ts">src/permissions.ts</a></header><pre class="sig"><code class="language-ts">const permissionOverrideSchema: { users: Field&lt;Readonly&lt;Record&lt;string, number&gt;&gt;&gt;; roles: Field&lt;Readonly&lt;Record&lt;string, number&gt;&gt;&gt;; commands: Field&lt;Readonly&lt;Record&lt;string, number&gt;&gt;&gt;; }</code></pre><div class="doc"><p>Per-guild overrides, stored like any plugin config under a reserved key. <code>commands</code> keys are a command path (&quot;ping&quot;, &quot;tags add&quot;) or a component (&quot;plugin/handler&quot;); the value is the level it needs in that guild.</p></div></article>
+<article class="api-item" id="api-PERMISSIONS_STORE_KEY" data-name="PERMISSIONS_STORE_KEY" data-kind="const" data-search="PERMISSIONS_STORE_KEY const Permissions"><header><h4><a href="#api-PERMISSIONS_STORE_KEY"><code>PERMISSIONS_STORE_KEY</code></a></h4><span class="kind kind-const">const</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/permissions.ts" aria-label="Source of PERMISSIONS_STORE_KEY: src/permissions.ts">src/permissions.ts</a></header><pre class="sig"><code class="language-ts">const PERMISSIONS_STORE_KEY: &quot;_permissions&quot;</code></pre><div class="doc"><p>The store key permission overrides are saved under. Plugin names can't start with &quot;_&quot;, so it never clashes.</p></div></article>
+<article class="api-item" id="api-LevelRules" data-name="LevelRules" data-kind="interface" data-search="LevelRules interface Permissions"><header><h4><a href="#api-LevelRules"><code>LevelRules</code></a></h4><span class="kind kind-interface">interface</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/permissions.ts" aria-label="Source of LevelRules: src/permissions.ts">src/permissions.ts</a></header><pre class="sig"><code class="language-ts">interface LevelRules {
+  readonly admin: readonly bigint[];
+  readonly moderator: readonly bigint[];
+}</code></pre><div class="doc"><p>Which Discord permission bits grant the built-in levels. A member needs any one bit of a list.</p></div></article>
+<article class="api-item" id="api-MemberSnapshot" data-name="MemberSnapshot" data-kind="interface" data-search="MemberSnapshot interface Permissions"><header><h4><a href="#api-MemberSnapshot"><code>MemberSnapshot</code></a></h4><span class="kind kind-interface">interface</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/permissions.ts" aria-label="Source of MemberSnapshot: src/permissions.ts">src/permissions.ts</a></header><pre class="sig"><code class="language-ts">interface MemberSnapshot {
+  readonly userId: string;
+  readonly roleIds: readonly string[];
+  readonly permissions: bigint | null;
+  readonly isGuildOwner: boolean;
+}</code></pre><div class="doc"><p>The member facts a level depends on.</p></div></article>
+<article class="api-item" id="api-Level" data-name="Level" data-kind="type" data-search="Level type Permissions"><header><h4><a href="#api-Level"><code>Level</code></a></h4><span class="kind kind-type">type</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/permissions.ts" aria-label="Source of Level: src/permissions.ts">src/permissions.ts</a></header><pre class="sig"><code class="language-ts">type Level = LevelName | number;</code></pre></article>
+<article class="api-item" id="api-LevelName" data-name="LevelName" data-kind="type" data-search="LevelName type Permissions"><header><h4><a href="#api-LevelName"><code>LevelName</code></a></h4><span class="kind kind-type">type</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/permissions.ts" aria-label="Source of LevelName: src/permissions.ts">src/permissions.ts</a></header><pre class="sig"><code class="language-ts">type LevelName = keyof typeof LEVELS;</code></pre></article>
+<article class="api-item" id="api-PermissionOverrides" data-name="PermissionOverrides" data-kind="type" data-search="PermissionOverrides type Permissions"><header><h4><a href="#api-PermissionOverrides"><code>PermissionOverrides</code></a></h4><span class="kind kind-type">type</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/permissions.ts" aria-label="Source of PermissionOverrides: src/permissions.ts">src/permissions.ts</a></header><pre class="sig"><code class="language-ts">type PermissionOverrides = ConfigOf&lt;typeof permissionOverrideSchema&gt;;</code></pre></article>
+</div></section>
+<section class="api-group doc-section" aria-labelledby="api-g-cooldowns"><h3 id="api-g-cooldowns">Cooldowns</h3>
+<div class="api-list">
+<article class="api-item" id="api-CooldownTracker" data-name="CooldownTracker" data-kind="class" data-search="CooldownTracker class Cooldowns"><header><h4><a href="#api-CooldownTracker"><code>CooldownTracker</code></a></h4><span class="kind kind-class">class</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/cooldowns.ts" aria-label="Source of CooldownTracker: src/cooldowns.ts">src/cooldowns.ts</a></header><pre class="sig"><code class="language-ts">class CooldownTracker
+  reserve(), release(), remaining(), clear(), size</code></pre><div class="doc"><p>In-memory cooldowns: key -&gt; time the next use is allowed.</p></div></article>
+<article class="api-item" id="api-cooldownKey" data-name="cooldownKey" data-kind="function" data-search="cooldownKey function Cooldowns"><header><h4><a href="#api-cooldownKey"><code>cooldownKey</code></a></h4><span class="kind kind-function">function</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/cooldowns.ts" aria-label="Source of cooldownKey: src/cooldowns.ts">src/cooldowns.ts</a></header><pre class="sig"><code class="language-ts">cooldownKey(path: string, scope: CooldownScope, ids: CooldownIds): string</code></pre><div class="doc"><p>&quot;ping:user:123&quot;. Outside a guild, guild and channel scopes fall back to the user so DMs never share a bucket.</p></div></article>
+<article class="api-item" id="api-normalizeCooldown" data-name="normalizeCooldown" data-kind="function" data-search="normalizeCooldown function Cooldowns"><header><h4><a href="#api-normalizeCooldown"><code>normalizeCooldown</code></a></h4><span class="kind kind-function">function</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/cooldowns.ts" aria-label="Source of normalizeCooldown: src/cooldowns.ts">src/cooldowns.ts</a></header><pre class="sig"><code class="language-ts">normalizeCooldown(input: CooldownInput | undefined, fallbackMs: number): Required&lt;Cooldown&gt;</code></pre></article>
+<article class="api-item" id="api-Cooldown" data-name="Cooldown" data-kind="interface" data-search="Cooldown interface Cooldowns"><header><h4><a href="#api-Cooldown"><code>Cooldown</code></a></h4><span class="kind kind-interface">interface</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/cooldowns.ts" aria-label="Source of Cooldown: src/cooldowns.ts">src/cooldowns.ts</a></header><pre class="sig"><code class="language-ts">interface Cooldown {
+  readonly ms: number;
+  readonly scope?: CooldownScope;
+}</code></pre></article>
+<article class="api-item" id="api-CooldownInput" data-name="CooldownInput" data-kind="type" data-search="CooldownInput type Cooldowns"><header><h4><a href="#api-CooldownInput"><code>CooldownInput</code></a></h4><span class="kind kind-type">type</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/cooldowns.ts" aria-label="Source of CooldownInput: src/cooldowns.ts">src/cooldowns.ts</a></header><pre class="sig"><code class="language-ts">type CooldownInput = number | Cooldown;</code></pre><div class="doc"><p>A command or component's cooldown as written: milliseconds (per user) or the full object.</p></div></article>
+<article class="api-item" id="api-CooldownScope" data-name="CooldownScope" data-kind="type" data-search="CooldownScope type Cooldowns"><header><h4><a href="#api-CooldownScope"><code>CooldownScope</code></a></h4><span class="kind kind-type">type</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/cooldowns.ts" aria-label="Source of CooldownScope: src/cooldowns.ts">src/cooldowns.ts</a></header><pre class="sig"><code class="language-ts">type CooldownScope = &quot;user&quot; | &quot;guild&quot; | &quot;channel&quot; | &quot;global&quot;;</code></pre><div class="doc"><p>Who shares a cooldown: each user, everyone in a guild, everyone in a channel, or the whole bot.</p></div></article>
+</div></section>
+<section class="api-group doc-section" aria-labelledby="api-g-components-customids"><h3 id="api-g-components-customids">Components &amp; customIds</h3>
+<div class="api-list">
+<article class="api-item" id="api-encodeCustomId" data-name="encodeCustomId" data-kind="function" data-search="encodeCustomId function Components &amp; customIds"><header><h4><a href="#api-encodeCustomId"><code>encodeCustomId</code></a></h4><span class="kind kind-function">function</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/customId.ts" aria-label="Source of encodeCustomId: src/customId.ts">src/customId.ts</a></header><pre class="sig"><code class="language-ts">encodeCustomId(prefix: string, plugin: string, handler: string, version: number, args?: readonly string[]): string</code></pre></article>
+<article class="api-item" id="api-parseCustomId" data-name="parseCustomId" data-kind="function" data-search="parseCustomId function Components &amp; customIds"><header><h4><a href="#api-parseCustomId"><code>parseCustomId</code></a></h4><span class="kind kind-function">function</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/customId.ts" aria-label="Source of parseCustomId: src/customId.ts">src/customId.ts</a></header><pre class="sig"><code class="language-ts">parseCustomId(prefix: string, customId: string): ParsedCustomId | null</code></pre><div class="doc"><p>The parts of a framework customId, or null when it isn't one (wrong prefix or malformed).</p></div></article>
+<article class="api-item" id="api-CUSTOM_ID_MAX" data-name="CUSTOM_ID_MAX" data-kind="const" data-search="CUSTOM_ID_MAX const Components &amp; customIds"><header><h4><a href="#api-CUSTOM_ID_MAX"><code>CUSTOM_ID_MAX</code></a></h4><span class="kind kind-const">const</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/customId.ts" aria-label="Source of CUSTOM_ID_MAX: src/customId.ts">src/customId.ts</a></header><pre class="sig"><code class="language-ts">const CUSTOM_ID_MAX: 100</code></pre><div class="doc"><p>Discord's limit for a component customId.</p></div></article>
+<article class="api-item" id="api-ParsedCustomId" data-name="ParsedCustomId" data-kind="interface" data-search="ParsedCustomId interface Components &amp; customIds"><header><h4><a href="#api-ParsedCustomId"><code>ParsedCustomId</code></a></h4><span class="kind kind-interface">interface</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/customId.ts" aria-label="Source of ParsedCustomId: src/customId.ts">src/customId.ts</a></header><pre class="sig"><code class="language-ts">interface ParsedCustomId {
+  readonly plugin: string;
+  readonly handler: string;
+  readonly version: number;
+  readonly args: readonly string[];
+}</code></pre></article>
+</div></section>
+<section class="api-group doc-section" aria-labelledby="api-g-replies"><h3 id="api-g-replies">Replies</h3>
+<div class="api-list">
+<article class="api-item" id="api-safeReply" data-name="safeReply" data-kind="function" data-search="safeReply function Replies"><header><h4><a href="#api-safeReply"><code>safeReply</code></a></h4><span class="kind kind-function">function</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/reply.ts" aria-label="Source of safeReply: src/reply.ts">src/reply.ts</a></header><pre class="sig"><code class="language-ts">safeReply(interaction: Repliable, content: string): Promise&lt;boolean&gt;</code></pre><div class="doc"><p>Tell the member something privately without ever throwing: a fresh reply, an edit of a deferred one, or a follow-up when the interaction was already answered (or deferred with deferUpdate). Mentions in <code>content</code> never ping. Returns false when Discord refused all of it (an expired token, for example).</p></div></article>
+<article class="api-item" id="api-Repliable" data-name="Repliable" data-kind="interface" data-search="Repliable interface Replies"><header><h4><a href="#api-Repliable"><code>Repliable</code></a></h4><span class="kind kind-interface">interface</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/reply.ts" aria-label="Source of Repliable: src/reply.ts">src/reply.ts</a></header><pre class="sig"><code class="language-ts">interface Repliable {
+  readonly replied: boolean;
+  readonly deferred: boolean;
+  readonly ephemeral?: boolean | null;
+  reply(options: {
+    content: string;
+    flags: MessageFlags.Ephemeral;
+    allowedMentions: {
+      parse: [
+      ];
+    };
+  }): Promise&lt;unknown&gt;;
+  followUp(options: {
+    content: string;
+  // … see the source
+}</code></pre><div class="doc"><p>The interaction surface safeReply touches; any command, button, menu or modal interaction fits.</p></div></article>
+</div></section>
+<section class="api-group doc-section" aria-labelledby="api-g-plugins-registry"><h3 id="api-g-plugins-registry">Plugins &amp; registry</h3>
+<div class="api-list">
+<article class="api-item" id="api-PluginRegistry" data-name="PluginRegistry" data-kind="class" data-search="PluginRegistry class Plugins &amp; registry"><header><h4><a href="#api-PluginRegistry"><code>PluginRegistry</code></a></h4><span class="kind kind-class">class</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/registry.ts" aria-label="Source of PluginRegistry: src/registry.ts">src/registry.ts</a></header><pre class="sig"><code class="language-ts">class PluginRegistry(plugins: readonly unknown[], options: RegistryOptions = {})
+  plugins, get(), dependencies(), dependents(), commandNames(), hasCommand(), command(), allCommands(), resolve(), component(), allComponents()</code></pre><div class="doc"><p>The checked set of plugins and lookup tables built from them. Construction throws one DefinitionError listing every problem in every plugin.</p></div></article>
+<article class="api-item" id="api-orderPlugins" data-name="orderPlugins" data-kind="function" data-search="orderPlugins function Plugins &amp; registry"><header><h4><a href="#api-orderPlugins"><code>orderPlugins</code></a></h4><span class="kind kind-function">function</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/dependencies.ts" aria-label="Source of orderPlugins: src/dependencies.ts">src/dependencies.ts</a></header><pre class="sig"><code class="language-ts">orderPlugins(plugins: readonly Plugin[]): PluginOrder</code></pre><div class="doc"><p>Plugins sorted so dependencies come first. Unknown dependencies and cycles are reported as issues; when there are any, <code>ordered</code> is the input order.</p></div></article>
+<article class="api-item" id="api-validatePlugin" data-name="validatePlugin" data-kind="function" data-search="validatePlugin function Plugins &amp; registry"><header><h4><a href="#api-validatePlugin"><code>validatePlugin</code></a></h4><span class="kind kind-function">function</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/validate.ts" aria-label="Source of validatePlugin: src/validate.ts">src/validate.ts</a></header><pre class="sig"><code class="language-ts">validatePlugin(plugin: unknown): Issue[]</code></pre><div class="doc"><p>Every problem in one plugin's definition. An empty list means it is valid.</p></div></article>
+<article class="api-item" id="api-validateRegistry" data-name="validateRegistry" data-kind="function" data-search="validateRegistry function Plugins &amp; registry"><header><h4><a href="#api-validateRegistry"><code>validateRegistry</code></a></h4><span class="kind kind-function">function</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/validate.ts" aria-label="Source of validateRegistry: src/validate.ts">src/validate.ts</a></header><pre class="sig"><code class="language-ts">validateRegistry(plugins: readonly Plugin[], reservedCommands?: readonly string[]): Issue[]</code></pre><div class="doc"><p>Problems that only show across plugins: one name used by two plugins, one command name in two plugins or in a plugin and the host bot, and missing or circular dependencies. Duplicates name both sources.</p></div></article>
+<article class="api-item" id="api-PLUGINS_STORE_KEY" data-name="PLUGINS_STORE_KEY" data-kind="const" data-search="PLUGINS_STORE_KEY const Plugins &amp; registry"><header><h4><a href="#api-PLUGINS_STORE_KEY"><code>PLUGINS_STORE_KEY</code></a></h4><span class="kind kind-const">const</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/runtime/pluginState.ts" aria-label="Source of PLUGINS_STORE_KEY: src/runtime/pluginState.ts">src/runtime/pluginState.ts</a></header><pre class="sig"><code class="language-ts">const PLUGINS_STORE_KEY: &quot;_plugins&quot;</code></pre><div class="doc"><p>The store key per-guild plugin switches are saved under. Plugin names can't start with &quot;_&quot;, so it never clashes.</p></div></article>
+<article class="api-item" id="api-pluginSwitchSchema" data-name="pluginSwitchSchema" data-kind="const" data-search="pluginSwitchSchema const Plugins &amp; registry"><header><h4><a href="#api-pluginSwitchSchema"><code>pluginSwitchSchema</code></a></h4><span class="kind kind-const">const</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/runtime/pluginState.ts" aria-label="Source of pluginSwitchSchema: src/runtime/pluginState.ts">src/runtime/pluginState.ts</a></header><pre class="sig"><code class="language-ts">const pluginSwitchSchema: { disabled: Field&lt;readonly string[]&gt;; }</code></pre><div class="doc"><p>Per-guild switches: the plugins a guild turned off.</p></div></article>
+<article class="api-item" id="api-PluginOrder" data-name="PluginOrder" data-kind="interface" data-search="PluginOrder interface Plugins &amp; registry"><header><h4><a href="#api-PluginOrder"><code>PluginOrder</code></a></h4><span class="kind kind-interface">interface</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/dependencies.ts" aria-label="Source of PluginOrder: src/dependencies.ts">src/dependencies.ts</a></header><pre class="sig"><code class="language-ts">interface PluginOrder {
+  readonly ordered: readonly Plugin[];
+  readonly issues: readonly Issue[];
+}</code></pre></article>
+<article class="api-item" id="api-RegistryOptions" data-name="RegistryOptions" data-kind="interface" data-search="RegistryOptions interface Plugins &amp; registry"><header><h4><a href="#api-RegistryOptions"><code>RegistryOptions</code></a></h4><span class="kind kind-interface">interface</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/registry.ts" aria-label="Source of RegistryOptions: src/registry.ts">src/registry.ts</a></header><pre class="sig"><code class="language-ts">interface RegistryOptions {
+  readonly reservedCommands?: readonly string[];
+}</code></pre></article>
+<article class="api-item" id="api-ResolvedCommand" data-name="ResolvedCommand" data-kind="interface" data-search="ResolvedCommand interface Plugins &amp; registry"><header><h4><a href="#api-ResolvedCommand"><code>ResolvedCommand</code></a></h4><span class="kind kind-interface">interface</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/registry.ts" aria-label="Source of ResolvedCommand: src/registry.ts">src/registry.ts</a></header><pre class="sig"><code class="language-ts">interface ResolvedCommand {
+  readonly plugin: Plugin;
+  readonly command: CommandDefinition;
+  readonly subcommand: SubcommandDefinition | null;
+  readonly path: string;
+}</code></pre><div class="doc"><p>What actually runs for an invocation: the command, and the subcommand when there is one.</p></div></article>
+<article class="api-item" id="api-PluginSwitches" data-name="PluginSwitches" data-kind="type" data-search="PluginSwitches type Plugins &amp; registry"><header><h4><a href="#api-PluginSwitches"><code>PluginSwitches</code></a></h4><span class="kind kind-type">type</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/runtime/pluginState.ts" aria-label="Source of PluginSwitches: src/runtime/pluginState.ts">src/runtime/pluginState.ts</a></header><pre class="sig"><code class="language-ts">type PluginSwitches = ConfigOf&lt;typeof pluginSwitchSchema&gt;;</code></pre></article>
+</div></section>
+<section class="api-group doc-section" aria-labelledby="api-g-command-registration"><h3 id="api-g-command-registration">Command registration</h3>
+<div class="api-list">
+<article class="api-item" id="api-buildCommand" data-name="buildCommand" data-kind="function" data-search="buildCommand function Command registration"><header><h4><a href="#api-buildCommand"><code>buildCommand</code></a></h4><span class="kind kind-function">function</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/registration.ts" aria-label="Source of buildCommand: src/registration.ts">src/registration.ts</a></header><pre class="sig"><code class="language-ts">buildCommand(command: CommandDefinition&lt;Readonly&lt;Record&lt;string, Field&lt;unknown&gt;&gt;&gt;&gt;): SlashCommandBuilder</code></pre><div class="doc"><p>The builder for one command definition. Hosts that keep their own loader can register this directly.</p></div></article>
+<article class="api-item" id="api-commandPayloadHash" data-name="commandPayloadHash" data-kind="function" data-search="commandPayloadHash function Command registration"><header><h4><a href="#api-commandPayloadHash"><code>commandPayloadHash</code></a></h4><span class="kind kind-function">function</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/registration.ts" aria-label="Source of commandPayloadHash: src/registration.ts">src/registration.ts</a></header><pre class="sig"><code class="language-ts">commandPayloadHash(payloads: readonly unknown[]): string</code></pre><div class="doc"><p>A short, stable fingerprint of a set of command payloads (sha256, hex). Store it after registering and compare on the next start: when it is the same, skip registerCommands and stay clear of Discord's registration rate limit. Command order doesn't change it.</p></div></article>
+<article class="api-item" id="api-commandPayloads" data-name="commandPayloads" data-kind="function" data-search="commandPayloads function Command registration"><header><h4><a href="#api-commandPayloads"><code>commandPayloads</code></a></h4><span class="kind kind-function">function</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/registration.ts" aria-label="Source of commandPayloads: src/registration.ts">src/registration.ts</a></header><pre class="sig"><code class="language-ts">commandPayloads(commands: readonly CommandDefinition&lt;Readonly&lt;Record&lt;string, Field&lt;unknown&gt;&gt;&gt;&gt;[]): RESTPostAPIChatInputApplicationCommandsJSONBody[]</code></pre></article>
+<article class="api-item" id="api-registerCommands" data-name="registerCommands" data-kind="function" data-search="registerCommands function Command registration"><header><h4><a href="#api-registerCommands"><code>registerCommands</code></a></h4><span class="kind kind-function">function</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/registration.ts" aria-label="Source of registerCommands: src/registration.ts">src/registration.ts</a></header><pre class="sig"><code class="language-ts">registerCommands(rest: CommandRest, applicationId: string, payloads: readonly RESTPostAPIChatInputApplicationCommandsJSONBody[], target: RegistrationTarget): Promise&lt;number&gt;</code></pre><div class="doc"><p>Replace the application's commands in one scope with <code>payloads</code>. Discord shows a command twice when it is registered both globally and in a guild, so register each command in one scope only.</p></div></article>
+<article class="api-item" id="api-MAX_SLASH_COMMANDS" data-name="MAX_SLASH_COMMANDS" data-kind="const" data-search="MAX_SLASH_COMMANDS const Command registration"><header><h4><a href="#api-MAX_SLASH_COMMANDS"><code>MAX_SLASH_COMMANDS</code></a></h4><span class="kind kind-const">const</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/registration.ts" aria-label="Source of MAX_SLASH_COMMANDS: src/registration.ts">src/registration.ts</a></header><pre class="sig"><code class="language-ts">const MAX_SLASH_COMMANDS: 100</code></pre><div class="doc"><p>Discord's limit on chat-input commands per scope (global, or one guild).</p></div></article>
+<article class="api-item" id="api-CommandRest" data-name="CommandRest" data-kind="interface" data-search="CommandRest interface Command registration"><header><h4><a href="#api-CommandRest"><code>CommandRest</code></a></h4><span class="kind kind-interface">interface</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/registration.ts" aria-label="Source of CommandRest: src/registration.ts">src/registration.ts</a></header><pre class="sig"><code class="language-ts">interface CommandRest {
+  put(route: `/${string}`, options: {
+    body: unknown;
+  }): Promise&lt;unknown&gt;;
+}</code></pre><div class="doc"><p>The REST surface registration needs; discord.js's REST fits.</p></div></article>
+<article class="api-item" id="api-RegistrationTarget" data-name="RegistrationTarget" data-kind="type" data-search="RegistrationTarget type Command registration"><header><h4><a href="#api-RegistrationTarget"><code>RegistrationTarget</code></a></h4><span class="kind kind-type">type</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/registration.ts" aria-label="Source of RegistrationTarget: src/registration.ts">src/registration.ts</a></header><pre class="sig"><code class="language-ts">type RegistrationTarget = {
+  readonly scope: &quot;global&quot;;
+} | {
+  readonly scope: &quot;guild&quot;;
+  readonly guildId: string;
+};</code></pre></article>
+</div></section>
+<section class="api-group doc-section" aria-labelledby="api-g-framework"><h3 id="api-g-framework">Framework</h3>
+<div class="api-list">
+<article class="api-item" id="api-Framework" data-name="Framework" data-kind="class" data-search="Framework class Framework"><header><h4><a href="#api-Framework"><code>Framework</code></a></h4><span class="kind kind-class">class</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/runtime/framework.ts" aria-label="Source of Framework: src/runtime/framework.ts">src/runtime/framework.ts</a></header><pre class="sig"><code class="language-ts">class Framework(options: FrameworkOptions)
+  options, registry, config, cooldowns, commandBuilder(), commandPayloads(), declaredLevel(), levelFromPermissions(), ownsCustomId(), customId(), pluginConfig(), setPluginConfig(), isPluginEnabled(), disablePlugin(), enablePlugin(), pluginEnabledIn(), disabledPluginsIn(), setPluginEnabledIn(), permissionOverrides(), setPermissionOverrides(), exportGuildData(), runCommand(), runComponent(), handleCommand(), handleComponent(), autocomplete(), attach(), load(), ready(), unload(), diagnostics(), commandsByCategory()</code></pre><div class="doc"><p>One running instance: the plugins, their config, and the dispatch for commands, components and events.</p></div></article>
+<article class="api-item" id="api-createFramework" data-name="createFramework" data-kind="function" data-search="createFramework function Framework"><header><h4><a href="#api-createFramework"><code>createFramework</code></a></h4><span class="kind kind-function">function</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/runtime/framework.ts" aria-label="Source of createFramework: src/runtime/framework.ts">src/runtime/framework.ts</a></header><pre class="sig"><code class="language-ts">createFramework(options: FrameworkOptions): Framework</code></pre></article>
+<article class="api-item" id="api-exportGuildData" data-name="exportGuildData" data-kind="function" data-search="exportGuildData function Framework"><header><h4><a href="#api-exportGuildData"><code>exportGuildData</code></a></h4><span class="kind kind-function">function</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/runtime/guildData.ts" aria-label="Source of exportGuildData: src/runtime/guildData.ts">src/runtime/guildData.ts</a></header><pre class="sig"><code class="language-ts">exportGuildData(runtime: { readonly registry: PluginRegistry; readonly config: ConfigService; }, guildId: string, now?: () =&gt; number): Promise&lt;GuildDataExport&gt;</code></pre><div class="doc"><p>Collect a guild's stored data: every registered plugin's config, its permission overrides and its plugin switches. For data requests from server owners and for backups before a purge. Throws for an id that isn't a Discord id.</p></div></article>
+<article class="api-item" id="api-DEFAULT_MESSAGES" data-name="DEFAULT_MESSAGES" data-kind="const" data-search="DEFAULT_MESSAGES const Framework"><header><h4><a href="#api-DEFAULT_MESSAGES"><code>DEFAULT_MESSAGES</code></a></h4><span class="kind kind-const">const</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/runtime/options.ts" aria-label="Source of DEFAULT_MESSAGES: src/runtime/options.ts">src/runtime/options.ts</a></header><pre class="sig"><code class="language-ts">const DEFAULT_MESSAGES: Messages</code></pre></article>
+<article class="api-item" id="api-ConfigOverrideInput" data-name="ConfigOverrideInput" data-kind="interface" data-search="ConfigOverrideInput interface Framework"><header><h4><a href="#api-ConfigOverrideInput"><code>ConfigOverrideInput</code></a></h4><span class="kind kind-interface">interface</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/runtime/options.ts" aria-label="Source of ConfigOverrideInput: src/runtime/options.ts">src/runtime/options.ts</a></header><pre class="sig"><code class="language-ts">interface ConfigOverrideInput {
+  readonly guildId: string;
+  readonly plugin: string;
+  readonly values: Readonly&lt;Record&lt;string, unknown&gt;&gt;;
+}</code></pre></article>
+<article class="api-item" id="api-FrameworkOptions" data-name="FrameworkOptions" data-kind="interface" data-search="FrameworkOptions interface Framework"><header><h4><a href="#api-FrameworkOptions"><code>FrameworkOptions</code></a></h4><span class="kind kind-interface">interface</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/runtime/options.ts" aria-label="Source of FrameworkOptions: src/runtime/options.ts">src/runtime/options.ts</a></header><pre class="sig"><code class="language-ts">interface FrameworkOptions {
+  readonly branding: Branding;
+  readonly store: ConfigStore;
+  readonly plugins: readonly unknown[];
+  readonly customIdPrefix?: string;
+  readonly configCacheTtlMs?: number;
+  readonly onConfigReadError?: &quot;throw&quot; | &quot;defaults&quot;;
+  readonly defaultCooldownMs?: number;
+  readonly levelRules?: LevelRules;
+  readonly botOwnerIds?: readonly string[];
+  readonly premium?: PremiumHooks;
+  readonly overrideConfig?: ConfigOverrideHook;
+  readonly disabledPlugins?: readonly string[];
+  readonly reservedCommands?: readonly string[];
+  // … see the source
+}</code></pre></article>
+<article class="api-item" id="api-GuildDataExport" data-name="GuildDataExport" data-kind="interface" data-search="GuildDataExport interface Framework"><header><h4><a href="#api-GuildDataExport"><code>GuildDataExport</code></a></h4><span class="kind kind-interface">interface</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/runtime/guildData.ts" aria-label="Source of GuildDataExport: src/runtime/guildData.ts">src/runtime/guildData.ts</a></header><pre class="sig"><code class="language-ts">interface GuildDataExport {
+  readonly guildId: string;
+  readonly exportedAt: string;
+  readonly framework: {
+    readonly name: string;
+    readonly version: string;
+  };
+  readonly plugins: Readonly&lt;Record&lt;string, StoredConfig&gt;&gt;;
+  readonly permissions: StoredConfig | null;
+  readonly pluginSwitches: StoredConfig | null;
+}</code></pre><div class="doc"><p>Everything the framework stored for one guild, as saved (not merged with defaults).</p></div></article>
+<article class="api-item" id="api-Messages" data-name="Messages" data-kind="interface" data-search="Messages interface Framework"><header><h4><a href="#api-Messages"><code>Messages</code></a></h4><span class="kind kind-interface">interface</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/runtime/options.ts" aria-label="Source of Messages: src/runtime/options.ts">src/runtime/options.ts</a></header><pre class="sig"><code class="language-ts">interface Messages {
+  guildOnly(): string;
+  missingLevel(required: number, current: number): string;
+  permissionsUnavailable(): string;
+  premiumOnly(botName: string): string;
+  cooldown(label: string, waitSeconds: number): string;
+  notYours(label: string): string;
+  staleComponent(): string;
+  failed(errorId: string): string;
+  pluginDisabled(label: string, scope: &quot;bot&quot; | &quot;guild&quot;): string;
+}</code></pre><div class="doc"><p>Every member-facing sentence the framework sends, so a fork can reword or translate them.</p></div></article>
+<article class="api-item" id="api-ConfigOverrideHook" data-name="ConfigOverrideHook" data-kind="type" data-search="ConfigOverrideHook type Framework"><header><h4><a href="#api-ConfigOverrideHook"><code>ConfigOverrideHook</code></a></h4><span class="kind kind-type">type</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/runtime/options.ts" aria-label="Source of ConfigOverrideHook: src/runtime/options.ts">src/runtime/options.ts</a></header><pre class="sig"><code class="language-ts">type ConfigOverrideHook = (input: ConfigOverrideInput) =&gt; Readonly&lt;Record&lt;string, unknown&gt;&gt; | null | undefined | void | Promise&lt;Readonly&lt;Record&lt;string, unknown&gt;&gt; | null | undefined | void&gt;;</code></pre><div class="doc"><p>Changes a guild's config as plugins see it, without saving anything: cap a limit for guilds without Premium, or force a setting for one server. Return the keys to replace, or nothing to leave the config as it is.</p></div></article>
+</div></section>
+<section class="api-group doc-section" aria-labelledby="api-g-diagnostics"><h3 id="api-g-diagnostics">Diagnostics</h3>
+<div class="api-list">
+<article class="api-item" id="api-buildDiagnostics" data-name="buildDiagnostics" data-kind="function" data-search="buildDiagnostics function Diagnostics"><header><h4><a href="#api-buildDiagnostics"><code>buildDiagnostics</code></a></h4><span class="kind kind-function">function</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/diagnostics.ts" aria-label="Source of buildDiagnostics: src/diagnostics.ts">src/diagnostics.ts</a></header><pre class="sig"><code class="language-ts">buildDiagnostics(input: { attached: boolean; registry: PluginRegistry; disabled: ReadonlySet&lt;string&gt;; recentLifecycleFailures: readonly LifecycleFailureRecord[]; configCacheSize?: number | undefined; activeCooldowns?: number | undefined; }): FrameworkDiagnostics</code></pre></article>
+<article class="api-item" id="api-groupCommandsByCategory" data-name="groupCommandsByCategory" data-kind="function" data-search="groupCommandsByCategory function Diagnostics"><header><h4><a href="#api-groupCommandsByCategory"><code>groupCommandsByCategory</code></a></h4><span class="kind kind-function">function</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/diagnostics.ts" aria-label="Source of groupCommandsByCategory: src/diagnostics.ts">src/diagnostics.ts</a></header><pre class="sig"><code class="language-ts">groupCommandsByCategory(registry: PluginRegistry): Record&lt;string, CommandEntry[]&gt;</code></pre><div class="doc"><p>Group all registered plugin commands by <code>command.meta.category</code> or <code>plugin.meta.category</code> (default &quot;general&quot;).</p></div></article>
+<article class="api-item" id="api-FrameworkDiagnostics" data-name="FrameworkDiagnostics" data-kind="interface" data-search="FrameworkDiagnostics interface Diagnostics"><header><h4><a href="#api-FrameworkDiagnostics"><code>FrameworkDiagnostics</code></a></h4><span class="kind kind-interface">interface</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/diagnostics.ts" aria-label="Source of FrameworkDiagnostics: src/diagnostics.ts">src/diagnostics.ts</a></header><pre class="sig"><code class="language-ts">interface FrameworkDiagnostics {
+  readonly name: string;
+  readonly version: string;
+  readonly attached: boolean;
+  readonly plugins: readonly string[];
+  readonly disabledPlugins: readonly string[];
+  readonly commandCount: number;
+  readonly enabledPlugins: readonly string[];
+  readonly componentCount: number;
+  readonly configCacheSize: number;
+  readonly activeCooldowns: number;
+  readonly recentLifecycleFailures: readonly LifecycleFailureRecord[];
+}</code></pre></article>
+<article class="api-item" id="api-LifecycleFailureRecord" data-name="LifecycleFailureRecord" data-kind="interface" data-search="LifecycleFailureRecord interface Diagnostics"><header><h4><a href="#api-LifecycleFailureRecord"><code>LifecycleFailureRecord</code></a></h4><span class="kind kind-interface">interface</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/diagnostics.ts" aria-label="Source of LifecycleFailureRecord: src/diagnostics.ts">src/diagnostics.ts</a></header><pre class="sig"><code class="language-ts">interface LifecycleFailureRecord {
+  readonly stage: string;
+  readonly plugin: string;
+  readonly message: string;
+  readonly at: string;
+}</code></pre></article>
+</div></section>
+<section class="api-group doc-section" aria-labelledby="api-g-scheduler"><h3 id="api-g-scheduler">Scheduler</h3>
+<div class="api-list">
+<article class="api-item" id="api-Scheduler" data-name="Scheduler" data-kind="class" data-search="Scheduler class Scheduler"><header><h4><a href="#api-Scheduler"><code>Scheduler</code></a></h4><span class="kind kind-class">class</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/scheduler.ts" aria-label="Source of Scheduler: src/scheduler.ts">src/scheduler.ts</a></header><pre class="sig"><code class="language-ts">class Scheduler(options: SchedulerOptions = {})
+  scheduleOnce(), scheduleInterval(), cancel(), restore(), has(), get(), size, list(), stopAll()</code></pre><div class="doc"><p>Lightweight, pluggable scheduler for delayed one-shot and recurring tasks. Keeps no heavy cron engine; hosts can plug in any SchedulerStore for persistence. Waits longer than setTimeout allows (about 24.8 days) are split into several timers, so a 30-day reminder fires after 30 days rather than at once.</p></div></article>
+<article class="api-item" id="api-createScheduler" data-name="createScheduler" data-kind="function" data-search="createScheduler function Scheduler"><header><h4><a href="#api-createScheduler"><code>createScheduler</code></a></h4><span class="kind kind-function">function</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/scheduler.ts" aria-label="Source of createScheduler: src/scheduler.ts">src/scheduler.ts</a></header><pre class="sig"><code class="language-ts">createScheduler(options?: SchedulerOptions | undefined): Scheduler</code></pre></article>
+<article class="api-item" id="api-MAX_TIMER_DELAY_MS" data-name="MAX_TIMER_DELAY_MS" data-kind="const" data-search="MAX_TIMER_DELAY_MS const Scheduler"><header><h4><a href="#api-MAX_TIMER_DELAY_MS"><code>MAX_TIMER_DELAY_MS</code></a></h4><span class="kind kind-const">const</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/scheduler.ts" aria-label="Source of MAX_TIMER_DELAY_MS: src/scheduler.ts">src/scheduler.ts</a></header><pre class="sig"><code class="language-ts">const MAX_TIMER_DELAY_MS: 2147483647</code></pre><div class="doc"><p>setTimeout can't wait longer than this (about 24.8 days); longer waits are split.</p></div></article>
+<article class="api-item" id="api-ScheduledJobRecord" data-name="ScheduledJobRecord" data-kind="interface" data-search="ScheduledJobRecord interface Scheduler"><header><h4><a href="#api-ScheduledJobRecord"><code>ScheduledJobRecord</code></a></h4><span class="kind kind-interface">interface</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/scheduler.ts" aria-label="Source of ScheduledJobRecord: src/scheduler.ts">src/scheduler.ts</a></header><pre class="sig"><code class="language-ts">interface ScheduledJobRecord {
+  readonly id: string;
+  readonly kind: ScheduledJobKind;
+  readonly runAt: number;
+  readonly intervalMs?: number;
+  readonly payload?: unknown;
+}</code></pre></article>
+<article class="api-item" id="api-SchedulerOptions" data-name="SchedulerOptions" data-kind="interface" data-search="SchedulerOptions interface Scheduler"><header><h4><a href="#api-SchedulerOptions"><code>SchedulerOptions</code></a></h4><span class="kind kind-interface">interface</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/scheduler.ts" aria-label="Source of SchedulerOptions: src/scheduler.ts">src/scheduler.ts</a></header><pre class="sig"><code class="language-ts">interface SchedulerOptions {
+  readonly logger?: FrameworkLogger;
+  readonly store?: SchedulerStore;
+  readonly allowOverlap?: boolean;
+  readonly now?: () =&gt; number;
+}</code></pre></article>
+<article class="api-item" id="api-SchedulerStore" data-name="SchedulerStore" data-kind="interface" data-search="SchedulerStore interface Scheduler"><header><h4><a href="#api-SchedulerStore"><code>SchedulerStore</code></a></h4><span class="kind kind-interface">interface</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/scheduler.ts" aria-label="Source of SchedulerStore: src/scheduler.ts">src/scheduler.ts</a></header><pre class="sig"><code class="language-ts">interface SchedulerStore {
+  list(): Promise&lt;readonly ScheduledJobRecord[]&gt;;
+  save(record: ScheduledJobRecord): Promise&lt;void&gt;;
+  remove(id: string): Promise&lt;void&gt;;
+}</code></pre></article>
+<article class="api-item" id="api-JobHandler" data-name="JobHandler" data-kind="type" data-search="JobHandler type Scheduler"><header><h4><a href="#api-JobHandler"><code>JobHandler</code></a></h4><span class="kind kind-type">type</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/scheduler.ts" aria-label="Source of JobHandler: src/scheduler.ts">src/scheduler.ts</a></header><pre class="sig"><code class="language-ts">type JobHandler = (payload: unknown) =&gt; Promise&lt;void&gt; | void;</code></pre></article>
+<article class="api-item" id="api-ScheduledJobKind" data-name="ScheduledJobKind" data-kind="type" data-search="ScheduledJobKind type Scheduler"><header><h4><a href="#api-ScheduledJobKind"><code>ScheduledJobKind</code></a></h4><span class="kind kind-type">type</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/scheduler.ts" aria-label="Source of ScheduledJobKind: src/scheduler.ts">src/scheduler.ts</a></header><pre class="sig"><code class="language-ts">type ScheduledJobKind = &quot;once&quot; | &quot;interval&quot;;</code></pre></article>
+</div></section>
+<section class="api-group doc-section" aria-labelledby="api-g-guild-lifecycle"><h3 id="api-g-guild-lifecycle">Guild lifecycle</h3>
+<div class="api-list">
+<article class="api-item" id="api-attachGuildLifecycle" data-name="attachGuildLifecycle" data-kind="function" data-search="attachGuildLifecycle function Guild lifecycle"><header><h4><a href="#api-attachGuildLifecycle"><code>attachGuildLifecycle</code></a></h4><span class="kind kind-function">function</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/guildLifecycle.ts" aria-label="Source of attachGuildLifecycle: src/guildLifecycle.ts">src/guildLifecycle.ts</a></header><pre class="sig"><code class="language-ts">attachGuildLifecycle(client: Client&lt;boolean&gt;, framework: Framework, hooks?: GuildLifecycleHooks): () =&gt; void</code></pre><div class="doc"><p>Attach standard <code>guildCreate</code> and <code>guildDelete</code> lifecycle handlers to a Discord client. Returns a detach function to remove both listeners.</p>
+<p>discord.js emits <code>guildUnavailable</code>, not <code>guildDelete</code>, during a Discord outage, so these hooks only run when the bot really left.</p></div></article>
+<article class="api-item" id="api-GuildLifecycleHooks" data-name="GuildLifecycleHooks" data-kind="interface" data-search="GuildLifecycleHooks interface Guild lifecycle"><header><h4><a href="#api-GuildLifecycleHooks"><code>GuildLifecycleHooks</code></a></h4><span class="kind kind-interface">interface</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/guildLifecycle.ts" aria-label="Source of GuildLifecycleHooks: src/guildLifecycle.ts">src/guildLifecycle.ts</a></header><pre class="sig"><code class="language-ts">interface GuildLifecycleHooks {
+  readonly onGuildJoin?: (guild: Guild) =&gt; Promise&lt;void&gt; | void;
+  readonly onGuildLeave?: (guild: Guild) =&gt; Promise&lt;void&gt; | void;
+  readonly invalidateCacheOnLeave?: boolean;
+  readonly purgeOnLeave?: boolean;
+}</code></pre></article>
+</div></section>
+<section class="api-group doc-section" aria-labelledby="api-g-modals-selects"><h3 id="api-g-modals-selects">Modals &amp; selects</h3>
+<div class="api-list">
+<article class="api-item" id="api-defineModal" data-name="defineModal" data-kind="function" data-search="defineModal function Modals &amp; selects"><header><h4><a href="#api-defineModal"><code>defineModal</code></a></h4><span class="kind kind-function">function</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/ergonomics.ts" aria-label="Source of defineModal: src/ergonomics.ts">src/ergonomics.ts</a></header><pre class="sig"><code class="language-ts">defineModal&lt;S extends ConfigSchema = Readonly&lt;Record&lt;string, Field&lt;unknown&gt;&gt;&gt;&gt;(def: ModalDefinition&lt;S&gt;): ComponentDefinition&lt;S&gt;</code></pre><div class="doc"><p>Define a versioned modal submit component with typed field extraction and validation.</p></div></article>
+<article class="api-item" id="api-pagedSelectMenu" data-name="pagedSelectMenu" data-kind="function" data-search="pagedSelectMenu function Modals &amp; selects"><header><h4><a href="#api-pagedSelectMenu"><code>pagedSelectMenu</code></a></h4><span class="kind kind-function">function</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/ergonomics.ts" aria-label="Source of pagedSelectMenu: src/ergonomics.ts">src/ergonomics.ts</a></header><pre class="sig"><code class="language-ts">pagedSelectMenu(options: readonly SelectOptionItem[], page?: number, pageSize?: number): PagedSelectResult</code></pre><div class="doc"><p>Slice select-menu options into Discord's 25-option page limit (100-char labels/values).</p></div></article>
+<article class="api-item" id="api-readModalFields" data-name="readModalFields" data-kind="function" data-search="readModalFields function Modals &amp; selects"><header><h4><a href="#api-readModalFields"><code>readModalFields</code></a></h4><span class="kind kind-function">function</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/ergonomics.ts" aria-label="Source of readModalFields: src/ergonomics.ts">src/ergonomics.ts</a></header><pre class="sig"><code class="language-ts">readModalFields(interaction: Pick&lt;ModalSubmitInteraction&lt;CacheType&gt;, &quot;fields&quot;&gt;, rules: readonly ModalFieldRule[]): { readonly ok: true; readonly values: Record&lt;string, string&gt;; } | { readonly ok: false; readonly errors: string[]; }</code></pre><div class="doc"><p>Read and validate modal text inputs against declarative field rules.</p></div></article>
+<article class="api-item" id="api-replyAndFollowUp" data-name="replyAndFollowUp" data-kind="function" data-search="replyAndFollowUp function Modals &amp; selects"><header><h4><a href="#api-replyAndFollowUp"><code>replyAndFollowUp</code></a></h4><span class="kind kind-function">function</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/ergonomics.ts" aria-label="Source of replyAndFollowUp: src/ergonomics.ts">src/ergonomics.ts</a></header><pre class="sig"><code class="language-ts">replyAndFollowUp(interaction: Repliable, initial: string, followUp?: string | undefined): Promise&lt;boolean&gt;</code></pre><div class="doc"><p>Send an initial ephemeral reply and a follow-up message cleanly without throwing.</p></div></article>
+<article class="api-item" id="api-ModalDefinition" data-name="ModalDefinition" data-kind="interface" data-search="ModalDefinition interface Modals &amp; selects"><header><h4><a href="#api-ModalDefinition"><code>ModalDefinition</code></a></h4><span class="kind kind-interface">interface</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/ergonomics.ts" aria-label="Source of ModalDefinition: src/ergonomics.ts">src/ergonomics.ts</a></header><pre class="sig"><code class="language-ts">interface ModalDefinition&lt;S extends ConfigSchema = ConfigSchema&gt; extends Omit&lt;ComponentDefinition&lt;S&gt;, &quot;run&quot;&gt; {
+  readonly fields?: readonly ModalFieldRule[];
+  run(ctx: ComponentContext&lt;S&gt; &amp; {
+    readonly values: Record&lt;string, string&gt;;
+  }): Promise&lt;void&gt; | void;
+}</code></pre></article>
+<article class="api-item" id="api-ModalFieldRule" data-name="ModalFieldRule" data-kind="interface" data-search="ModalFieldRule interface Modals &amp; selects"><header><h4><a href="#api-ModalFieldRule"><code>ModalFieldRule</code></a></h4><span class="kind kind-interface">interface</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/ergonomics.ts" aria-label="Source of ModalFieldRule: src/ergonomics.ts">src/ergonomics.ts</a></header><pre class="sig"><code class="language-ts">interface ModalFieldRule {
+  readonly id: string;
+  readonly required?: boolean;
+  readonly minLength?: number;
+  readonly maxLength?: number;
+}</code></pre></article>
+<article class="api-item" id="api-PagedSelectResult" data-name="PagedSelectResult" data-kind="interface" data-search="PagedSelectResult interface Modals &amp; selects"><header><h4><a href="#api-PagedSelectResult"><code>PagedSelectResult</code></a></h4><span class="kind kind-interface">interface</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/ergonomics.ts" aria-label="Source of PagedSelectResult: src/ergonomics.ts">src/ergonomics.ts</a></header><pre class="sig"><code class="language-ts">interface PagedSelectResult {
+  readonly page: number;
+  readonly totalPages: number;
+  readonly options: readonly SelectOptionItem[];
+}</code></pre></article>
+<article class="api-item" id="api-SelectOptionItem" data-name="SelectOptionItem" data-kind="interface" data-search="SelectOptionItem interface Modals &amp; selects"><header><h4><a href="#api-SelectOptionItem"><code>SelectOptionItem</code></a></h4><span class="kind kind-interface">interface</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/ergonomics.ts" aria-label="Source of SelectOptionItem: src/ergonomics.ts">src/ergonomics.ts</a></header><pre class="sig"><code class="language-ts">interface SelectOptionItem {
+  readonly label: string;
+  readonly value: string;
+  readonly description?: string;
+}</code></pre></article>
+</div></section>
+<section class="api-group doc-section" aria-labelledby="api-g-rate-limits"><h3 id="api-g-rate-limits">Rate limits</h3>
+<div class="api-list">
+<article class="api-item" id="api-createConcurrencyLimiter" data-name="createConcurrencyLimiter" data-kind="function" data-search="createConcurrencyLimiter function Rate limits"><header><h4><a href="#api-createConcurrencyLimiter"><code>createConcurrencyLimiter</code></a></h4><span class="kind kind-function">function</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/rateLimit.ts" aria-label="Source of createConcurrencyLimiter: src/rateLimit.ts">src/rateLimit.ts</a></header><pre class="sig"><code class="language-ts">createConcurrencyLimiter(maxConcurrent: number): ConcurrencyLimiter</code></pre><div class="doc"><p>Runs at most <code>maxConcurrent</code> calls at once; the rest wait in order. Values below 1 are raised to 1; a non-number throws (NaN used to block every call).</p></div></article>
+<article class="api-item" id="api-createTokenBucket" data-name="createTokenBucket" data-kind="function" data-search="createTokenBucket function Rate limits"><header><h4><a href="#api-createTokenBucket"><code>createTokenBucket</code></a></h4><span class="kind kind-function">function</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/rateLimit.ts" aria-label="Source of createTokenBucket: src/rateLimit.ts">src/rateLimit.ts</a></header><pre class="sig"><code class="language-ts">createTokenBucket(options: { readonly capacity: number; readonly refillPerSecond: number; readonly now?: (() =&gt; number) | undefined; }): TokenBucket</code></pre></article>
+<article class="api-item" id="api-ConcurrencyLimiter" data-name="ConcurrencyLimiter" data-kind="interface" data-search="ConcurrencyLimiter interface Rate limits"><header><h4><a href="#api-ConcurrencyLimiter"><code>ConcurrencyLimiter</code></a></h4><span class="kind kind-interface">interface</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/rateLimit.ts" aria-label="Source of ConcurrencyLimiter: src/rateLimit.ts">src/rateLimit.ts</a></header><pre class="sig"><code class="language-ts">interface ConcurrencyLimiter {
+  run&lt;T&gt;(fn: () =&gt; Promise&lt;T&gt;): Promise&lt;T&gt;;
+  readonly active: number;
+  readonly max: number;
+  readonly pending: number;
+}</code></pre><div class="doc"><p>Soft concurrency limiter for expensive commands or background operations.</p></div></article>
+<article class="api-item" id="api-TokenBucket" data-name="TokenBucket" data-kind="interface" data-search="TokenBucket interface Rate limits"><header><h4><a href="#api-TokenBucket"><code>TokenBucket</code></a></h4><span class="kind kind-interface">interface</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/rateLimit.ts" aria-label="Source of TokenBucket: src/rateLimit.ts">src/rateLimit.ts</a></header><pre class="sig"><code class="language-ts">interface TokenBucket {
+  take(tokens?: number): boolean;
+  available(): number;
+  msUntil(tokens?: number): number;
+}</code></pre><div class="doc"><p>Simple token-bucket rate limiter for external API calls.</p></div></article>
+</div></section>
+<section class="api-group doc-section" aria-labelledby="api-g-autocomplete"><h3 id="api-g-autocomplete">Autocomplete</h3>
+<div class="api-list">
+<article class="api-item" id="api-channelChoices" data-name="channelChoices" data-kind="function" data-search="channelChoices function Autocomplete"><header><h4><a href="#api-channelChoices"><code>channelChoices</code></a></h4><span class="kind kind-function">function</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/autocomplete.ts" aria-label="Source of channelChoices: src/autocomplete.ts">src/autocomplete.ts</a></header><pre class="sig"><code class="language-ts">channelChoices(channels: Iterable&lt;{ readonly id: string; readonly name: string; }&gt;, query: string): AutocompleteChoice[]</code></pre><div class="doc"><p>Build autocomplete choices from guild channels.</p></div></article>
+<article class="api-item" id="api-filterChoices" data-name="filterChoices" data-kind="function" data-search="filterChoices function Autocomplete"><header><h4><a href="#api-filterChoices"><code>filterChoices</code></a></h4><span class="kind kind-function">function</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/autocomplete.ts" aria-label="Source of filterChoices: src/autocomplete.ts">src/autocomplete.ts</a></header><pre class="sig"><code class="language-ts">filterChoices(items: readonly AutocompleteChoice[], query: string, limit?: number): AutocompleteChoice[]</code></pre><div class="doc"><p>Filter and rank choices against a typed query, respecting Discord's 25-choice / 100-char caps.</p></div></article>
+<article class="api-item" id="api-memberChoices" data-name="memberChoices" data-kind="function" data-search="memberChoices function Autocomplete"><header><h4><a href="#api-memberChoices"><code>memberChoices</code></a></h4><span class="kind kind-function">function</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/autocomplete.ts" aria-label="Source of memberChoices: src/autocomplete.ts">src/autocomplete.ts</a></header><pre class="sig"><code class="language-ts">memberChoices(members: Iterable&lt;{ readonly id: string; readonly displayName?: string | undefined; readonly user?: { readonly username: string; } | undefined; }&gt;, query: string): AutocompleteChoice[]</code></pre><div class="doc"><p>Build autocomplete choices from guild member snapshots.</p></div></article>
+<article class="api-item" id="api-roleChoices" data-name="roleChoices" data-kind="function" data-search="roleChoices function Autocomplete"><header><h4><a href="#api-roleChoices"><code>roleChoices</code></a></h4><span class="kind kind-function">function</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/autocomplete.ts" aria-label="Source of roleChoices: src/autocomplete.ts">src/autocomplete.ts</a></header><pre class="sig"><code class="language-ts">roleChoices(roles: Iterable&lt;{ readonly id: string; readonly name: string; readonly managed?: boolean | undefined; }&gt;, query: string, options?: { readonly includeManaged?: boolean | undefined; }): AutocompleteChoice[]</code></pre><div class="doc"><p>Build autocomplete choices from guild roles (excluding</p></div></article>
+<article class="api-item" id="api-truncateText" data-name="truncateText" data-kind="function" data-search="truncateText function Autocomplete"><header><h4><a href="#api-truncateText"><code>truncateText</code></a></h4><span class="kind kind-function">function</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/autocomplete.ts" aria-label="Source of truncateText: src/autocomplete.ts">src/autocomplete.ts</a></header><pre class="sig"><code class="language-ts">truncateText(text: string, max: number): string</code></pre><div class="doc"><p>Cut text to <code>max</code> UTF-16 units without splitting an emoji or other surrogate pair, which Discord would reject.</p></div></article>
+<article class="api-item" id="api-AutocompleteChoice" data-name="AutocompleteChoice" data-kind="interface" data-search="AutocompleteChoice interface Autocomplete"><header><h4><a href="#api-AutocompleteChoice"><code>AutocompleteChoice</code></a></h4><span class="kind kind-interface">interface</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/autocomplete.ts" aria-label="Source of AutocompleteChoice: src/autocomplete.ts">src/autocomplete.ts</a></header><pre class="sig"><code class="language-ts">interface AutocompleteChoice {
+  readonly name: string;
+  readonly value: string;
+}</code></pre></article>
+</div></section>
+<section class="api-group doc-section" aria-labelledby="api-g-sharding"><h3 id="api-g-sharding">Sharding</h3>
+<div class="api-list">
+<article class="api-item" id="api-isPrimaryShard" data-name="isPrimaryShard" data-kind="function" data-search="isPrimaryShard function Sharding"><header><h4><a href="#api-isPrimaryShard"><code>isPrimaryShard</code></a></h4><span class="kind kind-function">function</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/sharding.ts" aria-label="Source of isPrimaryShard: src/sharding.ts">src/sharding.ts</a></header><pre class="sig"><code class="language-ts">isPrimaryShard(client: Pick&lt;Client&lt;boolean&gt;, &quot;shard&quot;&gt;): boolean</code></pre><div class="doc"><p>True on standalone bots or the process hosting shard 0.</p></div></article>
+<article class="api-item" id="api-shardInfo" data-name="shardInfo" data-kind="function" data-search="shardInfo function Sharding"><header><h4><a href="#api-shardInfo"><code>shardInfo</code></a></h4><span class="kind kind-function">function</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/sharding.ts" aria-label="Source of shardInfo: src/sharding.ts">src/sharding.ts</a></header><pre class="sig"><code class="language-ts">shardInfo(client: Pick&lt;Client&lt;boolean&gt;, &quot;shard&quot;&gt;): ShardStatus</code></pre><div class="doc"><p>Read lightweight sharding metadata from a discord.js Client without assuming a specific shard manager.</p></div></article>
+<article class="api-item" id="api-ShardStatus" data-name="ShardStatus" data-kind="interface" data-search="ShardStatus interface Sharding"><header><h4><a href="#api-ShardStatus"><code>ShardStatus</code></a></h4><span class="kind kind-interface">interface</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/sharding.ts" aria-label="Source of ShardStatus: src/sharding.ts">src/sharding.ts</a></header><pre class="sig"><code class="language-ts">interface ShardStatus {
+  readonly sharded: boolean;
+  readonly shardIds: readonly number[];
+  readonly count: number;
+  readonly primary: boolean;
+}</code></pre></article>
+</div></section>
+<section class="api-group doc-section" aria-labelledby="api-g-defining-plugins"><h3 id="api-g-defining-plugins">Defining plugins</h3>
+<div class="api-list">
+<article class="api-item" id="api-defineCommand" data-name="defineCommand" data-kind="function" data-search="defineCommand function Defining plugins"><header><h4><a href="#api-defineCommand"><code>defineCommand</code></a></h4><span class="kind kind-function">function</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/types.ts" aria-label="Source of defineCommand: src/types.ts">src/types.ts</a></header><pre class="sig"><code class="language-ts">defineCommand&lt;S extends ConfigSchema = Record&lt;never, never&gt;&gt;(definition: CommandDefinition&lt;S&gt;): CommandDefinition&lt;S&gt;</code></pre><div class="doc"><p>Identity helpers that give a separately written command or component its plugin's config type.</p></div></article>
+<article class="api-item" id="api-defineComponent" data-name="defineComponent" data-kind="function" data-search="defineComponent function Defining plugins"><header><h4><a href="#api-defineComponent"><code>defineComponent</code></a></h4><span class="kind kind-function">function</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/types.ts" aria-label="Source of defineComponent: src/types.ts">src/types.ts</a></header><pre class="sig"><code class="language-ts">defineComponent&lt;S extends ConfigSchema = Record&lt;never, never&gt;&gt;(definition: ComponentDefinition&lt;S&gt;): ComponentDefinition&lt;S&gt;</code></pre></article>
+<article class="api-item" id="api-definePlugin" data-name="definePlugin" data-kind="function" data-search="definePlugin function Defining plugins"><header><h4><a href="#api-definePlugin"><code>definePlugin</code></a></h4><span class="kind kind-function">function</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/types.ts" aria-label="Source of definePlugin: src/types.ts">src/types.ts</a></header><pre class="sig"><code class="language-ts">definePlugin&lt;const S extends ConfigSchema = Record&lt;never, never&gt;&gt;(definition: PluginDefinition&lt;S&gt;): Plugin</code></pre><div class="doc"><p>Tags a definition as a plugin. Validation happens when the registry loads it, so every problem is reported together.</p></div></article>
+<article class="api-item" id="api-isPlugin" data-name="isPlugin" data-kind="function" data-search="isPlugin function Defining plugins"><header><h4><a href="#api-isPlugin"><code>isPlugin</code></a></h4><span class="kind kind-function">function</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/types.ts" aria-label="Source of isPlugin: src/types.ts">src/types.ts</a></header><pre class="sig"><code class="language-ts">isPlugin(value: unknown): value is Plugin</code></pre></article>
+<article class="api-item" id="api-Branding" data-name="Branding" data-kind="interface" data-search="Branding interface Defining plugins"><header><h4><a href="#api-Branding"><code>Branding</code></a></h4><span class="kind kind-interface">interface</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/types.ts" aria-label="Source of Branding: src/types.ts">src/types.ts</a></header><pre class="sig"><code class="language-ts">interface Branding {
+  readonly name: string;
+  readonly color?: number;
+  readonly supportUrl?: string;
+}</code></pre><div class="doc"><p>How the bot presents itself. Forks set their own; nothing in the framework assumes a name.</p></div></article>
+<article class="api-item" id="api-CommandContext" data-name="CommandContext" data-kind="interface" data-search="CommandContext interface Defining plugins"><header><h4><a href="#api-CommandContext"><code>CommandContext</code></a></h4><span class="kind kind-interface">interface</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/types.ts" aria-label="Source of CommandContext: src/types.ts">src/types.ts</a></header><pre class="sig"><code class="language-ts">interface CommandContext&lt;S extends ConfigSchema = ConfigSchema&gt; extends BaseContext&lt;S&gt; {
+  readonly interaction: ChatInputCommandInteraction;
+  readonly commandPath: string;
+}</code></pre></article>
+<article class="api-item" id="api-CommandDefinition" data-name="CommandDefinition" data-kind="interface" data-search="CommandDefinition interface Defining plugins"><header><h4><a href="#api-CommandDefinition"><code>CommandDefinition</code></a></h4><span class="kind kind-interface">interface</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/types.ts" aria-label="Source of CommandDefinition: src/types.ts">src/types.ts</a></header><pre class="sig"><code class="language-ts">interface CommandDefinition&lt;S extends ConfigSchema = ConfigSchema&gt; extends Gated {
+  readonly name: string;
+  readonly description: string;
+  readonly guildOnly?: boolean;
+  readonly defaultMemberPermissions?: PermissionResolvable;
+  readonly botPermissions?: readonly PermissionResolvable[];
+  readonly meta?: Meta;
+  options?(builder: SlashCommandBuilder): SlashCommandOptionsOnlyBuilder | SlashCommandBuilder;
+  run?(ctx: CommandContext&lt;S&gt;): Promise&lt;void&gt;;
+  readonly subcommands?: readonly SubcommandDefinition&lt;S&gt;[];
+  autocomplete?(interaction: AutocompleteInteraction, ctx: {
+    readonly config: ConfigOf&lt;S&gt;;
+  }): Promise&lt;void&gt;;
+}</code></pre></article>
+<article class="api-item" id="api-ComponentContext" data-name="ComponentContext" data-kind="interface" data-search="ComponentContext interface Defining plugins"><header><h4><a href="#api-ComponentContext"><code>ComponentContext</code></a></h4><span class="kind kind-interface">interface</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/types.ts" aria-label="Source of ComponentContext: src/types.ts">src/types.ts</a></header><pre class="sig"><code class="language-ts">interface ComponentContext&lt;S extends ConfigSchema = ConfigSchema&gt; extends BaseContext&lt;S&gt; {
+  readonly interaction: ComponentInteraction;
+  readonly args: readonly string[];
+  readonly version: number;
+}</code></pre></article>
+<article class="api-item" id="api-ComponentDefinition" data-name="ComponentDefinition" data-kind="interface" data-search="ComponentDefinition interface Defining plugins"><header><h4><a href="#api-ComponentDefinition"><code>ComponentDefinition</code></a></h4><span class="kind kind-interface">interface</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/types.ts" aria-label="Source of ComponentDefinition: src/types.ts">src/types.ts</a></header><pre class="sig"><code class="language-ts">interface ComponentDefinition&lt;S extends ConfigSchema = ConfigSchema&gt; extends Gated {
+  readonly name: string;
+  readonly version: number;
+  readonly accepts?: readonly number[];
+  readonly label?: string;
+  readonly ownerArg?: number;
+  run(ctx: ComponentContext&lt;S&gt;): Promise&lt;void&gt;;
+}</code></pre></article>
+<article class="api-item" id="api-ConfigChange" data-name="ConfigChange" data-kind="interface" data-search="ConfigChange interface Defining plugins"><header><h4><a href="#api-ConfigChange"><code>ConfigChange</code></a></h4><span class="kind kind-interface">interface</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/types.ts" aria-label="Source of ConfigChange: src/types.ts">src/types.ts</a></header><pre class="sig"><code class="language-ts">interface ConfigChange&lt;S extends ConfigSchema = ConfigSchema&gt; {
+  readonly guildId: string;
+  readonly values: ConfigOf&lt;S&gt;;
+  readonly previous: ConfigOf&lt;S&gt;;
+  readonly changed: readonly (keyof ConfigOf&lt;S&gt; &amp; string)[];
+}</code></pre><div class="doc"><p>What onConfigChange receives after a guild's config for the plugin was saved.</p></div></article>
+<article class="api-item" id="api-EventContext" data-name="EventContext" data-kind="interface" data-search="EventContext interface Defining plugins"><header><h4><a href="#api-EventContext"><code>EventContext</code></a></h4><span class="kind kind-interface">interface</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/types.ts" aria-label="Source of EventContext: src/types.ts">src/types.ts</a></header><pre class="sig"><code class="language-ts">interface EventContext&lt;S extends ConfigSchema = ConfigSchema&gt; extends LifecycleContext&lt;S&gt; {
+  readonly client: Client;
+}</code></pre></article>
+<article class="api-item" id="api-FrameworkLogger" data-name="FrameworkLogger" data-kind="interface" data-search="FrameworkLogger interface Defining plugins"><header><h4><a href="#api-FrameworkLogger"><code>FrameworkLogger</code></a></h4><span class="kind kind-interface">interface</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/types.ts" aria-label="Source of FrameworkLogger: src/types.ts">src/types.ts</a></header><pre class="sig"><code class="language-ts">interface FrameworkLogger {
+  debug(message: string, ...args: unknown[]): void;
+  info(message: string, ...args: unknown[]): void;
+  warn(message: string, ...args: unknown[]): void;
+  error(message: string, ...args: unknown[]): void;
+}</code></pre></article>
+<article class="api-item" id="api-LifecycleContext" data-name="LifecycleContext" data-kind="interface" data-search="LifecycleContext interface Defining plugins"><header><h4><a href="#api-LifecycleContext"><code>LifecycleContext</code></a></h4><span class="kind kind-interface">interface</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/types.ts" aria-label="Source of LifecycleContext: src/types.ts">src/types.ts</a></header><pre class="sig"><code class="language-ts">interface LifecycleContext&lt;S extends ConfigSchema = ConfigSchema&gt; {
+  readonly plugin: string;
+  readonly branding: Branding;
+  readonly log: FrameworkLogger;
+  config(guildId: string | null): Promise&lt;ConfigOf&lt;S&gt;&gt;;
+  setConfig(guildId: string, patch: Partial&lt;ConfigOf&lt;S&gt;&gt;): Promise&lt;ConfigOf&lt;S&gt;&gt;;
+  enabledIn(guildId: string | null): Promise&lt;boolean&gt;;
+  useCooldown(key: string, ms: number): number | null;
+}</code></pre></article>
+<article class="api-item" id="api-Plugin" data-name="Plugin" data-kind="interface" data-search="Plugin interface Defining plugins"><header><h4><a href="#api-Plugin"><code>Plugin</code></a></h4><span class="kind kind-interface">interface</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/types.ts" aria-label="Source of Plugin: src/types.ts">src/types.ts</a></header><pre class="sig"><code class="language-ts">interface Plugin {
+  readonly [PLUGIN]: true;
+  readonly name: string;
+  readonly definition: PluginDefinition;
+}</code></pre><div class="doc"><p>A checked-in plugin definition, with its schema type erased so plugins of any schema can share a registry.</p></div></article>
+<article class="api-item" id="api-PluginDefinition" data-name="PluginDefinition" data-kind="interface" data-search="PluginDefinition interface Defining plugins"><header><h4><a href="#api-PluginDefinition"><code>PluginDefinition</code></a></h4><span class="kind kind-interface">interface</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/types.ts" aria-label="Source of PluginDefinition: src/types.ts">src/types.ts</a></header><pre class="sig"><code class="language-ts">interface PluginDefinition&lt;S extends ConfigSchema = ConfigSchema&gt; {
+  readonly name: string;
+  readonly description?: string;
+  readonly config?: S;
+  readonly commands?: readonly CommandDefinition&lt;S&gt;[];
+  readonly components?: readonly ComponentDefinition&lt;S&gt;[];
+  readonly events?: PluginEvents&lt;S&gt;;
+  readonly meta?: Meta;
+  readonly dependsOn?: readonly string[];
+  readonly canDisable?: boolean;
+  onLoad?(ctx: LifecycleContext&lt;S&gt;): Promise&lt;void&gt; | void;
+  onReady?(ctx: EventContext&lt;S&gt;): Promise&lt;void&gt; | void;
+  onUnload?(ctx: LifecycleContext&lt;S&gt;): Promise&lt;void&gt; | void;
+  onEnable?(ctx: LifecycleContext&lt;S&gt;): Promise&lt;void&gt; | void;
+  // … see the source
+}</code></pre></article>
+<article class="api-item" id="api-PremiumAccess" data-name="PremiumAccess" data-kind="interface" data-search="PremiumAccess interface Defining plugins"><header><h4><a href="#api-PremiumAccess"><code>PremiumAccess</code></a></h4><span class="kind kind-interface">interface</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/types.ts" aria-label="Source of PremiumAccess: src/types.ts">src/types.ts</a></header><pre class="sig"><code class="language-ts">interface PremiumAccess {
+  isPremium(): Promise&lt;boolean&gt;;
+  limit(key: string, free: number): Promise&lt;number&gt;;
+}</code></pre></article>
+<article class="api-item" id="api-PremiumHooks" data-name="PremiumHooks" data-kind="interface" data-search="PremiumHooks interface Defining plugins"><header><h4><a href="#api-PremiumHooks"><code>PremiumHooks</code></a></h4><span class="kind kind-interface">interface</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/types.ts" aria-label="Source of PremiumHooks: src/types.ts">src/types.ts</a></header><pre class="sig"><code class="language-ts">interface PremiumHooks {
+  isPremium(guildId: string): Promise&lt;boolean&gt;;
+  limit?(guildId: string, key: string, free: number): Promise&lt;number&gt;;
+}</code></pre><div class="doc"><p>Premium checks the host bot provides. Without them every guild is treated as free.</p></div></article>
+<article class="api-item" id="api-SubcommandDefinition" data-name="SubcommandDefinition" data-kind="interface" data-search="SubcommandDefinition interface Defining plugins"><header><h4><a href="#api-SubcommandDefinition"><code>SubcommandDefinition</code></a></h4><span class="kind kind-interface">interface</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/types.ts" aria-label="Source of SubcommandDefinition: src/types.ts">src/types.ts</a></header><pre class="sig"><code class="language-ts">interface SubcommandDefinition&lt;S extends ConfigSchema = ConfigSchema&gt; extends Gated {
+  readonly name: string;
+  readonly description: string;
+  options?(builder: SlashCommandSubcommandBuilder): SlashCommandSubcommandBuilder;
+  run(ctx: CommandContext&lt;S&gt;): Promise&lt;void&gt;;
+}</code></pre></article>
+<article class="api-item" id="api-ComponentInteraction" data-name="ComponentInteraction" data-kind="type" data-search="ComponentInteraction type Defining plugins"><header><h4><a href="#api-ComponentInteraction"><code>ComponentInteraction</code></a></h4><span class="kind kind-type">type</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/types.ts" aria-label="Source of ComponentInteraction: src/types.ts">src/types.ts</a></header><pre class="sig"><code class="language-ts">type ComponentInteraction = ButtonInteraction | AnySelectMenuInteraction | ModalSubmitInteraction;</code></pre></article>
+<article class="api-item" id="api-Meta" data-name="Meta" data-kind="type" data-search="Meta type Defining plugins"><header><h4><a href="#api-Meta"><code>Meta</code></a></h4><span class="kind kind-type">type</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/types.ts" aria-label="Source of Meta: src/types.ts">src/types.ts</a></header><pre class="sig"><code class="language-ts">type Meta = Readonly&lt;Record&lt;string, string | number | boolean&gt;&gt;;</code></pre><div class="doc"><p>Extra fields a host bot reads (help category, docs flags); the framework passes them through untouched.</p></div></article>
+</div></section>
+<!-- docs:api:end -->
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- docs:footer:start -->
+<footer class="site">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a class="brand" href="./"><img src="favicon.svg" alt="" width="28" height="28" /><span class="brand-name">MythicalPluginMk3</span></a>
+        <p>A typed plugin framework for discord.js v14 bots. MIT licensed, no runtime dependencies.</p>
+      </div>
+      <div><h2>Learn</h2><ul><li><a href="./#quickstart">Quick start</a></li><li><a href="docs.html">Docs</a></li><li><a href="api.html">API reference</a></li><li><a href="faq.html">FAQ</a></li><li><a href="migration.html">Migrate to 0.4</a></li></ul></div>
+      <div><h2>Build</h2><ul><li><a href="generator.html">Plugin generator</a></li><li><a href="https://github.com/watispro1/MythicalPluginMk3/tree/main/examples">Example bots</a></li><li><a href="./#showcase">Showcase</a></li><li><a href="docs.html#changelog">Changelog</a></li></ul></div>
+      <div><h2>Project</h2><ul><li><a href="https://github.com/watispro1/MythicalPluginMk3">GitHub</a></li><li><a href="https://www.npmjs.com/package/mythicalpluginmk3">npm</a></li><li><a href="https://github.com/watispro1/MythicalPluginMk3/releases">Releases</a></li><li><a href="https://github.com/watispro1/MythicalPluginMk3/issues">Issues</a></li><li><a href="https://github.com/watispro1/MythicalPluginMk3/blob/main/CONTRIBUTING.md">Contributing</a></li></ul></div>
+    </div>
+    <p class="foot-legal">MythicalPluginMk3 v0.4.1 · MIT licensed · Not affiliated with Discord or discord.js. This site sets no cookies and loads nothing from third parties except the live version and download counts from npm.</p>
+  </div>
+</footer>
+<!-- docs:footer:end -->
+</body>
+</html>

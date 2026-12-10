@@ -8,7 +8,7 @@
     "type": "git",
     "url": "git+https://github.com/watispro1/MythicalPluginMk3.git"
   },
-  "homepage": "https://github.com/watispro1/MythicalPluginMk3#readme",
+  "homepage": "https://watispro1.github.io/MythicalPluginMk3/",
   "bugs": {
     "url": "https://github.com/watispro1/MythicalPluginMk3/issues"
   },
@@ -41,8 +41,7 @@
     "node": ">=22"
   },
   "publishConfig": {
-    "access": "public",
-    "provenance": false
+    "access": "public"
   },
   "scripts": {
     "build": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\" && tsc -p tsconfig.json",
