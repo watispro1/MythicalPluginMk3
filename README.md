@@ -9,7 +9,8 @@
 [API reference](https://watispro1.github.io/MythicalPluginMk3/api.html) ·
 [plugin generator](https://watispro1.github.io/MythicalPluginMk3/generator.html) ·
 [FAQ](https://watispro1.github.io/MythicalPluginMk3/faq.html) ·
-[migrating from 0.3](https://watispro1.github.io/MythicalPluginMk3/migration.html))
+[migrating to 0.5](https://watispro1.github.io/MythicalPluginMk3/migration.html) ·
+[changelog](https://watispro1.github.io/MythicalPluginMk3/changelog.html))
 
 A small plugin framework for [discord.js](https://discord.js.org) v14 bots.
 It sits on top of discord.js and does not replace it: handlers get the real
@@ -19,7 +20,15 @@ What it gives a bot:
 
 - **Plugins** with commands, subcommands, buttons/menus/modals, client events
   and lifecycle hooks, defined with `definePlugin`. Plugins can depend on
-  each other and are started and stopped in dependency order.
+  each other, with semver ranges (`"economy@^1.2.0"`), and are started and
+  stopped in dependency order.
+- **Hot reload:** swap, add or remove a plugin while the bot runs. Listeners,
+  timers and cleanups a plugin registers through its context are released by
+  themselves when it unloads.
+- **Health:** per-plugin status, listeners, running handlers and errors, for a
+  status command or a readiness probe.
+- **A test harness** (`mythicalpluginmk3/testing`) that runs plugins through
+  the real framework with a mock client, no Discord needed.
 - **Switches:** turn a plugin off for the whole bot without a restart, or let
   a server turn it off for itself.
 - **Checked definitions.** Every problem in every plugin is reported in one
@@ -40,7 +49,7 @@ What it gives a bot:
 - **Fork-friendly settings:** the bot name, customId prefix, Premium checks,
   owner ids and every member-facing message are options.
 
-Status: 0.4.1. The API may still change before 1.0; the
+Status: 0.5.0. The API may still change before 1.0; the
 [changelog](./CHANGELOG.md) says when it does. MIT licensed.
 
 ## Install
@@ -54,12 +63,15 @@ or in `package.json`:
 ```json
 "dependencies": {
   "discord.js": "^14.28.1",
-  "mythicalpluginmk3": "^0.4.1"
+  "mythicalpluginmk3": "^0.5.0"
 }
 ```
 
 Node 22 or newer. discord.js is a peer dependency, so your bot picks its
-version. The package ships compiled CommonJS with its TypeScript types.
+version. The package ships compiled CommonJS plus an ES module entry, with
+TypeScript types for both: `require` and `import` work, and so does
+`"moduleResolution": "NodeNext"` in an ES module bot. There are no runtime
+dependencies.
 
 ## Quick start
 
@@ -204,7 +216,12 @@ Commands get `CommandContext`, components get `ComponentContext`:
 
 Lifecycle and event handlers get `LifecycleContext` / `EventContext`, with
 `config(guildId)`, `setConfig(guildId, patch)`, `enabledIn(guildId)`,
-`useCooldown(key, ms)` and, for events, `client`.
+`useCooldown(key, ms)`, the scoped resources below (`on`, `setTimeout`,
+`setInterval`, `onCleanup`) and, for events, `client`.
+
+Every context's `log` is the host logger scoped to the plugin: a logger with
+`child()` (pino, winston) gets `child({ plugin: "greet" })`, any other gets a
+`[greet] ` prefix on each line.
 
 ## Dependencies, switches and config hooks
 
@@ -215,6 +232,99 @@ These are covered in [docs/plugins.md](./docs/plugins.md):
   `setPluginEnabledIn` for one server (`canDisable: false` opts out).
 - `onConfigChange`, the `overrideConfig` option, `reservedCommands` and
   `useCooldown`.
+
+## Hot reload and scoped resources
+
+A plugin can register listeners and timers through its context instead of on
+the client. They are released by themselves when the plugin unloads, is
+reloaded or (for listeners) is turned off, so `onUnload` has nothing to undo:
+
+```ts
+const xp = definePlugin({
+  name: "xp",
+  version: "1.3.0",
+  onLoad(ctx) {
+    ctx.on("messageCreate", (message) => ctx.log.debug(`message in ${message.guildId}`));
+    ctx.setInterval(() => ctx.log.info("flushing XP"), 60_000);
+    ctx.onCleanup(() => ctx.log.info("bye")); // runs after onUnload, last registered first
+  },
+});
+
+// While the bot runs:
+const { commandsChanged } = await framework.reloadPlugin("xp", xpV2); // or reloadPlugin("xp") to restart it
+if (commandsChanged) await registerCommands(rest, appId, framework.commandPayloads(), { scope: "global" });
+await framework.loadPlugin(giveawaysPlugin);
+await framework.unloadPlugin("giveaways");
+```
+
+`reloadPlugin` checks the replacement first (a `DefinitionError` leaves the
+old version running), then unloads the plugins that depend on it, the plugin
+itself, and loads them back in dependency order. Unloading waits for running
+event handlers, listeners and timers (up to the `drainTimeoutMs` option,
+default 10 seconds). Lifecycle operations run one at a time, so a reload never
+interleaves with a `load()` or another reload. `unloadPlugin` refuses while
+another plugin depends on the one being removed.
+
+`load()` only loads plugins that aren't loaded yet (calling it again retries
+the ones that failed), and a plugin whose `onLoad` failed gets no events, no
+`onReady` and no `onUnload` until it loads.
+
+## Dependency versions
+
+A plugin can declare its own `version`, and a `dependsOn` entry can carry a
+semver range after `@`:
+
+```ts
+const economy = definePlugin({ name: "economy", version: "1.4.0" });
+const shop = definePlugin({ name: "shop", dependsOn: ["economy@^1.2.0"] });
+```
+
+A dependency that is missing, has no version, or has a version outside the
+range is a `DefinitionError` at startup (and when hot reloading). Ranges
+support `^`, `~`, comparisons (`>=1.2 <2`), `1.x`, `*`, hyphen ranges and
+`||`, like npm. `satisfies(version, range)` is exported for your own checks.
+
+## Health and errors in plugins
+
+```ts
+const health = framework.health();
+// { ok, attached, ready, problems: ["Plugin xp failed to load (onLoad): ..."],
+//   plugins: [{ name, version, status, enabled, listeners, timers, running, errors, lastError }] }
+console.log(formatHealth(health)); // a few readable lines for an owner-only /status command
+```
+
+A plugin's `onError(ctx, error, { where })` hook hears about failures of its
+commands, components, events, scoped listeners, timers and cleanups (the
+framework still logs them and answers the member). `framework.idle()` resolves
+when no plugin handler is running.
+
+## Testing your plugins
+
+`mythicalpluginmk3/testing` runs plugins through the real framework with a
+mock client and mock interactions that record every reply:
+
+```ts
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { createTestHarness } from "mythicalpluginmk3/testing";
+import { greetPlugin } from "./plugins/greet";
+
+test("/hello greets", async () => {
+  const h = await createTestHarness({ plugins: [greetPlugin] });
+  const res = await h.command("hello", { options: { name: "Ada" } });
+  assert.equal(res.lastReply, "Hello, Ada!");
+  assert.equal(h.framework.health().ok, true);
+  await h.dispose();
+});
+```
+
+`h.emit(event, ...args)` emits a client event and resolves once every plugin
+handler for it finished. The harness also has `press(customId)`, `select(customId, values)`,
+`submitModal(customId, fields)` and `autocomplete(name, typed)`, plus
+`h.framework`, `h.client` and `h.logs`. Any framework option can be passed
+(`premium`, `botOwnerIds`, `messages`, ...). The mocks (`mockCommand`,
+`mockButton`, `mockSelect`, `mockModal`, `mockAutocomplete`, `MockClient`)
+and `recordingLogger` are exported for tests that don't need a framework.
 
 ## Config
 
@@ -231,6 +341,8 @@ values:
 | `field.list(itemField, def, { max })` | a list of items |
 | `field.record(valueField, def, { maxEntries, keyPattern })` | an id-keyed map |
 | `field.nullable(innerField, def = null)` | the inner field's value, or `null` when unset |
+| `field.integer(def, { min, max })` | a whole number |
+| `field.custom(def, check)` | anything your `check(value)` accepts: it returns an error message, or nothing when the value is fine |
 
 Field rules are checked when the schema is built: `min` above `max`, or a
 limit that isn't a number, throws at startup. A `pattern` or `keyPattern`
@@ -244,6 +356,20 @@ through `framework.setPluginConfig(plugin, guildId, patch)` (or
 `ctx.setConfig` in lifecycle and event handlers), which rejects the whole patch
 with a `ConfigValidationError` when any key is unknown, unsafe (`$`-prefixed,
 dotted, `__proto__`) or invalid.
+
+Rules across fields go in the plugin's `validateConfig(values)`: return a
+message (or a list of issues) to reject a save, nothing to accept it.
+
+```ts
+definePlugin({
+  name: "slowmode",
+  config: { min: field.integer(1, { min: 0 }), max: field.integer(10, { min: 0 }) },
+  validateConfig: (v) => (v.min > v.max ? "min must not be above max" : undefined),
+});
+```
+
+Defaults are frozen copies, so a handler can't change a list or record
+default for every guild by mutating it.
 
 ## Storage
 
@@ -377,7 +503,7 @@ and in a guild; register each command in one scope only. A command with
 `guildOnly: true` is hidden in DMs, and `defaultMemberPermissions` sets who
 sees it before a server changes it in its integration settings.
 
-## Helpers (0.3.0 and 0.4.0)
+## Helpers
 
 | Helper | What it does |
 | --- | --- |
@@ -391,7 +517,8 @@ sees it before a server changes it in its integration settings.
 | `filterChoices`, `memberChoices`, `roleChoices`, `channelChoices` | Autocomplete lists within Discord's 25 choices and 100 characters. `truncateText` never cuts an emoji in half. |
 | `migrateConfig` | Upgrades stored config step by step; leaves config from a newer version alone. |
 | `shardInfo`, `isPrimaryShard` | Run once-per-bot work on one shard only. |
-| `framework.diagnostics()` | Plugins (all, enabled, disabled), command and component counts, config cache size, active cooldowns and recent lifecycle failures. |
+| `framework.diagnostics()` | Plugins (all, enabled, disabled) and each one's status, command and component counts, config cache size, active cooldowns and recent lifecycle failures. |
+| `framework.health()`, `formatHealth()` | Per-plugin status, listeners, timers, running handlers and errors, and an overall `ok`. |
 | `framework.commandsByCategory()` | Commands grouped by `meta.category`, for help pages. |
 
 Invalid inputs fail early: a NaN delay, interval, limit or token count throws
@@ -436,7 +563,7 @@ welcome back as pull requests; see [CONTRIBUTING.md](./CONTRIBUTING.md).
 | `DefinitionError` | Invalid options or plugins; `issues` lists each one with its path. |
 | `ConfigValidationError` | A config or override patch was rejected; nothing was saved. |
 | `LifecycleError` | One or more lifecycle hooks threw (or were skipped because a dependency failed); the others still ran. |
-| `FrameworkError` | Base class; `code` is one of `ERROR_CODES` (`custom_id_too_long`, `unknown_component`, `too_many_commands`, ...). `toJSON()` gives `{ name, code, message }` for structured loggers. |
+| `FrameworkError` | Base class; `code` is one of `ERROR_CODES` (`custom_id_too_long`, `unknown_component`, `too_many_commands`, `plugin_in_use`, `plugin_exists`, ...). `toJSON()` gives `{ name, code, message }` for structured loggers. |
 
 ## Development
 
@@ -445,7 +572,7 @@ npm ci
 npm run typecheck   # src, tests and the example bot
 npm run lint
 npm test
-npm run build       # then commit dist/
+npm run build       # CommonJS, .d.ts, .d.mts and the .mjs entries; then commit dist/
 npm run check:dist  # dist/ matches src/
 npm run docs        # regenerate the docs site in docs/
 npm run check:docs  # the docs site matches src/, README, docs/*.md and CHANGELOG

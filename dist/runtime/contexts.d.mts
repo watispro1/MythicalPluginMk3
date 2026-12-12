@@ -1,0 +1,36 @@
+/** The context objects handed to plugin handlers and hooks. */
+import type { ChatInputCommandInteraction, Client } from "discord.js";
+import type { CooldownTracker } from "../cooldowns.mjs";
+import type { ComponentInteraction, EventContext, FrameworkLogger, LifecycleContext, Plugin, PremiumAccess } from "../types.mjs";
+import type { GatePass } from "./gates.mjs";
+import type { ResolvedOptions } from "./options.mjs";
+import type { Scopes } from "./scope.mjs";
+/** The parts of a Framework the contexts call back into. */
+export interface ContextRuntime {
+    readonly options: ResolvedOptions;
+    readonly cooldowns: CooldownTracker;
+    customId(plugin: string, handler: string, ...args: string[]): string;
+    pluginConfig(plugin: string, guildId: string | null): Promise<Readonly<Record<string, unknown>>>;
+    setPluginConfig(plugin: string, guildId: string, patch: Readonly<Record<string, unknown>>): Promise<Readonly<Record<string, unknown>>>;
+    pluginEnabledIn(plugin: string, guildId: string | null): Promise<boolean>;
+    /** The plugin's scoped logger. */
+    pluginLogger(plugin: string): FrameworkLogger;
+    readonly scopes: Scopes;
+}
+/** The fields commands and components share. */
+export declare function interactionContext(rt: ContextRuntime, plugin: Plugin, interaction: ComponentInteraction | ChatInputCommandInteraction, pass: GatePass): {
+    plugin: string;
+    guildId: string | null;
+    userId: string;
+    config: import("../index.mjs").ConfigOf<Readonly<Record<string, import("../index.mjs").Field<unknown>>>>;
+    configIssues: readonly import("../index.mjs").Issue[];
+    level: number;
+    branding: import("../index.mjs").Branding;
+    premium: PremiumAccess;
+    log: FrameworkLogger;
+    customId: (handler: string, ...args: string[]) => string;
+    replyPrivately: (content: string) => Promise<boolean>;
+    useCooldown: (key: string, ms: number) => number | null;
+};
+export declare function lifecycleContext(rt: ContextRuntime, plugin: Plugin): LifecycleContext;
+export declare function eventContext(rt: ContextRuntime, plugin: Plugin, client: Client): EventContext;

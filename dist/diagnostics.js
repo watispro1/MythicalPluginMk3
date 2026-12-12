@@ -18,6 +18,7 @@ function buildDiagnostics(input) {
         configCacheSize: input.configCacheSize ?? 0,
         activeCooldowns: input.activeCooldowns ?? 0,
         recentLifecycleFailures: [...input.recentLifecycleFailures],
+        pluginStatus: { ...(input.pluginStatus ?? Object.fromEntries(input.registry.plugins.map((p) => [p.name, "registered"]))) },
     };
 }
 /** Group all registered plugin commands by `command.meta.category` or `plugin.meta.category` (default "general"). */

@@ -6,7 +6,9 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { createRequire } from "node:module";
 import { join } from "node:path";
 import ts from "typescript";
@@ -26,9 +28,13 @@ interface GeneratorOptions {
   button?: boolean;
   fields?: { key: string; type: string; default?: unknown; choices?: string }[];
   language: "ts" | "esm" | "cjs";
+  version?: string;
+  timer?: boolean;
 }
 interface Generator {
   generate(options: GeneratorOptions): string;
+  testFile(options: GeneratorOptions): string;
+  testFileName(options: GeneratorOptions): string;
   validate(options: Partial<GeneratorOptions>): string[];
   fileName(options: GeneratorOptions): string;
   usage(options: GeneratorOptions): string;
@@ -74,7 +80,7 @@ function typeCheck(files: string[], options: Record<string, unknown>): string[] 
         esModuleInterop: true,
         target: "ES2022",
         types: ["node"],
-        paths: { mythicalpluginmk3: ["./src/index.ts"] },
+        paths: { mythicalpluginmk3: ["./src/index.ts"], "mythicalpluginmk3/testing": ["./src/testing.ts"] },
         ...options,
       },
       files,
@@ -102,6 +108,8 @@ test("the plugin starter rejects options the framework would reject", () => {
   assert.equal(generator.fileName(full("ts")), "starter-kit.ts");
   assert.equal(generator.fileName(full("esm")), "starter-kit.mjs");
   assert.equal(generator.fileName(full("cjs")), "starter-kit.js");
+  assert.equal(generator.testFileName(full("esm")), "starter-kit.test.mjs");
+  assert.ok(generator.validate({ ...minimal("ts"), version: "1.0" }).some((e) => e.startsWith("Plugin version")));
 });
 
 test("generated plugin files type-check (TypeScript, ESM and CommonJS)", () => {
@@ -118,6 +126,42 @@ test("generated plugin files type-check (TypeScript, ESM and CommonJS)", () => {
 
   const esmFiles = [write("full.mjs", generator.generate(full("esm"))), write("minimal.mjs", generator.generate(minimal("esm")))];
   assert.deepEqual(typeCheck(esmFiles, { module: "NodeNext", moduleResolution: "NodeNext", allowJs: true, checkJs: true }), []);
+});
+
+test("generated test files type-check, and the CommonJS ones pass against the built package", () => {
+  rmSync(work, { recursive: true, force: true });
+  mkdirSync(work, { recursive: true });
+  const rel = (f: string) => `./node_modules/.cache/mpm3-docs-check/${f}`;
+  const write = (f: string, code: string) => { writeFileSync(join(work, f), code); return rel(f); };
+  const ts1 = full("ts");
+  const tsPlugin = write("starter-kit.ts", generator.generate(ts1));
+  assert.deepEqual(typeCheck([tsPlugin, write("starter-kit.test.ts", generator.testFile(ts1))], { module: "CommonJS" }), []);
+  const esm = { ...full("esm"), name: "esm-kit" };
+  const esmPlugin = write("esm-kit.mjs", generator.generate(esm));
+  assert.deepEqual(typeCheck([esmPlugin, write("esm-kit.test.mjs", generator.testFile(esm))], { module: "NodeNext", moduleResolution: "NodeNext", allowJs: true, checkJs: true }), []);
+
+  // Run the CommonJS tests with node --test in a project outside the repo that installs the package (linked).
+  const dir = mkdtempSync(join(tmpdir(), "mpm3-gen-"));
+  try {
+    mkdirSync(join(dir, "node_modules"));
+    symlinkSync(root, join(dir, "node_modules", "mythicalpluginmk3"), "dir");
+    symlinkSync(join(root, "node_modules", "discord.js"), join(dir, "node_modules", "discord.js"), "dir");
+    const files: string[] = [];
+    for (const level of ["everyone", "moderator", "admin", "owner", "developer"]) {
+      const o = { ...full("cjs"), name: `kit-${level}`, level, timer: level !== "admin" };
+      writeFileSync(join(dir, generator.fileName(o)), generator.generate(o));
+      writeFileSync(join(dir, generator.testFileName(o)), generator.testFile(o));
+      files.push(generator.testFileName(o));
+    }
+    // Without NODE_TEST_CONTEXT, so the child reports on its own stdout instead of to this runner.
+    const env = { ...process.env };
+    delete env.NODE_TEST_CONTEXT;
+    const out = execFileSync(process.execPath, ["--test", "--test-reporter=tap", ...files], { cwd: dir, encoding: "utf8", env });
+    assert.match(out, /# pass 5/);
+    assert.match(out, /# fail 0/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test("a generated CommonJS plugin loads and passes createFramework's checks", () => {

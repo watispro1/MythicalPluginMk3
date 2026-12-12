@@ -14,6 +14,7 @@ export declare const ERROR_CODES: {
     readonly unknownComponent: "unknown_component";
     readonly unknownPlugin: "unknown_plugin";
     readonly pluginInUse: "plugin_in_use";
+    readonly pluginExists: "plugin_exists";
     readonly dependencyDisabled: "dependency_disabled";
     readonly dependencyFailed: "dependency_failed";
     readonly cannotDisable: "cannot_disable";

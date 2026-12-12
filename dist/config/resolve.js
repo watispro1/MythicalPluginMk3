@@ -34,6 +34,9 @@ function resolveConfig(schema, stored) {
 function checkPatch(schema, patch) {
     const values = {};
     const issues = [];
+    if (typeof patch !== "object" || patch === null || Array.isArray(patch)) {
+        return { values: values, issues: [{ path: "(config)", message: "a config update must be an object of settings" }] };
+    }
     for (const [key, value] of Object.entries(patch)) {
         if ((0, schema_1.isUnsafeKey)(key)) {
             issues.push({ path: key, message: "key is not allowed" });

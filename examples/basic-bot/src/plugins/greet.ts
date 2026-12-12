@@ -76,6 +76,7 @@ const againButton = defineComponent<Config>({
 
 export const greetPlugin = definePlugin({
   name: "greet",
+  version: "1.0.0",
   description: "Greetings with a per-server message",
   config,
   commands: [hello, greeting],

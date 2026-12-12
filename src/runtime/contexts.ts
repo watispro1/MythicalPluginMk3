@@ -2,9 +2,10 @@
 import type { ChatInputCommandInteraction, Client } from "discord.js";
 import type { CooldownTracker } from "../cooldowns";
 import { safeReply } from "../reply";
-import type { ComponentInteraction, EventContext, LifecycleContext, Plugin, PremiumAccess } from "../types";
+import type { ComponentInteraction, EventContext, FrameworkLogger, LifecycleContext, Plugin, PremiumAccess } from "../types";
 import type { GatePass } from "./gates";
 import type { ResolvedOptions } from "./options";
+import type { Scopes } from "./scope";
 
 /** The parts of a Framework the contexts call back into. */
 export interface ContextRuntime {
@@ -14,6 +15,9 @@ export interface ContextRuntime {
   pluginConfig(plugin: string, guildId: string | null): Promise<Readonly<Record<string, unknown>>>;
   setPluginConfig(plugin: string, guildId: string, patch: Readonly<Record<string, unknown>>): Promise<Readonly<Record<string, unknown>>>;
   pluginEnabledIn(plugin: string, guildId: string | null): Promise<boolean>;
+  /** The plugin's scoped logger. */
+  pluginLogger(plugin: string): FrameworkLogger;
+  readonly scopes: Scopes;
 }
 
 function premiumAccess(rt: ContextRuntime, guildId: string | null): PremiumAccess {
@@ -41,7 +45,7 @@ export function interactionContext(rt: ContextRuntime, plugin: Plugin, interacti
     level: pass.level,
     branding: rt.options.branding,
     premium: premiumAccess(rt, interaction.guildId),
-    log: rt.options.logger,
+    log: rt.pluginLogger(plugin.name),
     customId: (handler: string, ...args: string[]) => rt.customId(plugin.name, handler, ...args),
     replyPrivately: (content: string) => safeReply(interaction, content),
     useCooldown: (key: string, ms: number) => useCooldown(rt, plugin, key, ms),
@@ -52,11 +56,15 @@ export function lifecycleContext(rt: ContextRuntime, plugin: Plugin): LifecycleC
   return {
     plugin: plugin.name,
     branding: rt.options.branding,
-    log: rt.options.logger,
+    log: rt.pluginLogger(plugin.name),
     config: (guildId) => rt.pluginConfig(plugin.name, guildId),
     setConfig: (guildId, patch) => rt.setPluginConfig(plugin.name, guildId, patch),
     enabledIn: (guildId) => rt.pluginEnabledIn(plugin.name, guildId),
     useCooldown: (key, ms) => useCooldown(rt, plugin, key, ms),
+    on: (event, handler) => rt.scopes.addListener(plugin, event, handler as (...args: unknown[]) => unknown),
+    onCleanup: (fn) => rt.scopes.addCleanup(plugin, fn),
+    setTimeout: (fn, ms) => rt.scopes.addTimer(plugin, fn, ms, false),
+    setInterval: (fn, ms) => rt.scopes.addTimer(plugin, fn, ms, true),
   };
 }
 

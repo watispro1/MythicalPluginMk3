@@ -31,7 +31,7 @@
   <meta name="twitter:description" content="Install MythicalPluginMk3, then learn its plugins, contexts, config, permissions, components, command registration, helpers, guides and changelog." />
   <meta name="twitter:image" content="https://watispro1.github.io/MythicalPluginMk3/og.png" />
   <meta name="twitter:image:alt" content="MythicalPluginMk3: a typed plugin framework for discord.js v14" />
-  <script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Docs","description":"Install MythicalPluginMk3, then learn its plugins, contexts, config, permissions, components, command registration, helpers, guides and changelog.","url":"https://watispro1.github.io/MythicalPluginMk3/docs.html","dateModified":"2026-12-10","proficiencyLevel":"Beginner","about":{"@type":"SoftwareSourceCode","name":"MythicalPluginMk3","codeRepository":"https://github.com/watispro1/MythicalPluginMk3"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"MythicalPluginMk3","item":"https://watispro1.github.io/MythicalPluginMk3/"},{"@type":"ListItem","position":2,"name":"Docs","item":"https://watispro1.github.io/MythicalPluginMk3/docs.html"}]}]</script>
+  <script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Docs","description":"Install MythicalPluginMk3, then learn its plugins, contexts, config, permissions, components, command registration, helpers, guides and changelog.","url":"https://watispro1.github.io/MythicalPluginMk3/docs.html","dateModified":"2026-12-12","proficiencyLevel":"Beginner","about":{"@type":"SoftwareSourceCode","name":"MythicalPluginMk3","codeRepository":"https://github.com/watispro1/MythicalPluginMk3"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"MythicalPluginMk3","item":"https://watispro1.github.io/MythicalPluginMk3/"},{"@type":"ListItem","position":2,"name":"Docs","item":"https://watispro1.github.io/MythicalPluginMk3/docs.html"}]}]</script>
   <!-- docs:head:end --></head>
 <body data-page="docs">
 <!-- docs:header:start -->
@@ -41,14 +41,15 @@
     <a class="brand" href="./" aria-label="MythicalPluginMk3 home">
       <img src="favicon.svg" alt="" width="28" height="28" />
       <span class="brand-name">MythicalPluginMk3</span>
-      <span class="badge">v0.4.1</span>
+      <span class="badge">v0.5.0</span>
     </a>
     <nav class="mainnav" id="mainnav" aria-label="Main">
       <a href="docs.html" data-nav="docs">Docs</a>
       <a href="api.html" data-nav="api">API</a>
       <a href="generator.html" data-nav="generator">Generator</a>
       <a href="faq.html" data-nav="faq">FAQ</a>
-      <a href="migration.html" data-nav="migration">Migrate to 0.4</a>
+      <a href="migration.html" data-nav="migration">Migrate</a>
+      <a href="changelog.html" data-nav="changelog">Changelog</a>
       <a href="./#showcase" data-nav="showcase">Showcase</a>
       <a class="nav-extra" href="https://github.com/watispro1/MythicalPluginMk3">GitHub</a>
       <a class="nav-extra" href="https://www.npmjs.com/package/mythicalpluginmk3">npm</a>
@@ -83,7 +84,7 @@
       <nav class="toc" aria-label="On this page">
         <p class="toc-label">Start</p>
         <a href="#install">Installation</a>
-        <a href="#whats-new">New in 0.4</a>
+        <a href="#whats-new">New in 0.5</a>
         <p class="toc-label">Reference</p>
         <a href="#contexts">Contexts</a>
         <a href="#config">Config</a>
@@ -92,6 +93,11 @@
         <a href="#registration">Command registration</a>
         <a href="#existing-bot">Inside an existing bot</a>
         <a href="#errors">Errors</a>
+        <p class="toc-label">Plugin runtime</p>
+        <a href="#hot-reload">Hot reload &amp; scoped resources</a>
+        <a href="#versions">Dependency versions</a>
+        <a href="#health">Health &amp; onError</a>
+        <a href="#testing">Testing plugins</a>
         <p class="toc-label">Helpers</p>
         <a href="#scheduler">Scheduler</a>
         <a href="#lifecycle">Guild lifecycle</a>
@@ -110,7 +116,7 @@
           <summary>On this page</summary>
           <nav aria-label="On this page (mobile)">
             <a href="#install">Installation</a>
-            <a href="#whats-new">New in 0.4</a>
+            <a href="#whats-new">New in 0.5</a>
             <a href="#contexts">Contexts</a>
             <a href="#config">Config</a>
             <a href="#permissions">Permissions</a>
@@ -118,6 +124,10 @@
             <a href="#registration">Command registration</a>
             <a href="#existing-bot">Inside an existing bot</a>
             <a href="#errors">Errors</a>
+            <a href="#hot-reload">Hot reload &amp; scoped resources</a>
+            <a href="#versions">Dependency versions</a>
+            <a href="#health">Health &amp; onError</a>
+            <a href="#testing">Testing plugins</a>
             <a href="#scheduler">Scheduler</a>
             <a href="#lifecycle">Guild lifecycle</a>
             <a href="#ergonomics">Modals &amp; selects</a>
@@ -132,7 +142,7 @@
 
         <section class="doc-section" id="install">
           <h2>Installation</h2>
-          <p>Install from npm. The package ships compiled CommonJS with its TypeScript types; <code>require</code> and <code>import</code> both work.</p>
+          <p>Install from npm. The package ships compiled CommonJS plus an ES module entry, with TypeScript types for both: <code>require</code> and <code>import</code> both work, including <code>"moduleResolution": "NodeNext"</code> in an ES module bot. No runtime dependencies.</p>
           <div class="tabs">
             <div class="tablist" role="tablist" aria-label="Package manager" data-tab-group="pm">
               <button type="button" role="tab" id="d-npm" data-key="npm" aria-controls="d-npm-p" aria-selected="true">npm</button>
@@ -148,47 +158,59 @@
           <p>or in <code>package.json</code>:</p>
           <!-- docs:pkgjson:start --><pre data-lang="json"><code class="language-json">"dependencies": {
   "discord.js": "^14.28.1",
-  "mythicalpluginmk3": "^0.4.1"
+  "mythicalpluginmk3": "^0.5.0"
 }</code></pre><!-- docs:pkgjson:end -->
           <p class="muted">Node.js 22 or newer, and <code>discord.js</code> ^14.20.0 as a peer dependency. New here? The <a href="./#quickstart">quick start</a> builds a working bot in one file.</p>
         </section>
 
         <section class="doc-section" id="whats-new">
-          <h2>New in 0.4</h2>
-          <p>0.4.0 was a hardening release, and 0.4.1 put the package on npm. Nothing from 0.3.0 was removed; upgrading? Read the <a href="migration.html">migration guide</a>.</p>
+          <h2>New in 0.5</h2>
+          <p>0.5.0 adds a plugin runtime for bots that change while they run, and fixes lifecycle edge cases. Nothing from 0.4 was removed; upgrading? Read the <a href="migration.html">migration guide</a>, or the <a href="changelog.html">changelog</a> for everything.</p>
           <ul>
-            <li><strong>Replies:</strong> <code>safeReply</code> follows up after a component's <code>deferUpdate()</code> instead of overwriting the message the button sits on. A throwing <code>onError</code> hook no longer stops the member's error reply.</li>
-            <li><strong>Scheduler:</strong> waits longer than about 24.8 days are split instead of firing at once; a handler may reschedule its own id; NaN delays throw; <code>has</code>, <code>get</code>, <code>size</code> and <code>allowOverlap</code>.</li>
-            <li><strong>Config:</strong> <code>field.nullable(inner)</code>; <code>g</code>/<code>y</code> regex flags no longer make values pass and fail in turns; <code>migrateConfig</code> leaves config from a newer version alone (<code>fromNewerVersion</code>).</li>
-            <li><strong>Guild data:</strong> <code>framework.exportGuildData(guildId)</code> and <code>attachGuildLifecycle(..., { purgeOnLeave: true })</code>; leaving a guild clears its whole cache.</li>
-            <li><strong>Registration:</strong> <code>commandPayloadHash(payloads)</code> to skip re-registering unchanged commands, and a clear error past Discord's 100-command limit (<code>MAX_SLASH_COMMANDS</code>).</li>
-            <li><strong>Limits:</strong> <code>bucket.msUntil()</code>, <code>limiter.pending</code>, <code>CooldownTracker.remaining()</code> / <code>clear(prefix)</code>; NaN limits throw instead of blocking forever.</li>
+            <li><strong>Hot reload:</strong> <code>reloadPlugin(name, next)</code>, <code>loadPlugin(plugin)</code> and <code>unloadPlugin(name)</code> while the bot runs, with dependents reloaded around the plugin and <code>commandsChanged</code> telling you when to re-register.</li>
+            <li><strong>Scoped resources:</strong> <code>ctx.on</code>, <code>ctx.setInterval</code>, <code>ctx.setTimeout</code> and <code>ctx.onCleanup</code> are released by themselves on unload and reload.</li>
+            <li><strong>Versions:</strong> <code>version: "1.2.0"</code> on a plugin and ranges in <code>dependsOn: ["economy@^1.2.0"]</code>, checked at startup.</li>
+            <li><strong>Hooks:</strong> <code>onError</code> for a plugin's failing handlers, <code>validateConfig</code> for rules across config fields, and a scoped <code>ctx.log</code>.</li>
+            <li><strong>Health:</strong> <code>framework.health()</code> and <code>formatHealth()</code>: per-plugin status, listeners, running handlers and errors.</li>
+            <li><strong>Testing:</strong> <code>createTestHarness</code> and mock interactions from <code>mythicalpluginmk3/testing</code>.</li>
+            <li><strong>ES module types:</strong> <code>framework.attach(client)</code> type-checks under NodeNext in an ES module bot.</li>
           </ul>
-<pre data-check><code class="language-ts">import { commandPayloadHash, registerCommands } from "mythicalpluginmk3";
+<pre data-check><code class="language-ts">import { definePlugin, formatHealth } from "mythicalpluginmk3";
+import { createTestHarness } from "mythicalpluginmk3/testing";
 
-const payloads = framework.commandPayloads();
-const hash = commandPayloadHash(payloads);
-if (hash !== (await kv.get("commandHash"))) {
-  await registerCommands(rest, appId, payloads, { scope: "global" });
-  await kv.set("commandHash", hash);
-}
+const ping = definePlugin({
+  name: "ping",
+  version: "1.0.0",
+  commands: [{ name: "ping", description: "Pong", run: async (ctx) => void (await ctx.replyPrivately("pong")) }],
+  onLoad: (ctx) => void ctx.setInterval(() => ctx.log.debug("tick"), 60_000),
+});
 
-const data = await framework.exportGuildData(guildId);
-// { guildId, exportedAt, framework, plugins: { greet: {...} }, permissions, pluginSwitches }</code></pre>
+const h = await createTestHarness({ plugins: [ping] });
+const res = await h.command("ping");
+console.log(res.lastReply, formatHealth(h.framework.health()));
+await h.dispose();</code></pre>
         </section>
 
 <!-- docs:readme:start --><section class="doc-section" id="contexts">
 <h2>Contexts</h2>
 <p>Commands get <code>CommandContext</code>, components get <code>ComponentContext</code>:</p>
 <div class="table-wrap"><table><thead><tr><th scope="col">Field</th><th scope="col">What it is</th></tr></thead><tbody><tr><td><code>interaction</code></td><td>The discord.js interaction.</td></tr><tr><td><code>config</code></td><td>This guild's config, typed from the schema (defaults in DMs).</td></tr><tr><td><code>configIssues</code></td><td>Stored values that were ignored because they don't fit the schema.</td></tr><tr><td><code>level</code></td><td>The member's permission level.</td></tr><tr><td><code>premium</code></td><td><code>isPremium()</code> and <code>limit(key, free)</code> from the host's Premium hooks.</td></tr><tr><td><code>customId(handler, ...args)</code></td><td>A customId for one of this plugin's components.</td></tr><tr><td><code>replyPrivately(text)</code></td><td>Reply, edit or follow up as the interaction allows; never throws; never pings.</td></tr><tr><td><code>useCooldown(key, ms)</code></td><td>A cooldown the plugin keeps itself: <code>null</code> when free (and starts it), else seconds left.</td></tr><tr><td><code>args</code>, <code>version</code></td><td>Components only: the customId arguments and the version it was made with.</td></tr></tbody></table></div>
-<p>Lifecycle and event handlers get <code>LifecycleContext</code> / <code>EventContext</code>, with <code>config(guildId)</code>, <code>setConfig(guildId, patch)</code>, <code>enabledIn(guildId)</code>, <code>useCooldown(key, ms)</code> and, for events, <code>client</code>.</p>
+<p>Lifecycle and event handlers get <code>LifecycleContext</code> / <code>EventContext</code>, with <code>config(guildId)</code>, <code>setConfig(guildId, patch)</code>, <code>enabledIn(guildId)</code>, <code>useCooldown(key, ms)</code>, the scoped resources below (<code>on</code>, <code>setTimeout</code>, <code>setInterval</code>, <code>onCleanup</code>) and, for events, <code>client</code>.</p>
+<p>Every context's <code>log</code> is the host logger scoped to the plugin: a logger with <code>child()</code> (pino, winston) gets <code>child({ plugin: &quot;greet&quot; })</code>, any other gets a <code>[greet] </code> prefix on each line.</p>
 </section>
 <section class="doc-section" id="config">
 <h2>Config</h2>
 <p>A schema is an object of fields. Each field has a default and checks stored values:</p>
-<div class="table-wrap"><table><thead><tr><th scope="col">Builder</th><th scope="col">Value</th></tr></thead><tbody><tr><td><code>field.boolean(def)</code></td><td><code>true</code> / <code>false</code></td></tr><tr><td><code>field.number(def, { min, max, integer })</code></td><td>a finite number</td></tr><tr><td><code>field.string(def, { minLength, maxLength, pattern })</code></td><td>text</td></tr><tr><td><code>field.choice([&quot;a&quot;, &quot;b&quot;], &quot;a&quot;)</code></td><td>one of the choices (typed as the union)</td></tr><tr><td><code>field.snowflake(def?)</code></td><td>a Discord id or <code>null</code></td></tr><tr><td><code>field.list(itemField, def, { max })</code></td><td>a list of items</td></tr><tr><td><code>field.record(valueField, def, { maxEntries, keyPattern })</code></td><td>an id-keyed map</td></tr><tr><td><code>field.nullable(innerField, def = null)</code></td><td>the inner field's value, or <code>null</code> when unset</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th scope="col">Builder</th><th scope="col">Value</th></tr></thead><tbody><tr><td><code>field.boolean(def)</code></td><td><code>true</code> / <code>false</code></td></tr><tr><td><code>field.number(def, { min, max, integer })</code></td><td>a finite number</td></tr><tr><td><code>field.string(def, { minLength, maxLength, pattern })</code></td><td>text</td></tr><tr><td><code>field.choice([&quot;a&quot;, &quot;b&quot;], &quot;a&quot;)</code></td><td>one of the choices (typed as the union)</td></tr><tr><td><code>field.snowflake(def?)</code></td><td>a Discord id or <code>null</code></td></tr><tr><td><code>field.list(itemField, def, { max })</code></td><td>a list of items</td></tr><tr><td><code>field.record(valueField, def, { maxEntries, keyPattern })</code></td><td>an id-keyed map</td></tr><tr><td><code>field.nullable(innerField, def = null)</code></td><td>the inner field's value, or <code>null</code> when unset</td></tr><tr><td><code>field.integer(def, { min, max })</code></td><td>a whole number</td></tr><tr><td><code>field.custom(def, check)</code></td><td>anything your <code>check(value)</code> accepts: it returns an error message, or nothing when the value is fine</td></tr></tbody></table></div>
 <p>Field rules are checked when the schema is built: <code>min</code> above <code>max</code>, or a limit that isn't a number, throws at startup. A <code>pattern</code> or <code>keyPattern</code> with the <code>g</code> or <code>y</code> flag is copied without them, since those flags make a regex remember where it stopped and the same value would pass and fail in turns.</p>
 <p>A stored value that fails its field falls back to the default and is listed in <code>configIssues</code>; unknown stored keys are ignored and listed too. Writes go through <code>framework.setPluginConfig(plugin, guildId, patch)</code> (or <code>ctx.setConfig</code> in lifecycle and event handlers), which rejects the whole patch with a <code>ConfigValidationError</code> when any key is unknown, unsafe (<code>$</code>-prefixed, dotted, <code>__proto__</code>) or invalid.</p>
+<p>Rules across fields go in the plugin's <code>validateConfig(values)</code>: return a message (or a list of issues) to reject a save, nothing to accept it.</p>
+<pre data-lang="ts"><code class="language-ts">definePlugin({
+  name: &quot;slowmode&quot;,
+  config: { min: field.integer(1, { min: 0 }), max: field.integer(10, { min: 0 }) },
+  validateConfig: (v) =&gt; (v.min &gt; v.max ? &quot;min must not be above max&quot; : undefined),
+});</code></pre>
+<p>Defaults are frozen copies, so a handler can't change a list or record default for every guild by mutating it.</p>
 </section>
 <section class="doc-section" id="permissions">
 <h2>Permissions</h2>
@@ -231,7 +253,60 @@ if (hash !== (await kv.get(&quot;commandHash&quot;))) {
 </section>
 <section class="doc-section" id="errors">
 <h2>Errors</h2>
-<div class="table-wrap"><table><thead><tr><th scope="col">Error</th><th scope="col">When</th></tr></thead><tbody><tr><td><code>DefinitionError</code></td><td>Invalid options or plugins; <code>issues</code> lists each one with its path.</td></tr><tr><td><code>ConfigValidationError</code></td><td>A config or override patch was rejected; nothing was saved.</td></tr><tr><td><code>LifecycleError</code></td><td>One or more lifecycle hooks threw (or were skipped because a dependency failed); the others still ran.</td></tr><tr><td><code>FrameworkError</code></td><td>Base class; <code>code</code> is one of <code>ERROR_CODES</code> (<code>custom_id_too_long</code>, <code>unknown_component</code>, <code>too_many_commands</code>, ...). <code>toJSON()</code> gives <code>{ name, code, message }</code> for structured loggers.</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th scope="col">Error</th><th scope="col">When</th></tr></thead><tbody><tr><td><code>DefinitionError</code></td><td>Invalid options or plugins; <code>issues</code> lists each one with its path.</td></tr><tr><td><code>ConfigValidationError</code></td><td>A config or override patch was rejected; nothing was saved.</td></tr><tr><td><code>LifecycleError</code></td><td>One or more lifecycle hooks threw (or were skipped because a dependency failed); the others still ran.</td></tr><tr><td><code>FrameworkError</code></td><td>Base class; <code>code</code> is one of <code>ERROR_CODES</code> (<code>custom_id_too_long</code>, <code>unknown_component</code>, <code>too_many_commands</code>, <code>plugin_in_use</code>, <code>plugin_exists</code>, ...). <code>toJSON()</code> gives <code>{ name, code, message }</code> for structured loggers.</td></tr></tbody></table></div>
+</section>
+<section class="doc-section" id="hot-reload">
+<h2>Hot reload and scoped resources</h2>
+<p>A plugin can register listeners and timers through its context instead of on the client. They are released by themselves when the plugin unloads, is reloaded or (for listeners) is turned off, so <code>onUnload</code> has nothing to undo:</p>
+<pre data-lang="ts"><code class="language-ts">const xp = definePlugin({
+  name: &quot;xp&quot;,
+  version: &quot;1.3.0&quot;,
+  onLoad(ctx) {
+    ctx.on(&quot;messageCreate&quot;, (message) =&gt; ctx.log.debug(`message in ${message.guildId}`));
+    ctx.setInterval(() =&gt; ctx.log.info(&quot;flushing XP&quot;), 60_000);
+    ctx.onCleanup(() =&gt; ctx.log.info(&quot;bye&quot;)); // runs after onUnload, last registered first
+  },
+});
+
+// While the bot runs:
+const { commandsChanged } = await framework.reloadPlugin(&quot;xp&quot;, xpV2); // or reloadPlugin(&quot;xp&quot;) to restart it
+if (commandsChanged) await registerCommands(rest, appId, framework.commandPayloads(), { scope: &quot;global&quot; });
+await framework.loadPlugin(giveawaysPlugin);
+await framework.unloadPlugin(&quot;giveaways&quot;);</code></pre>
+<p><code>reloadPlugin</code> checks the replacement first (a <code>DefinitionError</code> leaves the old version running), then unloads the plugins that depend on it, the plugin itself, and loads them back in dependency order. Unloading waits for running event handlers, listeners and timers (up to the <code>drainTimeoutMs</code> option, default 10 seconds). Lifecycle operations run one at a time, so a reload never interleaves with a <code>load()</code> or another reload. <code>unloadPlugin</code> refuses while another plugin depends on the one being removed.</p>
+<p><code>load()</code> only loads plugins that aren't loaded yet (calling it again retries the ones that failed), and a plugin whose <code>onLoad</code> failed gets no events, no <code>onReady</code> and no <code>onUnload</code> until it loads.</p>
+</section>
+<section class="doc-section" id="versions">
+<h2>Dependency versions</h2>
+<p>A plugin can declare its own <code>version</code>, and a <code>dependsOn</code> entry can carry a semver range after <code>@</code>:</p>
+<pre data-lang="ts"><code class="language-ts">const economy = definePlugin({ name: &quot;economy&quot;, version: &quot;1.4.0&quot; });
+const shop = definePlugin({ name: &quot;shop&quot;, dependsOn: [&quot;economy@^1.2.0&quot;] });</code></pre>
+<p>A dependency that is missing, has no version, or has a version outside the range is a <code>DefinitionError</code> at startup (and when hot reloading). Ranges support <code>^</code>, <code>~</code>, comparisons (<code>&gt;=1.2 &lt;2</code>), <code>1.x</code>, <code>*</code>, hyphen ranges and <code>||</code>, like npm. <code>satisfies(version, range)</code> is exported for your own checks.</p>
+</section>
+<section class="doc-section" id="health">
+<h2>Health and errors in plugins</h2>
+<pre data-lang="ts"><code class="language-ts">const health = framework.health();
+// { ok, attached, ready, problems: [&quot;Plugin xp failed to load (onLoad): ...&quot;],
+//   plugins: [{ name, version, status, enabled, listeners, timers, running, errors, lastError }] }
+console.log(formatHealth(health)); // a few readable lines for an owner-only /status command</code></pre>
+<p>A plugin's <code>onError(ctx, error, { where })</code> hook hears about failures of its commands, components, events, scoped listeners, timers and cleanups (the framework still logs them and answers the member). <code>framework.idle()</code> resolves when no plugin handler is running.</p>
+</section>
+<section class="doc-section" id="testing">
+<h2>Testing your plugins</h2>
+<p><code>mythicalpluginmk3/testing</code> runs plugins through the real framework with a mock client and mock interactions that record every reply:</p>
+<pre data-lang="ts"><code class="language-ts">import { test } from &quot;node:test&quot;;
+import assert from &quot;node:assert/strict&quot;;
+import { createTestHarness } from &quot;mythicalpluginmk3/testing&quot;;
+import { greetPlugin } from &quot;./plugins/greet&quot;;
+
+test(&quot;/hello greets&quot;, async () =&gt; {
+  const h = await createTestHarness({ plugins: [greetPlugin] });
+  const res = await h.command(&quot;hello&quot;, { options: { name: &quot;Ada&quot; } });
+  assert.equal(res.lastReply, &quot;Hello, Ada!&quot;);
+  assert.equal(h.framework.health().ok, true);
+  await h.dispose();
+});</code></pre>
+<p><code>h.emit(event, ...args)</code> emits a client event and resolves once every plugin handler for it finished. The harness also has <code>press(customId)</code>, <code>select(customId, values)</code>, <code>submitModal(customId, fields)</code> and <code>autocomplete(name, typed)</code>, plus <code>h.framework</code>, <code>h.client</code> and <code>h.logs</code>. Any framework option can be passed (<code>premium</code>, <code>botOwnerIds</code>, <code>messages</code>, ...). The mocks (<code>mockCommand</code>, <code>mockButton</code>, <code>mockSelect</code>, <code>mockModal</code>, <code>mockAutocomplete</code>, <code>MockClient</code>) and <code>recordingLogger</code> are exported for tests that don't need a framework.</p>
 </section>
 <!-- docs:readme:end -->
 
@@ -301,11 +376,14 @@ await limiter.run(async () =&gt; {
 
         <section class="doc-section" id="diagnostics">
           <h2>Diagnostics, error codes &amp; categories</h2>
-<pre data-check><code class="language-ts">import { ERROR_CODES } from "mythicalpluginmk3";
+<pre data-check><code class="language-ts">import { ERROR_CODES, formatHealth } from "mythicalpluginmk3";
 
 const snap = framework.diagnostics();
-// { plugins, enabledPlugins, disabledPlugins, commandCount, componentCount,
+// { plugins, enabledPlugins, disabledPlugins, pluginStatus, commandCount, componentCount,
 //   configCacheSize, activeCooldowns, recentLifecycleFailures, ... }
+
+const health = framework.health(); // per plugin: status, listeners, timers, running, errors, lastError
+if (!health.ok) console.warn(formatHealth(health));
 
 const byCategory = framework.commandsByCategory(); // grouped by meta.category, for help pages
 console.log(snap, byCategory, ERROR_CODES);</code></pre>
@@ -438,7 +516,15 @@ else if (result.migrated) await save(result.values);</code></pre>
         <section class="doc-section" id="changelog">
           <h2>Changelog</h2>
           <p class="muted">From <a href="https://github.com/watispro1/MythicalPluginMk3/blob/main/CHANGELOG.md"><code>CHANGELOG.md</code></a>. Before 1.0 a minor release may change the API; the changelog says when it does.</p>
-<!-- docs:changelog:start --><details class="release" id="v0-4-1" open><summary><span class="rel-v">0.4.1</span><time datetime="2026-12-10">2026-12-10</time><span class="tag-new">latest</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/releases/tag/v0.4.1">release</a></summary>
+<!-- docs:changelog:start --><details class="release" id="v0-5-0" open><summary><span class="rel-v">0.5.0</span><time datetime="2026-12-12">2026-12-12</time><span class="tag-new">latest</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/releases/tag/v0.5.0">release</a></summary>
+<div class="release-body"><p>Hot reload, scoped resources, dependency version ranges, plugin health, a test harness, and proper ES module types. A minor release: nothing was removed, and the changes in behaviour are bug fixes listed under Fixed.</p>
+<h4 id="v050-added">Added</h4>
+<ul><li><strong>ES module types.</strong> The package now ships <code>.d.mts</code> types and an <code>.mjs</code> entry next to the CommonJS build, chosen by the <code>import</code>/<code>require</code> conditions of the exports map. Under <code>&quot;moduleResolution&quot;: &quot;NodeNext&quot;</code> an ES module bot's discord.js <code>Client</code> and the framework's are now the same type, so <code>framework.attach(client)</code> type-checks (it failed with &quot;Client is not assignable to Client&quot; in 0.4). <code>import</code> and <code>require</code> share one instance.</li><li><strong>Hot reload.</strong> <code>framework.reloadPlugin(name, replacement?)</code> swaps a plugin for a new version (or restarts it); plugins that depend on it are unloaded first and loaded again after it. A replacement that fails the definition checks throws before anything is torn down. <code>framework.loadPlugin(plugin)</code> and <code>framework.unloadPlugin(name)</code> add and remove plugins at runtime. All three return <code>{ plugins, commandsChanged }</code> so the host knows when to register commands again.</li><li><strong>Scoped resources.</strong> <code>ctx.on(event, handler)</code>, <code>ctx.setTimeout</code>, <code>ctx.setInterval</code> and <code>ctx.onCleanup(fn)</code> on every lifecycle and event context. They are released automatically when the plugin unloads or is reloaded; <code>ctx.on</code> listeners also follow <code>disablePlugin</code>/<code>enablePlugin</code>.</li><li><strong>Dependency version ranges.</strong> Plugins can declare <code>version: &quot;1.2.0&quot;</code>, and <code>dependsOn</code> entries can carry a semver range: <code>&quot;economy@^1.2.0&quot;</code>. A range the dependency doesn't satisfy is a <code>DefinitionError</code> at startup. The matcher (<code>satisfies</code>, <code>parseVersion</code>, <code>compareVersions</code>, <code>isValidRange</code>, <code>parseDependency</code>) is exported and has no dependencies.</li><li><strong>Lifecycle hooks.</strong> <code>onError(ctx, error, { where })</code> on a plugin hears about failures of its commands, components, events, scoped listeners, timers and cleanups. <code>validateConfig(values)</code> checks a whole config across fields before it is saved and rejects it with a <code>ConfigValidationError</code>.</li><li><strong>Scoped logger.</strong> <code>ctx.log</code> is now the host logger scoped to the plugin: <code>child({ plugin })</code> for loggers that have it (pino, winston), otherwise a <code>[name] </code> prefix. <code>framework.pluginLogger(name)</code> and <code>createScopedLogger</code>.</li><li><strong>Health.</strong> <code>framework.health()</code> gives each plugin's status (registered, loaded, failed, unloaded), listeners, timers, running handlers, error count and last error, plus an overall <code>ok</code> and readable <code>problems</code>; <code>formatHealth(health)</code> prints it for an owner-only status command. <code>framework.pluginStatus(name)</code>, <code>framework.idle()</code> and <code>diagnostics().pluginStatus</code>.</li><li><strong>Testing helper.</strong> <code>mythicalpluginmk3/testing</code>: <code>createTestHarness({ plugins })</code> runs plugins through a real framework with a <code>MockClient</code>, and <code>h.command()</code>, <code>h.press()</code>, <code>h.select()</code>, <code>h.submitModal()</code>, <code>h.autocomplete()</code> and <code>h.emit()</code> return the replies they produced. The mocks (<code>mockCommand</code>, <code>mockButton</code>, <code>mockSelect</code>, <code>mockModal</code>, <code>mockAutocomplete</code>) and <code>recordingLogger</code> are exported too.</li><li>Config: <code>field.custom(default, check)</code> for your own rules and <code>field.integer(default, rules)</code>.</li><li><code>drainTimeoutMs</code> option: how long unloading waits for running handlers (default 10 seconds).</li></ul>
+<h4 id="v050-fixed">Fixed</h4>
+<ul><li><code>load()</code> called twice ran every <code>onLoad</code> twice; it now loads only plugins that aren't loaded yet and retries the ones that failed. Concurrent calls run once.</li><li><code>unload()</code> ran <code>onUnload</code> for plugins whose <code>onLoad</code> failed, and ran it again on a second <code>unload()</code>.</li><li>A plugin whose <code>onLoad</code> failed still received events and <code>onReady</code>; its listeners now stay off until a later <code>load()</code> succeeds.</li><li>Listeners were removed from the most recent client: after <code>ready(otherClient)</code>, <code>disablePlugin</code> and <code>unload</code> left the original client's listeners attached. Each listener now comes off the client it was added to.</li><li><code>unload()</code> ran <code>onUnload</code> while event handlers were still running; it now waits for them (up to <code>drainTimeoutMs</code>).</li><li>Lifecycle operations (<code>load</code>, <code>ready</code>, <code>unload</code>, <code>enablePlugin</code>, <code>disablePlugin</code> and the hot-reload calls) could interleave; they now run one at a time, and a hook that starts another one doesn't deadlock.</li><li>A <code>field.list</code> or <code>field.record</code> default was shared and mutable: a handler pushing to it changed the default of every guild. Defaults are frozen copies.</li><li><code>onConfigChange</code> reported a record as changed when only its key order differed.</li><li><code>setPluginConfig(plugin, guild, null)</code> threw a <code>TypeError</code>; a patch that isn't an object is now a <code>ConfigValidationError</code>.</li><li>Scheduler: a <code>cancel()</code> while a <code>scheduleOnce</code>/<code>scheduleInterval</code> store save was in flight was undone when the save finished; the cancel now wins, and of two racing schedules of one id the later one wins.</li></ul>
+<h4 id="v050-changed">Changed</h4>
+<ul><li><code>dependsOn</code> errors name the bad entry. <code>diagnostics()</code> has a <code>pluginStatus</code> field. The package's <code>exports</code> map has <code>import</code> and <code>require</code> conditions and a <code>./testing</code> subpath (<code>typesVersions</code> covers older <code>moduleResolution</code> settings).</li></ul></div></details>
+<details class="release" id="v0-4-1"><summary><span class="rel-v">0.4.1</span><time datetime="2026-12-10">2026-12-10</time><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/releases/tag/v0.4.1">release</a></summary>
 <div class="release-body"><p>Published to npm; exports map; install docs.</p>
 <h4 id="v041-changed">Changed</h4>
 <ul><li>Published to npm as <code>mythicalpluginmk3</code>: <code>npm install mythicalpluginmk3 discord.js</code>. Installing from a git tag still works.</li><li><code>package.json</code> has an <code>exports</code> map (<code>.</code> and <code>./package.json</code>) and <code>sideEffects: false</code>. The code and API are unchanged from 0.4.0.</li><li>The README, the docs site and the example bot install from npm.</li></ul></div></details>
@@ -491,11 +577,11 @@ else if (result.migrated) await save(result.values);</code></pre>
         <a class="brand" href="./"><img src="favicon.svg" alt="" width="28" height="28" /><span class="brand-name">MythicalPluginMk3</span></a>
         <p>A typed plugin framework for discord.js v14 bots. MIT licensed, no runtime dependencies.</p>
       </div>
-      <div><h2>Learn</h2><ul><li><a href="./#quickstart">Quick start</a></li><li><a href="docs.html">Docs</a></li><li><a href="api.html">API reference</a></li><li><a href="faq.html">FAQ</a></li><li><a href="migration.html">Migrate to 0.4</a></li></ul></div>
-      <div><h2>Build</h2><ul><li><a href="generator.html">Plugin generator</a></li><li><a href="https://github.com/watispro1/MythicalPluginMk3/tree/main/examples">Example bots</a></li><li><a href="./#showcase">Showcase</a></li><li><a href="docs.html#changelog">Changelog</a></li></ul></div>
+      <div><h2>Learn</h2><ul><li><a href="./#quickstart">Quick start</a></li><li><a href="docs.html">Docs</a></li><li><a href="api.html">API reference</a></li><li><a href="faq.html">FAQ</a></li><li><a href="migration.html">Migrate to 0.5</a></li></ul></div>
+      <div><h2>Build</h2><ul><li><a href="generator.html">Plugin generator</a></li><li><a href="https://github.com/watispro1/MythicalPluginMk3/tree/main/examples">Example bots</a></li><li><a href="./#showcase">Showcase</a></li><li><a href="changelog.html">Changelog</a></li></ul></div>
       <div><h2>Project</h2><ul><li><a href="https://github.com/watispro1/MythicalPluginMk3">GitHub</a></li><li><a href="https://www.npmjs.com/package/mythicalpluginmk3">npm</a></li><li><a href="https://github.com/watispro1/MythicalPluginMk3/releases">Releases</a></li><li><a href="https://github.com/watispro1/MythicalPluginMk3/issues">Issues</a></li><li><a href="https://github.com/watispro1/MythicalPluginMk3/blob/main/CONTRIBUTING.md">Contributing</a></li></ul></div>
     </div>
-    <p class="foot-legal">MythicalPluginMk3 v0.4.1 · MIT licensed · Not affiliated with Discord or discord.js. This site sets no cookies and loads nothing from third parties except the live version and download counts from npm.</p>
+    <p class="foot-legal">MythicalPluginMk3 v0.5.0 · MIT licensed · Not affiliated with Discord or discord.js. This site sets no cookies and loads nothing from third parties except the live version and download counts from npm.</p>
   </div>
 </footer>
 <!-- docs:footer:end -->

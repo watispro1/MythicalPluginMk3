@@ -38,6 +38,9 @@ export function resolveConfig<S extends ConfigSchema>(schema: S, stored: Readonl
 export function checkPatch<S extends ConfigSchema>(schema: S, patch: Readonly<Record<string, unknown>>): { values: Partial<ConfigOf<S>>; issues: Issue[] } {
   const values: Record<string, unknown> = {};
   const issues: Issue[] = [];
+  if (typeof patch !== "object" || patch === null || Array.isArray(patch)) {
+    return { values: values as Partial<ConfigOf<S>>, issues: [{ path: "(config)", message: "a config update must be an object of settings" }] };
+  }
   for (const [key, value] of Object.entries(patch)) {
     if (isUnsafeKey(key)) {
       issues.push({ path: key, message: "key is not allowed" });

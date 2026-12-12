@@ -1,4 +1,4 @@
-import { ConfigValidationError } from "../errors";
+import { ConfigValidationError, type Issue } from "../errors";
 import { checkPatch, resolveConfig, type ResolvedConfig } from "../config/resolve";
 import { defaultsOf, type ConfigOf, type ConfigSchema } from "../config/schema";
 import type { ConfigStore, StoredConfig } from "./types";
@@ -72,6 +72,7 @@ export class ConfigService {
     plugin: string,
     schema: S,
     patch: Readonly<Record<string, unknown>> | ((current: ConfigOf<S>) => Readonly<Record<string, unknown>>),
+    options: { readonly validate?: (values: ConfigOf<S>) => readonly Issue[] } = {},
   ): Promise<{ values: ConfigOf<S>; previous: ConfigOf<S> }> {
     if (typeof patch !== "function") {
       const early = checkPatch(schema, patch);
@@ -82,6 +83,8 @@ export class ConfigService {
       const checked = checkPatch(schema, typeof patch === "function" ? patch(previous) : patch);
       if (checked.issues.length) throw new ConfigValidationError(plugin, checked.issues);
       const next = { ...previous, ...checked.values } as Record<string, unknown>;
+      const crossIssues = options.validate?.(Object.freeze({ ...next }) as ConfigOf<S>) ?? [];
+      if (crossIssues.length) throw new ConfigValidationError(plugin, crossIssues);
       this.invalidate(guildId, plugin);
       await this.store.save(guildId, plugin, next);
       // Again after the save: a read that started while it was in flight may have loaded the old value.

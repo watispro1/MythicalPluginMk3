@@ -22,6 +22,8 @@
   var TYPES = ["string", "number", "boolean", "choice", "snowflake"];
   var LANGS = ["ts", "esm", "cjs"];
   var MAX_COOLDOWN_S = 7 * 24 * 60 * 60;
+  var PACKAGE_RANGE = "^0.5.0";
+  var SEMVER = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 
   function str(s) {
     return JSON.stringify(String(s));
@@ -53,6 +55,7 @@
     if (SCOPES.indexOf(o.cooldownScope || "user") < 0) errors.push("Cooldown scope: user, channel, guild or global.");
     if (LEVELS.indexOf(o.level || "everyone") < 0) errors.push("Permission level: " + LEVELS.join(", ") + ".");
     if (LANGS.indexOf(o.language || "ts") < 0) errors.push("Language: ts, esm or cjs.");
+    if (!SEMVER.test(o.version || "1.0.0")) errors.push("Plugin version: three numbers like 1.0.0.");
     var keys = {};
     (o.fields || []).forEach(function (f, i) {
       var label = "Config field " + (i + 1);
@@ -115,7 +118,7 @@
     var djs = o.button ? ["ButtonBuilder", "ButtonStyle", "ComponentType", "MessageFlags"] : [];
 
     var L = [];
-    L.push("// " + o.name + ": generated with the MythicalPluginMk3 plugin starter (mythicalpluginmk3 ^0.4.1).");
+    L.push("// " + o.name + ": generated with the MythicalPluginMk3 plugin starter (mythicalpluginmk3 " + PACKAGE_RANGE + ").");
     if (cjs) {
       if (djs.length) L.push("const { " + djs.join(", ") + " } = require(\"discord.js\");");
       L.push("const { " + imports.join(", ") + " } = require(\"mythicalpluginmk3\");");
@@ -130,6 +133,7 @@
 
     L.push((cjs ? "const " : "export const ") + id + "Plugin = definePlugin({");
     L.push("  name: " + str(o.name) + ",");
+    L.push("  version: " + str(o.version) + ", // other plugins can require a range of it: dependsOn: [" + str(o.name + "@^" + o.version.split(".")[0] + "." + o.version.split(".")[1]) + "]");
     if (o.description) L.push("  description: " + str(o.description) + ",");
     if (hasConfig) {
       L.push("  // Per-guild config: every server gets these defaults until it saves its own.");
@@ -175,7 +179,19 @@
       L.push("    },");
       L.push("  ],");
     }
-    L.push("  onLoad: (ctx) => ctx.log.debug(`${ctx.plugin} loaded`),");
+    L.push("  onLoad(ctx) {");
+    L.push("    // ctx.log is scoped to the plugin: lines start with [" + o.name + "].");
+    L.push("    ctx.log.info(\"loaded\");");
+    if (o.timer) {
+      L.push("    // Scoped resources come off by themselves on unload, reload and disable: no onUnload needed.");
+      L.push("    ctx.setInterval(() => ctx.log.debug(\"still here\"), 60 * 60 * 1000);");
+      L.push("    ctx.on(\"guildCreate\", (guild) => ctx.log.info(`joined ${guild.name}`));");
+    }
+    L.push("  },");
+    L.push("  // Called when one of this plugin's handlers throws; the framework still logs it and answers the member.");
+    L.push("  onError(ctx, error, info) {");
+    L.push("    ctx.log.warn(`${info.where} failed`, error);");
+    L.push("  },");
     L.push("});");
     if (cjs) {
       L.push("");
@@ -196,6 +212,8 @@
       level: o.level || "everyone",
       guildOnly: !!o.guildOnly,
       button: !!o.button,
+      timer: o.timer === undefined ? true : !!o.timer,
+      version: String(o.version || "1.0.0").trim(),
       fields: (o.fields || []).map(function (f) { return { key: String(f.key || "").trim(), type: f.type || "string", default: f.default, choices: f.choices }; }),
       language: o.language || "ts",
     };
@@ -219,7 +237,59 @@
     return head + "\n\nconst framework = createFramework({\n  branding: { name: \"My Bot\" },\n  store: new MemoryConfigStore(),\n  plugins: [" + id + "],\n});\n";
   }
 
-  return { generate: generate, validate: function (o) { return validate(normalize(o)); }, fileName: fileName, usage: usage, LEVELS: LEVELS, SCOPES: SCOPES, TYPES: TYPES };
+  /** A node:test file for the plugin, using the createTestHarness from the /testing subpath. */
+  function testFile(input) {
+    var o = normalize(input);
+    var errors = validate(o);
+    if (errors.length) throw new Error(errors.join("\n"));
+    var cjs = o.language === "cjs";
+    var id = camel(o.name) + "Plugin";
+    var file = "./" + o.name + (o.language === "esm" ? ".mjs" : o.language === "cjs" ? ".js" : "");
+    var first = o.commands[0];
+    var testImports = o.level === "owner" || o.level === "developer" ? "createTestHarness, TEST_IDS" : "createTestHarness";
+    var L = [];
+    L.push("// Run with: node --test" + (o.language === "ts" ? " --import tsx" : "") + " " + testFileName(o));
+    if (cjs) {
+      L.push("const test = require(\"node:test\");");
+      L.push("const assert = require(\"node:assert/strict\");");
+      L.push("const { " + testImports + " } = require(\"mythicalpluginmk3/testing\");");
+      L.push("const { " + id + " } = require(" + str(file) + ");");
+    } else {
+      L.push("import test from \"node:test\";");
+      L.push("import assert from \"node:assert/strict\";");
+      L.push("import { " + testImports + " } from \"mythicalpluginmk3/testing\";");
+      L.push("import { " + id + " } from " + str(file) + ";");
+    }
+    L.push("");
+    L.push("test(" + str("/" + first.name + " answers") + ", async () => {");
+    // The harness's default member is TEST_IDS.user; give it the level the commands need.
+    var dev = o.level === "developer";
+    L.push("  const h = await createTestHarness({ plugins: [" + id + "]" + (dev ? ", botOwnerIds: [TEST_IDS.user]" : "") + " });");
+    var who = {
+      everyone: "",
+      moderator: ", { permissions: 1n << 13n } // ManageMessages",
+      admin: ", { permissions: 1n << 5n } // ManageGuild",
+      owner: ", { guildOwnerId: TEST_IDS.user }",
+      developer: "",
+    }[o.level];
+    var call = "h.command(" + str(first.name) + who.replace(/ \/\/.*$/, "") + ")";
+    L.push("  const res = await " + call + ";" + (/ \/\/ /.test(who) ? " //" + who.split("//")[1] : ""));
+    L.push("  assert.equal(res.error, undefined);");
+    L.push("  assert.match(res.lastReply ?? \"\", /works/);");
+    L.push("  assert.equal(h.framework.health().ok, true);");
+    L.push("  await h.dispose();");
+    L.push("});");
+    L.push("");
+    return L.join("\n");
+  }
+
+  function testFileName(input) {
+    var o = normalize(input);
+    var base = PLUGIN_NAME.test(o.name) ? o.name : "plugin";
+    return base + ".test" + (o.language === "ts" ? ".ts" : o.language === "esm" ? ".mjs" : ".js");
+  }
+
+  return { generate: generate, testFile: testFile, testFileName: testFileName, validate: function (o) { return validate(normalize(o)); }, fileName: fileName, usage: usage, LEVELS: LEVELS, SCOPES: SCOPES, TYPES: TYPES };
 });
 
 // ---- the generator page (only runs in a browser, on generator.html)
@@ -231,6 +301,8 @@
   var out = document.getElementById("gen-output");
   var errBox = document.getElementById("gen-errors");
   var useOut = document.getElementById("gen-usage");
+  var testOut = document.getElementById("gen-test");
+  var testLabel = document.getElementById("gen-test-name");
   var fileLabel = document.getElementById("gen-filename");
   var cmdList = document.getElementById("gen-commands");
   var fieldList = document.getElementById("gen-fields");
@@ -305,6 +377,8 @@
       level: v("gen-level").value,
       guildOnly: v("gen-guildonly").checked,
       button: v("gen-button").checked,
+      timer: v("gen-timer").checked,
+      version: v("gen-version").value,
       fields: rows(fieldList).map(function (f) { return { key: f.key, type: f.type, default: f.type === "boolean" ? String(f["default"]).trim().toLowerCase() === "true" : f["default"], choices: f.choices }; }),
       language: lang ? lang.value : "ts",
     };
@@ -333,7 +407,8 @@
     out.textContent = current;
     useOut.className = "language-" + lang;
     useOut.textContent = G.usage(o);
-    if (window.MPM3Site) { window.MPM3Site.paint(out); window.MPM3Site.paint(useOut); }
+    if (testOut) { testOut.className = "language-" + lang; testOut.textContent = G.testFile(o); testLabel.textContent = G.testFileName(o); }
+    if (window.MPM3Site) { window.MPM3Site.paint(out); window.MPM3Site.paint(useOut); if (testOut) window.MPM3Site.paint(testOut); }
     fileLabel.textContent = G.fileName(o);
   }
   document.getElementById("gen-add-cmd").addEventListener("click", function () { addCommand("", "").focus(); update(); });

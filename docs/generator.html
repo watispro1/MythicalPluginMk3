@@ -31,7 +31,7 @@
   <meta name="twitter:description" content="Pick a name, commands, cooldown, permission level and config fields, and get a ready MythicalPluginMk3 plugin file in TypeScript or JavaScript." />
   <meta name="twitter:image" content="https://watispro1.github.io/MythicalPluginMk3/og.png" />
   <meta name="twitter:image:alt" content="MythicalPluginMk3: a typed plugin framework for discord.js v14" />
-  <script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Plugin starter generator","description":"Pick a name, commands, cooldown, permission level and config fields, and get a ready MythicalPluginMk3 plugin file in TypeScript or JavaScript.","url":"https://watispro1.github.io/MythicalPluginMk3/generator.html","dateModified":"2026-12-10","proficiencyLevel":"Beginner","about":{"@type":"SoftwareSourceCode","name":"MythicalPluginMk3","codeRepository":"https://github.com/watispro1/MythicalPluginMk3"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"MythicalPluginMk3","item":"https://watispro1.github.io/MythicalPluginMk3/"},{"@type":"ListItem","position":2,"name":"Plugin generator","item":"https://watispro1.github.io/MythicalPluginMk3/generator.html"}]}]</script>
+  <script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Plugin starter generator","description":"Pick a name, commands, cooldown, permission level and config fields, and get a ready MythicalPluginMk3 plugin file in TypeScript or JavaScript.","url":"https://watispro1.github.io/MythicalPluginMk3/generator.html","dateModified":"2026-12-12","proficiencyLevel":"Beginner","about":{"@type":"SoftwareSourceCode","name":"MythicalPluginMk3","codeRepository":"https://github.com/watispro1/MythicalPluginMk3"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"MythicalPluginMk3","item":"https://watispro1.github.io/MythicalPluginMk3/"},{"@type":"ListItem","position":2,"name":"Plugin generator","item":"https://watispro1.github.io/MythicalPluginMk3/generator.html"}]}]</script>
   <!-- docs:head:end --></head>
 <body data-page="generator">
 <!-- docs:header:start -->
@@ -41,14 +41,15 @@
     <a class="brand" href="./" aria-label="MythicalPluginMk3 home">
       <img src="favicon.svg" alt="" width="28" height="28" />
       <span class="brand-name">MythicalPluginMk3</span>
-      <span class="badge">v0.4.1</span>
+      <span class="badge">v0.5.0</span>
     </a>
     <nav class="mainnav" id="mainnav" aria-label="Main">
       <a href="docs.html" data-nav="docs">Docs</a>
       <a href="api.html" data-nav="api">API</a>
       <a href="generator.html" data-nav="generator">Generator</a>
       <a href="faq.html" data-nav="faq">FAQ</a>
-      <a href="migration.html" data-nav="migration">Migrate to 0.4</a>
+      <a href="migration.html" data-nav="migration">Migrate</a>
+      <a href="changelog.html" data-nav="changelog">Changelog</a>
       <a href="./#showcase" data-nav="showcase">Showcase</a>
       <a class="nav-extra" href="https://github.com/watispro1/MythicalPluginMk3">GitHub</a>
       <a class="nav-extra" href="https://www.npmjs.com/package/mythicalpluginmk3">npm</a>
@@ -88,7 +89,9 @@
           <div class="gen-2">
             <div class="gen-cell"><label for="gen-name">Name</label><input type="text" id="gen-name" value="greet" autocomplete="off" spellcheck="false" maxlength="32" aria-describedby="gen-name-hint" /><span class="muted" id="gen-name-hint">Lowercase letters, digits and dashes.</span></div>
             <div class="gen-cell"><label for="gen-desc">Description (optional)</label><input type="text" id="gen-desc" value="Greets members" autocomplete="off" maxlength="100" /></div>
+            <div class="gen-cell"><label for="gen-version">Plugin version</label><input type="text" id="gen-version" value="1.0.0" autocomplete="off" spellcheck="false" maxlength="20" inputmode="decimal" aria-describedby="gen-version-hint" /><span class="muted" id="gen-version-hint">Semver, so other plugins can depend on a range of it.</span></div>
           </div>
+          <label class="check"><input type="checkbox" id="gen-timer" checked /> Add a scoped timer and event listener (cleaned up on unload)</label>
         </fieldset>
 
         <fieldset>
@@ -156,6 +159,9 @@
         <p class="muted">Save it under <code>plugins/</code> and hand it to the framework:</p>
         <pre><code id="gen-usage" class="language-ts"></code></pre>
         <p class="muted">Then follow the <a href="./#quickstart">quick start</a> to attach the framework and register the commands.</p>
+        <h3>Test it</h3>
+        <p class="muted">A test with the harness from <code>mythicalpluginmk3/testing</code>, no Discord needed. Save it as <code id="gen-test-name">greet.test.ts</code> next to the plugin:</p>
+        <pre><code id="gen-test" class="language-ts"></code></pre>
       </section>
     </div>
   </div>
@@ -169,11 +175,11 @@
         <a class="brand" href="./"><img src="favicon.svg" alt="" width="28" height="28" /><span class="brand-name">MythicalPluginMk3</span></a>
         <p>A typed plugin framework for discord.js v14 bots. MIT licensed, no runtime dependencies.</p>
       </div>
-      <div><h2>Learn</h2><ul><li><a href="./#quickstart">Quick start</a></li><li><a href="docs.html">Docs</a></li><li><a href="api.html">API reference</a></li><li><a href="faq.html">FAQ</a></li><li><a href="migration.html">Migrate to 0.4</a></li></ul></div>
-      <div><h2>Build</h2><ul><li><a href="generator.html">Plugin generator</a></li><li><a href="https://github.com/watispro1/MythicalPluginMk3/tree/main/examples">Example bots</a></li><li><a href="./#showcase">Showcase</a></li><li><a href="docs.html#changelog">Changelog</a></li></ul></div>
+      <div><h2>Learn</h2><ul><li><a href="./#quickstart">Quick start</a></li><li><a href="docs.html">Docs</a></li><li><a href="api.html">API reference</a></li><li><a href="faq.html">FAQ</a></li><li><a href="migration.html">Migrate to 0.5</a></li></ul></div>
+      <div><h2>Build</h2><ul><li><a href="generator.html">Plugin generator</a></li><li><a href="https://github.com/watispro1/MythicalPluginMk3/tree/main/examples">Example bots</a></li><li><a href="./#showcase">Showcase</a></li><li><a href="changelog.html">Changelog</a></li></ul></div>
       <div><h2>Project</h2><ul><li><a href="https://github.com/watispro1/MythicalPluginMk3">GitHub</a></li><li><a href="https://www.npmjs.com/package/mythicalpluginmk3">npm</a></li><li><a href="https://github.com/watispro1/MythicalPluginMk3/releases">Releases</a></li><li><a href="https://github.com/watispro1/MythicalPluginMk3/issues">Issues</a></li><li><a href="https://github.com/watispro1/MythicalPluginMk3/blob/main/CONTRIBUTING.md">Contributing</a></li></ul></div>
     </div>
-    <p class="foot-legal">MythicalPluginMk3 v0.4.1 · MIT licensed · Not affiliated with Discord or discord.js. This site sets no cookies and loads nothing from third parties except the live version and download counts from npm.</p>
+    <p class="foot-legal">MythicalPluginMk3 v0.5.0 · MIT licensed · Not affiliated with Discord or discord.js. This site sets no cookies and loads nothing from third parties except the live version and download counts from npm.</p>
   </div>
 </footer>
 <!-- docs:footer:end -->

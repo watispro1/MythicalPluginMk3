@@ -15,6 +15,7 @@ let settings: LifecycleContext<Config> | null = null;
 
 export const notesPlugin = definePlugin({
   name: "notes",
+  version: "1.0.0",
   config,
   commands: [
     {

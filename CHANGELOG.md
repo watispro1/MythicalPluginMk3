@@ -5,6 +5,92 @@ Notable changes to MythicalPluginMk3, newest first. The format follows
 [semver](https://semver.org). Before 1.0.0 a minor release may change the API;
 the changelog says when it does.
 
+## 0.5.0 (2026-12-12)
+
+Hot reload, scoped resources, dependency version ranges, plugin health, a test
+harness, and proper ES module types. A minor release: nothing was removed, and
+the changes in behaviour are bug fixes listed under Fixed.
+
+### Added
+- **ES module types.** The package now ships `.d.mts` types and an `.mjs`
+  entry next to the CommonJS build, chosen by the `import`/`require`
+  conditions of the exports map. Under `"moduleResolution": "NodeNext"` an ES
+  module bot's discord.js `Client` and the framework's are now the same type,
+  so `framework.attach(client)` type-checks (it failed with "Client is not
+  assignable to Client" in 0.4). `import` and `require` share one instance.
+- **Hot reload.** `framework.reloadPlugin(name, replacement?)` swaps a plugin
+  for a new version (or restarts it); plugins that depend on it are unloaded
+  first and loaded again after it. A replacement that fails the definition
+  checks throws before anything is torn down. `framework.loadPlugin(plugin)`
+  and `framework.unloadPlugin(name)` add and remove plugins at runtime. All
+  three return `{ plugins, commandsChanged }` so the host knows when to
+  register commands again.
+- **Scoped resources.** `ctx.on(event, handler)`, `ctx.setTimeout`,
+  `ctx.setInterval` and `ctx.onCleanup(fn)` on every lifecycle and event
+  context. They are released automatically when the plugin unloads or is
+  reloaded; `ctx.on` listeners also follow `disablePlugin`/`enablePlugin`.
+- **Dependency version ranges.** Plugins can declare `version: "1.2.0"`, and
+  `dependsOn` entries can carry a semver range: `"economy@^1.2.0"`. A range
+  the dependency doesn't satisfy is a `DefinitionError` at startup. The
+  matcher (`satisfies`, `parseVersion`, `compareVersions`, `isValidRange`,
+  `parseDependency`) is exported and has no dependencies.
+- **Lifecycle hooks.** `onError(ctx, error, { where })` on a plugin hears about
+  failures of its commands, components, events, scoped listeners, timers and
+  cleanups. `validateConfig(values)` checks a whole config across fields
+  before it is saved and rejects it with a `ConfigValidationError`.
+- **Scoped logger.** `ctx.log` is now the host logger scoped to the plugin:
+  `child({ plugin })` for loggers that have it (pino, winston), otherwise a
+  `[name] ` prefix. `framework.pluginLogger(name)` and `createScopedLogger`.
+- **Health.** `framework.health()` gives each plugin's status (registered,
+  loaded, failed, unloaded), listeners, timers, running handlers, error count
+  and last error, plus an overall `ok` and readable `problems`;
+  `formatHealth(health)` prints it for an owner-only status command.
+  `framework.pluginStatus(name)`, `framework.idle()` and
+  `diagnostics().pluginStatus`.
+- **Testing helper.** `mythicalpluginmk3/testing`: `createTestHarness({ plugins })`
+  runs plugins through a real framework with a `MockClient`, and
+  `h.command()`, `h.press()`, `h.select()`, `h.submitModal()`,
+  `h.autocomplete()` and `h.emit()` return the replies they produced. The
+  mocks (`mockCommand`, `mockButton`, `mockSelect`, `mockModal`,
+  `mockAutocomplete`) and `recordingLogger` are exported too.
+- Config: `field.custom(default, check)` for your own rules and
+  `field.integer(default, rules)`.
+- `drainTimeoutMs` option: how long unloading waits for running handlers
+  (default 10 seconds).
+
+### Fixed
+- `load()` called twice ran every `onLoad` twice; it now loads only plugins
+  that aren't loaded yet and retries the ones that failed. Concurrent calls
+  run once.
+- `unload()` ran `onUnload` for plugins whose `onLoad` failed, and ran it again
+  on a second `unload()`.
+- A plugin whose `onLoad` failed still received events and `onReady`; its
+  listeners now stay off until a later `load()` succeeds.
+- Listeners were removed from the most recent client: after
+  `ready(otherClient)`, `disablePlugin` and `unload` left the original
+  client's listeners attached. Each listener now comes off the client it was
+  added to.
+- `unload()` ran `onUnload` while event handlers were still running; it now
+  waits for them (up to `drainTimeoutMs`).
+- Lifecycle operations (`load`, `ready`, `unload`, `enablePlugin`,
+  `disablePlugin` and the hot-reload calls) could interleave; they now run one
+  at a time, and a hook that starts another one doesn't deadlock.
+- A `field.list` or `field.record` default was shared and mutable: a handler
+  pushing to it changed the default of every guild. Defaults are frozen copies.
+- `onConfigChange` reported a record as changed when only its key order
+  differed.
+- `setPluginConfig(plugin, guild, null)` threw a `TypeError`; a patch that
+  isn't an object is now a `ConfigValidationError`.
+- Scheduler: a `cancel()` while a `scheduleOnce`/`scheduleInterval` store save
+  was in flight was undone when the save finished; the cancel now wins, and
+  of two racing schedules of one id the later one wins.
+
+### Changed
+- `dependsOn` errors name the bad entry. `diagnostics()` has a
+  `pluginStatus` field. The package's `exports` map has `import` and
+  `require` conditions and a `./testing` subpath (`typesVersions` covers
+  older `moduleResolution` settings).
+
 ## 0.4.1 (2026-12-10)
 
 Published to npm; exports map; install docs.

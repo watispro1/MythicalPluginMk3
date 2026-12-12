@@ -1,6 +1,6 @@
 export { FRAMEWORK_NAME, FRAMEWORK_VERSION } from "./meta";
 export { ERROR_CODES, FrameworkError, DefinitionError, ConfigValidationError, LifecycleError, formatIssues, type FrameworkErrorCode, type Issue } from "./errors";
-export { field, defaultsOf, isUnsafeKey, type ConfigOf, type ConfigSchema, type Field, type ParseResult } from "./config/schema";
+export { field, defaultsOf, isUnsafeKey, type ConfigOf, type ConfigSchema, type Field, type NumberRules, type ParseResult, type RecordRules, type StringRules } from "./config/schema";
 export { resolveConfig, checkPatch, type ResolvedConfig } from "./config/resolve";
 export { migrateConfig, type ConfigMigration, type MigrateConfigOptions, type MigratedConfigResult } from "./config/migrate";
 export { assertStoreKey, type ConfigStore, type StoredConfig } from "./storage/types";
@@ -27,7 +27,12 @@ export { encodeCustomId, parseCustomId, CUSTOM_ID_MAX, type ParsedCustomId } fro
 export { safeReply, type Repliable } from "./reply";
 export { validatePlugin, validateRegistry } from "./validate";
 export { PluginRegistry, type RegistryOptions, type ResolvedCommand } from "./registry";
-export { orderPlugins, type PluginOrder } from "./dependencies";
+export { orderPlugins, parseDependency, type DependencySpec, type PluginOrder } from "./dependencies";
+export { parseVersion, compareVersions, satisfies, isValidRange, type SemVer } from "./semver";
+export { createScopedLogger } from "./logger";
+export { formatHealth, type FrameworkHealth, type PluginHealth } from "./runtime/health";
+export type { HotSwapResult, PluginStatus } from "./runtime/host";
+export type { PluginErrorRecord } from "./runtime/scope";
 export { buildCommand, commandPayloads, commandPayloadHash, registerCommands, MAX_SLASH_COMMANDS, type CommandRest, type RegistrationTarget } from "./registration";
 export { Framework, createFramework } from "./runtime/framework";
 export { exportGuildData, type GuildDataExport } from "./runtime/guildData";
@@ -58,6 +63,7 @@ export {
   type Meta,
   type Plugin,
   type PluginDefinition,
+  type PluginErrorInfo,
   type PremiumAccess,
   type PremiumHooks,
   type SubcommandDefinition,

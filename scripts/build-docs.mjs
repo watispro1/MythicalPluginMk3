@@ -9,6 +9,7 @@
 //   guides                 docs/*.md (docs.html)
 //   changelog              CHANGELOG.md (docs.html)
 //   migration-changes      the 0.4.0 changelog entry (migration.html)
+//   migration-changes-050  the 0.5.0 changelog entry (migration.html)
 //   pkgjson                the package.json dependency lines (index.html, docs.html)
 //
 //   node scripts/build-docs.mjs          rewrite the files
@@ -45,8 +46,10 @@ const PAGES = {
     description: "Pick a name, commands, cooldown, permission level and config fields, and get a ready MythicalPluginMk3 plugin file in TypeScript or JavaScript." },
   "faq.html": { nav: "faq", url: "faq.html", title: "FAQ & troubleshooting · MythicalPluginMk3", short: "FAQ",
     description: "Answers to common MythicalPluginMk3 questions: gateway intents, registering slash commands, CommonJS vs ESM, and the discord.js peer version." },
-  "migration.html": { nav: "migration", url: "migration.html", title: "Migrating from 0.3 to 0.4 · MythicalPluginMk3", short: "Migration 0.3 → 0.4",
-    description: "Upgrade a bot from MythicalPluginMk3 0.3 to 0.4: install from npm, then check the behaviour changes to registration, scheduler, config, replies and validation." },
+  "migration.html": { nav: "migration", url: "migration.html", title: "Migrating to 0.5 · MythicalPluginMk3", short: "Migration 0.4 → 0.5",
+    description: "Upgrade a bot from MythicalPluginMk3 0.4 to 0.5 (and from 0.3 to 0.4): what changed in loading and unloading, ES module types, and the new hot reload, health and testing APIs." },
+  "changelog.html": { nav: "changelog", url: "changelog.html", title: "Changelog · MythicalPluginMk3", short: "Changelog",
+    description: "Every MythicalPluginMk3 release, newest first: what was added, changed and fixed in each version, from CHANGELOG.md." },
   "404.html": { nav: "", url: null, title: "Page not found · MythicalPluginMk3", short: "Not found",
     description: "This page doesn't exist. Search the MythicalPluginMk3 docs or head back home." },
 };
@@ -142,26 +145,31 @@ const GROUPS = {
   diagnostics: "Diagnostics", scheduler: "Scheduler", guildLifecycle: "Guild lifecycle", ergonomics: "Modals & selects",
   rateLimit: "Rate limits", autocomplete: "Autocomplete", sharding: "Sharding", "runtime/options": "Framework",
   "runtime/pluginState": "Plugins & registry", types: "Defining plugins",
+  semver: "Plugins & registry", logger: "Framework", "runtime/health": "Diagnostics", "runtime/host": "Framework", "runtime/scope": "Diagnostics",
+  testing: "Testing (mythicalpluginmk3/testing)",
 };
 
 function apiEntries() {
-  const program = ts.createProgram([join(root, "src/index.ts")], { strict: true, target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, skipLibCheck: true, types: [] });
+  const program = ts.createProgram([join(root, "src/index.ts"), join(root, "src/testing.ts")], { strict: true, target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, skipLibCheck: true, types: [] });
   const checker = program.getTypeChecker();
-  const index = program.getSourceFile(join(root, "src/index.ts"));
   const fmt = ts.TypeFormatFlags.NoTruncation;
   const printer = ts.createPrinter({ removeComments: true });
   const entries = [];
   const clip = (s, n = 600) => (s.length > n ? s.slice(0, n).replace(/\s+\S*$/, "") + " …" : s);
 
-  for (const stmt of index.statements) {
-    if (!ts.isExportDeclaration(stmt) || !stmt.exportClause || !ts.isNamedExports(stmt.exportClause)) continue;
-    const mod = stmt.moduleSpecifier.text.replace(/^\.\//, "");
-    for (const el of stmt.exportClause.elements) {
-      const local = checker.getSymbolAtLocation(el.name);
-      const sym = local && local.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(local) : local;
+  // The main entry's exports, then the /testing subpath's.
+  const exported = [];
+  for (const file of ["src/index.ts", "src/testing.ts"]) {
+    const sf = program.getSourceFile(join(root, file));
+    for (const sym of checker.getExportsOfModule(checker.getSymbolAtLocation(sf))) exported.push({ file, sym });
+  }
+  for (const { file: entryFile, sym: exportSym } of exported) {
+    {
+      const sym = exportSym.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(exportSym) : exportSym;
       const decl = sym?.declarations?.[0];
       if (!sym || !decl) continue;
-      const name = el.name.text;
+      const mod = relative(join(root, "src"), decl.getSourceFile().fileName).replace(/\\/g, "/").replace(/\.ts$/, "");
+      const name = exportSym.name;
       let kind = "const";
       let sig = "";
       const src = decl.getSourceFile();
@@ -200,7 +208,8 @@ function apiEntries() {
         }
       }
       const doc = ts.displayPartsToString(sym.getDocumentationComment(checker)).trim();
-      entries.push({ name, kind, sig, doc, group: GROUPS[mod] ?? "Other", file: relative(root, src.fileName).replace(/\\/g, "/") });
+      const group = entryFile === "src/testing.ts" ? GROUPS.testing : GROUPS[mod] ?? "Other";
+      entries.push({ name, kind, sig, doc, group, file: relative(root, src.fileName).replace(/\\/g, "/") });
     }
   }
   return entries;
@@ -251,6 +260,10 @@ const README_SECTIONS = [
   ["Command registration", "registration", 2],
   ["Using it inside an existing bot", "existing-bot", 2],
   ["Errors", "errors", 2],
+  ["Hot reload and scoped resources", "hot-reload", 2],
+  ["Dependency versions", "versions", 2],
+  ["Health and errors in plugins", "health", 2],
+  ["Testing your plugins", "testing", 2],
 ];
 function readmeSection(title, depth) {
   const src = read("README.md").replace(/\r\n/g, "\n");
@@ -306,11 +319,13 @@ function changelog() {
   }).join("\n") + "\n";
 }
 
-function migrationChanges() {
-  const r = RELEASES.find((x) => x.version === "0.4.0");
-  if (!r) throw new Error("CHANGELOG.md has no 0.4.0 entry");
-  return `<div class="release-body">${markdown(r.body, { link: repoLink("CHANGELOG.md"), idPrefix: "c040-", shift: 1 }).html}</div>\n`;
+function releaseBody(version) {
+  const r = RELEASES.find((x) => x.version === version);
+  if (!r) throw new Error(`CHANGELOG.md has no ${version} entry`);
+  return `<div class="release-body">${markdown(r.body, { link: repoLink("CHANGELOG.md"), idPrefix: `c${version.replace(/\./g, "")}-`, shift: 1 }).html}</div>\n`;
 }
+const migrationChanges = () => releaseBody("0.4.0");
+const migrationChanges050 = () => releaseBody("0.5.0");
 
 const pkgjson = () =>
   `<pre data-lang="json"><code class="language-json">"dependencies": {\n  "discord.js": "^14.28.1",\n  "mythicalpluginmk3": "^${VERSION}"\n}</code></pre>`;
@@ -330,7 +345,8 @@ const NAV = [
   ["api", "api.html", "API"],
   ["generator", "generator.html", "Generator"],
   ["faq", "faq.html", "FAQ"],
-  ["migration", "migration.html", "Migrate to 0.4"],
+  ["migration", "migration.html", "Migrate"],
+  ["changelog", "changelog.html", "Changelog"],
   ["showcase", "./#showcase", "Showcase"],
 ];
 
@@ -380,8 +396,8 @@ function footer() {
         <a class="brand" href="./"><img src="favicon.svg" alt="" width="28" height="28" /><span class="brand-name">MythicalPluginMk3</span></a>
         <p>A typed plugin framework for discord.js v14 bots. MIT licensed, no runtime dependencies.</p>
       </div>
-      ${col("Learn", [["./#quickstart", "Quick start"], ["docs.html", "Docs"], ["api.html", "API reference"], ["faq.html", "FAQ"], ["migration.html", "Migrate to 0.4"]])}
-      ${col("Build", [["generator.html", "Plugin generator"], [`${REPO}/tree/main/examples`, "Example bots"], ["./#showcase", "Showcase"], ["docs.html#changelog", "Changelog"]])}
+      ${col("Learn", [["./#quickstart", "Quick start"], ["docs.html", "Docs"], ["api.html", "API reference"], ["faq.html", "FAQ"], ["migration.html", "Migrate to 0.5"]])}
+      ${col("Build", [["generator.html", "Plugin generator"], [`${REPO}/tree/main/examples`, "Example bots"], ["./#showcase", "Showcase"], ["changelog.html", "Changelog"]])}
       ${col("Project", [[REPO, "GitHub"], [NPM, "npm"], [`${REPO}/releases`, "Releases"], [`${REPO}/issues`, "Issues"], [`${REPO}/blob/main/CONTRIBUTING.md`, "Contributing"]])}
     </div>
     <p class="foot-legal">MythicalPluginMk3 v${VERSION} · MIT licensed · Not affiliated with Discord or discord.js. This site sets no cookies and loads nothing from third parties except the live version and download counts from npm.</p>
@@ -498,7 +514,7 @@ function sitemap() {
 }
 
 // ---------------------------------------------------------------- write
-const MAKERS = { header, footer, api, readme, guides, changelog, "migration-changes": migrationChanges, pkgjson };
+const MAKERS = { header, footer, api, readme, guides, changelog, "migration-changes": migrationChanges, "migration-changes-050": migrationChanges050, pkgjson };
 const outputs = new Map();
 const pageHtml = [];
 for (const file of Object.keys(PAGES)) {

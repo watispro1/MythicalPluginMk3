@@ -109,6 +109,7 @@
     setTimeout(function () { btn.textContent = label; btn.classList.remove("done"); }, 1600);
   }
   // A copy button on every code block, API signatures included.
+  var wraps = [];
   $$("pre").forEach(function (pre) {
     if (pre.hasAttribute("data-nocopy")) return;
     var wrap = pre.parentNode.classList && pre.parentNode.classList.contains("code-wrap") ? pre.parentNode : null;
@@ -123,7 +124,21 @@
     b.setAttribute("aria-label", "Copy code");
     b.addEventListener("click", function () { copy(pre.textContent.replace(/\n$/, ""), b); b.setAttribute("aria-label", "Copy code"); });
     wrap.appendChild(b);
+    wraps.push(wrap);
   });
+  // A block whose lines scroll sideways gets a strip above the code for its
+  // copy button, so the button never sits on top of a long line.
+  function markOverflow() {
+    wraps.forEach(function (w) {
+      var pre = w.querySelector("pre");
+      if (!pre) return;
+      w.classList.remove("code-overflow");
+      if (pre.scrollWidth > pre.clientWidth + 1) w.classList.add("code-overflow");
+    });
+  }
+  markOverflow();
+  var resizeTimer = null;
+  window.addEventListener("resize", function () { window.clearTimeout(resizeTimer); resizeTimer = setTimeout(markOverflow, 120); });
   $$("[data-copy-from]").forEach(function (b) {
     b.addEventListener("click", function () {
       var panel = $(b.getAttribute("data-copy-from"));
@@ -352,5 +367,5 @@
     filter();
   }
 
-  window.MPM3Site = { paint: paint, copy: copy };
+  window.MPM3Site = { paint: function (code) { paint(code); markOverflow(); }, copy: copy, markOverflow: markOverflow };
 })();

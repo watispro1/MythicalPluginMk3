@@ -246,6 +246,8 @@ pre {
   font-size: .8rem; font-weight: 600; background: var(--surface); opacity: .92;
 }
 .copy-btn.done { color: var(--accent); border-color: var(--accent); }
+/* Long lines scroll sideways: the copy button gets its own strip above the code instead of covering it. */
+.code-wrap.code-overflow > pre, .gen-out .code-wrap > pre { padding-top: 3.2rem; padding-right: 1.1rem; }
 .tok-kw { color: var(--tok-kw); }
 .tok-str { color: var(--tok-str); }
 .tok-num { color: var(--tok-num); }

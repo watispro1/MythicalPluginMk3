@@ -45,10 +45,21 @@ function fail<T>(error: string): ParseResult<T> {
   return { ok: false, error };
 }
 
+/** Freezes arrays and plain objects all the way down, so a shared default can't be changed by one guild's handler. */
+function deepFreeze<T>(value: T): T {
+  if (typeof value !== "object" || value === null || Object.isFrozen(value)) return value;
+  const proto = Object.getPrototypeOf(value) as unknown;
+  if (!Array.isArray(value) && proto !== Object.prototype && proto !== null) return value;
+  for (const v of Object.values(value)) deepFreeze(v);
+  return Object.freeze(value);
+}
+
 function make<T>(kind: string, def: T, parse: (value: unknown) => ParseResult<T>): Field<T> {
-  const field: Field<T> = { kind, default: def, parse };
   const checked = parse(def);
   if (!checked.ok) throw new TypeError(`Default for ${kind} field is invalid: ${checked.error}`);
+  // A frozen copy of plain data, so neither the caller nor a handler can change the default every guild shares.
+  const plain = Array.isArray(def) || (typeof def === "object" && def !== null && Object.getPrototypeOf(def) === Object.prototype);
+  const field: Field<T> = { kind, default: plain ? deepFreeze(structuredClone(def)) : def, parse };
   return Object.freeze(field);
 }
 
@@ -153,8 +164,34 @@ function record<T>(value: Field<T>, def: Readonly<Record<string, T>> = {}, rules
   });
 }
 
+/**
+ * A field with your own check: `check` returns an error message for a bad
+ * value, or nothing when the value is fine (it is then used as is).
+ *
+ * ```ts
+ * const hexColor = field.custom("#5865f2", (v) => (typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v) ? null : "expected a colour like #5865f2"));
+ * ```
+ */
+function custom<T>(def: T, check: (value: unknown) => string | null | undefined | void, kind = "custom"): Field<T> {
+  if (typeof check !== "function") throw new TypeError("field.custom needs a check function");
+  return make(kind, def, (v) => {
+    let error: unknown;
+    try {
+      error = check(v);
+    } catch (e) {
+      error = e instanceof Error ? e.message : String(e);
+    }
+    return typeof error === "string" && error ? fail(error) : ok(v as T);
+  });
+}
+
+/** An integer field: `field.integer(5, { min: 1 })` is `field.number(5, { min: 1, integer: true })`. */
+function integer(def: number, rules: Omit<NumberRules, "integer"> = {}): Field<number> {
+  return number(def, { ...rules, integer: true });
+}
+
 /** Field builders: `field.boolean(false)`, `field.number(5, { min: 1, max: 10, integer: true })`, ... */
-export const field = { boolean, number, string, choice, snowflake, list, record, nullable } as const;
+export const field = { boolean, number, integer, string, choice, snowflake, list, record, nullable, custom } as const;
 
 /** The default config for a schema. */
 export function defaultsOf<S extends ConfigSchema>(schema: S): ConfigOf<S> {

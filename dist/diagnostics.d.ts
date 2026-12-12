@@ -21,6 +21,8 @@ export interface FrameworkDiagnostics {
     /** Command, component and plugin cooldowns being tracked in memory. */
     readonly activeCooldowns: number;
     readonly recentLifecycleFailures: readonly LifecycleFailureRecord[];
+    /** Each plugin's lifecycle status (registered, loaded, failed, unloaded). */
+    readonly pluginStatus: Readonly<Record<string, string>>;
 }
 export declare function buildDiagnostics(input: {
     attached: boolean;
@@ -29,6 +31,7 @@ export declare function buildDiagnostics(input: {
     recentLifecycleFailures: readonly LifecycleFailureRecord[];
     configCacheSize?: number;
     activeCooldowns?: number;
+    pluginStatus?: Readonly<Record<string, string>>;
 }): FrameworkDiagnostics;
 /** Group all registered plugin commands by `command.meta.category` or `plugin.meta.category` (default "general"). */
 export declare function groupCommandsByCategory(registry: PluginRegistry): Record<string, CommandList>;

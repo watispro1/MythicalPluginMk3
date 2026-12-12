@@ -99,6 +99,26 @@ export interface LifecycleContext<S extends ConfigSchema = ConfigSchema> {
    * whole seconds left. Keys are kept per plugin, so two plugins never share one.
    */
   useCooldown(key: string, ms: number): number | null;
+  /**
+   * Listen to a client event for as long as the plugin is loaded. The listener
+   * comes off by itself when the plugin unloads, is reloaded or is turned off
+   * bot-wide (and comes back when it is turned on again). Errors are isolated
+   * like those of `events` handlers. Before attach() the listener waits and is
+   * added when the framework attaches. Returns a function that removes it early.
+   */
+  on<K extends keyof ClientEvents>(event: K, handler: (...args: ClientEvents[K]) => unknown): () => void;
+  /** Run `fn` when the plugin unloads or is reloaded (after onUnload), last registered first. Returns a function that cancels it. */
+  onCleanup(fn: () => unknown): () => void;
+  /** setTimeout that is cleared when the plugin unloads. Errors are isolated. Returns a function that cancels it. */
+  setTimeout(fn: () => unknown, ms: number): () => void;
+  /** setInterval that is cleared when the plugin unloads. Errors are isolated. Returns a function that cancels it. */
+  setInterval(fn: () => unknown, ms: number): () => void;
+}
+
+/** Where a plugin's handler failed, for its onError hook. */
+export interface PluginErrorInfo {
+  /** "command /ping", "component greet/again", "event guildCreate", "listener messageCreate", "timer", "cleanup". */
+  readonly where: string;
 }
 
 /** What onConfigChange receives after a guild's config for the plugin was saved. */
@@ -177,7 +197,12 @@ export interface PluginDefinition<S extends ConfigSchema = ConfigSchema> {
   readonly components?: readonly ComponentDefinition<S>[];
   readonly events?: PluginEvents<S>;
   readonly meta?: Meta;
-  /** Names of plugins this one needs. They load and get ready before it, and unload after it. */
+  /** This plugin's own version (semver, e.g. "1.2.0"). Other plugins can require a range of it in dependsOn. */
+  readonly version?: string;
+  /**
+   * Plugins this one needs, by name, optionally with a semver range: `"db"`,
+   * `"economy@^1.2.0"`. They load and get ready before it, and unload after it.
+   */
   readonly dependsOn?: readonly string[];
   /** False keeps the plugin on in every guild (a settings plugin, say). Default true. */
   readonly canDisable?: boolean;
@@ -190,6 +215,18 @@ export interface PluginDefinition<S extends ConfigSchema = ConfigSchema> {
   onDisable?(ctx: LifecycleContext<S>): Promise<void> | void;
   /** Runs after this framework saved a change to a guild's config for the plugin. Errors are logged, not thrown. */
   onConfigChange?(ctx: LifecycleContext<S>, change: ConfigChange<S>): Promise<void> | void;
+  /**
+   * Checks a whole config before it is saved, for rules across fields ("min
+   * must be below max"). Return nothing when it is fine, or a message (or a
+   * list of issues) to reject the save with a ConfigValidationError.
+   */
+  validateConfig?(values: ConfigOf<S>): string | readonly Issue[] | null | undefined | void;
+  /**
+   * Called when one of this plugin's commands, components, events, scoped
+   * listeners or timers fails. The framework still logs the error and answers
+   * the member; errors thrown here are logged and otherwise ignored.
+   */
+  onError?(ctx: LifecycleContext<S>, error: unknown, info: PluginErrorInfo): Promise<void> | void;
 }
 
 const PLUGIN = Symbol.for(`${FRAMEWORK_NAME}/plugin`);

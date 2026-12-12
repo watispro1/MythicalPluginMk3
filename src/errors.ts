@@ -20,6 +20,7 @@ export const ERROR_CODES = {
   unknownComponent: "unknown_component",
   unknownPlugin: "unknown_plugin",
   pluginInUse: "plugin_in_use",
+  pluginExists: "plugin_exists",
   dependencyDisabled: "dependency_disabled",
   dependencyFailed: "dependency_failed",
   cannotDisable: "cannot_disable",

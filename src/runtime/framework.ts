@@ -1,50 +1,51 @@
-import type { AutocompleteInteraction, ChatInputCommandInteraction, Client, ClientEvents, Interaction, SlashCommandBuilder } from "discord.js";
+import type { AutocompleteInteraction, ChatInputCommandInteraction, Client, Interaction, SlashCommandBuilder } from "discord.js";
 import { encodeCustomId, parseCustomId } from "../customId";
 import { CooldownTracker } from "../cooldowns";
 import { DefinitionError, FrameworkError, type Issue } from "../errors";
-import { buildDiagnostics, groupCommandsByCategory, recordLifecycleFailure, type FrameworkDiagnostics, type LifecycleFailureRecord } from "../diagnostics";
+import { buildDiagnostics, groupCommandsByCategory, type FrameworkDiagnostics } from "../diagnostics";
 import { PERMISSIONS_STORE_KEY, levelValue, memberLevel, permissionOverrideSchema, type PermissionOverrides } from "../permissions";
-import { PluginRegistry, resolveEntry } from "../registry";
+import { resolveEntry, type PluginRegistry } from "../registry";
 import { buildCommand } from "../registration";
-import { safeReply, type Repliable } from "../reply";
+import { safeReply } from "../reply";
 import { ConfigService } from "../storage/configService";
 import { defaultsOf, type ConfigSchema } from "../config/schema";
-import type { CommandContext, ComponentContext, ComponentInteraction, EventContext, Plugin } from "../types";
+import type { CommandContext, ComponentContext, ComponentInteraction, FrameworkLogger, Plugin } from "../types";
 import { levelAllows, passGates, readOrDefault, type GatePass, type GateRuntime } from "./gates";
-import { eventContext, interactionContext, lifecycleContext } from "./contexts";
-import { changedKeys, runStage } from "./lifecycle";
+import { interactionContext, lifecycleContext } from "./contexts";
+import { changedKeys } from "./lifecycle";
+import { PluginHost, type HostRuntime, type HotSwapResult, type PluginStatus } from "./host";
+import { buildHealth, type FrameworkHealth } from "./health";
+import { createScopedLogger } from "../logger";
+import { answerFailures, crossFieldIssues, reportPluginError } from "./failures";
 import { resolveOptions, type FrameworkOptions, type ResolvedOptions } from "./options";
 import { PLUGINS_STORE_KEY, disabledInGuild, effectiveConfig, pluginSwitchSchema } from "./pluginState";
 import { exportGuildData, type GuildDataExport } from "./guildData";
 
-/** One listener on the client: a plugin's event handler, or the interaction router (plugin null). */
-type Listener = { plugin: string | null; event: keyof ClientEvents; fn: (...args: unknown[]) => void };
-
 /** One running instance: the plugins, their config, and the dispatch for commands, components and events. */
 export class Framework implements GateRuntime {
   readonly options: ResolvedOptions;
-  readonly registry: PluginRegistry;
   readonly config: ConfigService;
   readonly cooldowns = new CooldownTracker();
-  private listeners: Listener[] = [];
-  private client: Client | null = null;
-  private attached = false;
-  private readonly disabled: Set<string>;
-  private readonly lifecycleFailures: LifecycleFailureRecord[] = [];
+  private readonly host: PluginHost;
+  private readonly loggers = new Map<string, FrameworkLogger>();
 
   constructor(options: FrameworkOptions) {
     this.options = resolveOptions(options);
-    this.registry = new PluginRegistry(options.plugins, { reservedCommands: this.options.reservedCommands });
     this.config = new ConfigService(this.options.store, { ttlMs: this.options.configCacheTtlMs });
-    this.disabled = new Set(this.options.disabledPlugins);
+    this.host = new PluginHost(this.runtime(), options.plugins, this.options.disabledPlugins, (plugin, error, where) => this.report(plugin, error, where, true));
     const issues: Issue[] = [];
-    for (const name of this.disabled) {
+    for (const name of this.host.disabled) {
       if (!this.registry.get(name)) issues.push({ path: "disabledPlugins", message: `no plugin named "${name}"` });
       for (const dependent of this.registry.dependents(name)) {
-        if (!this.disabled.has(dependent)) issues.push({ path: "disabledPlugins", message: `plugin ${dependent} depends on ${name}, so it has to start turned off too` });
+        if (!this.host.disabled.has(dependent)) issues.push({ path: "disabledPlugins", message: `plugin ${dependent} depends on ${name}, so it has to start turned off too` });
       }
     }
     if (issues.length) throw new DefinitionError("Framework options are invalid", issues);
+  }
+
+  /** The current plugins and their commands and components. A new registry replaces it when plugins are loaded, unloaded or reloaded at runtime. */
+  get registry(): PluginRegistry {
+    return this.host.registry;
   }
 
   /** The builder for one of this framework's commands (for hosts that register through their own loader). */
@@ -95,7 +96,19 @@ export class Framework implements GateRuntime {
   }
 
   isPluginEnabled(name: string): boolean {
-    return !this.disabled.has(this.mustGet(name).name);
+    return !this.host.disabled.has(this.mustGet(name).name);
+  }
+
+  /** A plugin's lifecycle status: registered, loaded, failed or unloaded. */
+  pluginStatus(name: string): PluginStatus {
+    return this.host.statusOf(this.mustGet(name).name);
+  }
+
+  /** The logger a plugin's contexts get: the host logger scoped to the plugin. */
+  pluginLogger(name: string): FrameworkLogger {
+    let log = this.loggers.get(name);
+    if (!log) this.loggers.set(name, (log = createScopedLogger(this.options.logger, name)));
+    return log;
   }
 
   /**
@@ -105,32 +118,42 @@ export class Framework implements GateRuntime {
    * plugin depends on it. Returns false when it was already off.
    */
   async disablePlugin(name: string): Promise<boolean> {
-    const plugin = this.mustGet(name);
-    if (this.disabled.has(plugin.name)) return false;
-    const users = this.registry.dependents(plugin.name).filter((d) => !this.disabled.has(d));
-    if (users.length) throw new FrameworkError("plugin_in_use", `Plugin ${plugin.name} can't be turned off while ${users.join(", ")} depend${users.length === 1 ? "s" : ""} on it`);
-    this.disabled.add(plugin.name);
-    this.detach((l) => l.plugin === plugin.name);
-    await runStage([plugin], "onDisable", (p) => p.definition.onDisable?.(lifecycleContext(this, p)), { skipDependents: false });
-    return true;
+    return this.host.disable(this.mustGet(name));
   }
 
   /** Turn a plugin back on: listeners return if the framework is attached, then onEnable runs. Returns false when it was already on. */
   async enablePlugin(name: string): Promise<boolean> {
-    const plugin = this.mustGet(name);
-    if (!this.disabled.has(plugin.name)) return false;
-    const off = this.registry.dependencies(plugin.name).filter((d) => this.disabled.has(d));
-    if (off.length) throw new FrameworkError("dependency_disabled", `Plugin ${plugin.name} needs ${off.join(", ")}, which ${off.length === 1 ? "is" : "are"} turned off`);
-    this.disabled.delete(plugin.name);
-    if (this.attached && this.client) this.attachEvents(plugin, this.client);
-    await runStage([plugin], "onEnable", (p) => p.definition.onEnable?.(lifecycleContext(this, p)), { skipDependents: false });
-    return true;
+    return this.host.enable(this.mustGet(name));
+  }
+
+  /** Add a plugin at runtime: checked against the others, then onLoad/onReady as the framework already ran them, and its listeners go on. */
+  async loadPlugin(plugin: unknown): Promise<HotSwapResult> {
+    return this.host.add(plugin);
+  }
+
+  /** Remove a plugin at runtime: listeners off, handlers drained, onUnload, scoped resources released. Refused while another plugin needs it. */
+  async unloadPlugin(name: string): Promise<HotSwapResult> {
+    return this.host.remove(this.mustGet(name));
+  }
+
+  /**
+   * Hot reload: swap a plugin for a new version (same name), or restart it.
+   * Its dependents go down first and come back after it. A broken replacement
+   * throws DefinitionError before anything is torn down.
+   */
+  async reloadPlugin(name: string, replacement?: unknown): Promise<HotSwapResult> {
+    return this.host.reload(this.mustGet(name), replacement);
+  }
+
+  /** Resolves when no plugin event handler, scoped listener or timer is running (or after `timeoutMs`). True when idle. */
+  async idle(timeoutMs?: number): Promise<boolean> {
+    return this.host.scopes.idle(undefined, timeoutMs);
   }
 
   /** Whether a plugin is on in a guild: on bot-wide and not turned off there. */
   async pluginEnabledIn(plugin: string, guildId: string | null): Promise<boolean> {
     const p = this.mustGet(plugin);
-    return !this.disabled.has(p.name) && !(await disabledInGuild(this, p, guildId));
+    return !this.host.disabled.has(p.name) && !(await disabledInGuild(this, p, guildId));
   }
 
   /** The plugins a guild turned off. */
@@ -183,9 +206,9 @@ export class Framework implements GateRuntime {
       guildOnly: resolved.command.guildOnly,
     });
     if (!pass) return true;
-    const ctx: CommandContext = { ...interactionContext(this, resolved.plugin, interaction, pass), interaction, commandPath: resolved.path };
+    const ctx: CommandContext = { ...interactionContext(this.runtime(), resolved.plugin, interaction, pass), interaction, commandPath: resolved.path };
     const run = resolved.subcommand ? resolved.subcommand.run.bind(resolved.subcommand) : resolved.command.run?.bind(resolved.command);
-    await this.guarded(pass, () => (run ? run(ctx) : Promise.resolve()));
+    await this.guarded(resolved.plugin, `command /${resolved.path}`, pass, () => (run ? run(ctx) : Promise.resolve()));
     return true;
   }
 
@@ -220,18 +243,18 @@ export class Framework implements GateRuntime {
       ownerId,
     });
     if (!pass) return true;
-    const ctx: ComponentContext = { ...interactionContext(this, entry.plugin, interaction, pass), interaction, args: parsed.args, version: parsed.version };
-    await this.guarded(pass, () => component.run(ctx));
+    const ctx: ComponentContext = { ...interactionContext(this.runtime(), entry.plugin, interaction, pass), interaction, args: parsed.args, version: parsed.version };
+    await this.guarded(entry.plugin, `component ${entry.plugin.name}/${component.name}`, pass, () => component.run(ctx));
     return true;
   }
 
   /** runCommand with the framework's own error reply, for bots that let the framework answer failures. */
   async handleCommand(interaction: ChatInputCommandInteraction): Promise<boolean> {
-    return this.answerFailures(interaction, `/${interaction.commandName}`, () => this.runCommand(interaction));
+    return answerFailures(this.options, interaction, `/${interaction.commandName}`, () => this.runCommand(interaction));
   }
 
   async handleComponent(interaction: ComponentInteraction): Promise<boolean> {
-    return this.answerFailures(interaction, interaction.customId, () => this.runComponent(interaction));
+    return answerFailures(this.options, interaction, interaction.customId, () => this.runComponent(interaction));
   }
 
   /**
@@ -247,7 +270,7 @@ export class Framework implements GateRuntime {
     const level = resolved?.subcommand?.level ?? entry.command.level;
     const allowed =
       resolved !== null &&
-      !this.disabled.has(entry.plugin.name) &&
+      !this.host.disabled.has(entry.plugin.name) &&
       !(await readOrDefault(this, `plugin switches for guild ${String(interaction.guildId)}`, () => disabledInGuild(this, entry.plugin, interaction.guildId), false)) &&
       (await levelAllows(this, interaction, resolved.path, level));
     if (!allowed) {
@@ -265,70 +288,69 @@ export class Framework implements GateRuntime {
 
   /** Listen on a client: events of enabled plugins always, and interactions too unless the host routes them itself. */
   attach(client: Client, options: { interactions?: boolean } = {}): void {
-    if (this.attached) throw new FrameworkError("already_attached", "attach() was already called; call unload() first");
-    this.attached = true;
-    this.client = client;
-    for (const plugin of this.registry.plugins) if (!this.disabled.has(plugin.name)) this.attachEvents(plugin, client);
-    if (options.interactions) {
-      const fn = (interaction: unknown): void => void this.onInteraction(interaction as Interaction);
-      client.on("interactionCreate", fn);
-      this.listeners.push({ plugin: null, event: "interactionCreate", fn });
-    }
+    if (this.host.attached) throw new FrameworkError("already_attached", "attach() was already called; call unload() first");
+    this.host.attachAll(client);
+    if (options.interactions) this.host.scopes.bindRaw(client, "interactionCreate", (interaction: unknown) => void this.onInteraction(interaction as Interaction));
   }
 
   /**
-   * Run every plugin's onLoad, dependencies first. A plugin whose dependency
-   * failed is skipped. Throws LifecycleError naming each plugin that failed or
-   * was skipped.
+   * Run onLoad for every plugin not loaded yet, dependencies first. A plugin
+   * whose dependency failed is skipped. Calling it again retries the plugins
+   * that failed and never runs onLoad twice for one that loaded. Throws
+   * LifecycleError naming each plugin that failed or was skipped; a failed
+   * plugin's listeners stay off until it loads.
    */
   async load(): Promise<void> {
-    await this.runTracked("onLoad", () => runStage(this.registry.plugins, "onLoad", (p) => p.definition.onLoad?.(lifecycleContext(this, p)), { skipDependents: true }));
+    await this.host.load();
   }
 
+  /** Run onReady for every plugin that loaded (or every plugin, when load() wasn't used). */
   async ready(client: Client): Promise<void> {
-    this.client = client;
-    await this.runTracked("onReady", () => runStage(this.registry.plugins, "onReady", (p) => p.definition.onReady?.(eventContext(this, p, client)), { skipDependents: true }));
+    await this.host.ready(client);
   }
 
-  /** Remove every listener, then run every onUnload, dependents before the plugins they need. */
+  /**
+   * Remove every listener, let running handlers finish (up to drainTimeoutMs),
+   * then run onUnload, dependents before the plugins they need, and release
+   * what each plugin registered through its context. A plugin whose onLoad
+   * failed gets no onUnload, and unload() twice runs it once.
+   */
   async unload(): Promise<void> {
-    this.detach(() => true);
-    this.attached = false;
-    await this.runTracked("onUnload", () => runStage([...this.registry.plugins].reverse(), "onUnload", (p) => p.definition.onUnload?.(lifecycleContext(this, p)), { skipDependents: false }));
+    await this.host.unload();
   }
 
   diagnostics(): FrameworkDiagnostics {
-    const { attached, registry, disabled, lifecycleFailures: recentLifecycleFailures } = this;
-    return buildDiagnostics({ attached, registry, disabled, recentLifecycleFailures, configCacheSize: this.config.cacheSize, activeCooldowns: this.cooldowns.size });
+    const { attached, registry, disabled, lifecycleFailures: recentLifecycleFailures } = this.host;
+    const pluginStatus = Object.fromEntries(registry.plugins.map((p) => [p.name, this.host.statusOf(p.name)]));
+    return buildDiagnostics({ attached, registry, disabled, recentLifecycleFailures, configCacheSize: this.config.cacheSize, activeCooldowns: this.cooldowns.size, pluginStatus });
+  }
+
+  /** Per-plugin status, listeners, running handlers and errors, plus an overall ok. See formatHealth() for a text version. */
+  health(): FrameworkHealth {
+    return buildHealth(this.host);
   }
 
   commandsByCategory() { return groupCommandsByCategory(this.registry); }
 
-  private async runTracked(stage: string, fn: () => Promise<void>): Promise<void> {
-    try { await fn(); } catch (error) { recordLifecycleFailure(this.lifecycleFailures, stage, error); throw error; }
-  }
-
-  private attachEvents(plugin: Plugin, client: Client): void {
-    for (const [event, handler] of Object.entries(plugin.definition.events ?? {})) {
-      if (typeof handler !== "function") continue;
-      const ctx = eventContext(this, plugin, client);
-      const fn = (...args: unknown[]): void => {
-        Promise.resolve()
-          .then(() => (handler as (c: EventContext, ...a: unknown[]) => unknown)(ctx, ...args))
-          .catch((error: unknown) => this.options.logger.error(`Plugin ${plugin.name} failed handling ${event}:`, error));
-      };
-      client.on(event, fn);
-      this.listeners.push({ plugin: plugin.name, event: event as keyof ClientEvents, fn });
-    }
-  }
-
-  private detach(which: (listener: Listener) => boolean): void {
-    const client = this.client;
-    this.listeners = this.listeners.filter((l) => {
-      if (!which(l)) return true;
-      client?.off(l.event, l.fn);
-      return false;
+  /** What the contexts and the plugin host call back into. */
+  private rt: HostRuntime | null = null;
+  private runtime(): HostRuntime {
+    // eslint-disable-next-line @typescript-eslint/no-this-alias
+    const fw = this;
+    return (this.rt ??= {
+      get options() { return fw.options; },
+      get cooldowns() { return fw.cooldowns; },
+      get scopes() { return fw.host.scopes; },
+      customId: (plugin, handler, ...args) => fw.customId(plugin, handler, ...args),
+      pluginConfig: (plugin, guildId) => fw.pluginConfig(plugin, guildId),
+      setPluginConfig: (plugin, guildId, patch) => fw.setPluginConfig(plugin, guildId, patch),
+      pluginEnabledIn: (plugin, guildId) => fw.pluginEnabledIn(plugin, guildId),
+      pluginLogger: (plugin) => fw.pluginLogger(plugin),
     });
+  }
+
+  private report(plugin: Plugin, error: unknown, where: string, log: boolean): void {
+    reportPluginError(this.options, this.host.scopes, plugin, error, where, log, () => lifecycleContext(this.runtime(), plugin));
   }
 
   private async onInteraction(interaction: Interaction): Promise<void> {
@@ -337,48 +359,25 @@ export class Framework implements GateRuntime {
     else if (interaction.isButton() || interaction.isAnySelectMenu() || interaction.isModalSubmit()) await this.handleComponent(interaction);
   }
 
-  private async guarded(pass: GatePass, run: () => Promise<void>): Promise<void> {
+  private async guarded(plugin: Plugin, where: string, pass: GatePass, run: () => Promise<void>): Promise<void> {
     try {
       await run();
     } catch (error) {
       pass.release();
+      // The caller (or answerFailures) logs it; here it is only counted and handed to onError.
+      this.report(plugin, error, where, false);
       throw error;
-    }
-  }
-
-  private async answerFailures(interaction: Repliable, where: string, run: () => Promise<boolean>): Promise<boolean> {
-    try {
-      return await run();
-    } catch (error) {
-      const errorId = this.options.newErrorId();
-      this.options.logger.error(`[${errorId}] ${where} failed:`, error);
-      this.reportError(error, errorId, where);
-      await safeReply(interaction, this.options.messages.failed(errorId));
-      return true;
-    }
-  }
-
-  /** Call the host's onError without letting a hook that throws (or rejects) stop the member's error reply. */
-  private reportError(error: unknown, errorId: string, where: string): void {
-    const hook = this.options.onError;
-    if (!hook) return;
-    const failed = (hookError: unknown): void => this.options.logger.error(`[${errorId}] onError hook failed:`, hookError);
-    try {
-      const result: unknown = hook(error, { errorId, where });
-      if (result instanceof Promise) result.catch(failed);
-    } catch (hookError) {
-      failed(hookError);
     }
   }
 
   private async saveConfig(plugin: Plugin, guildId: string, patch: Readonly<Record<string, unknown>>): Promise<Readonly<Record<string, unknown>>> {
     const schema: ConfigSchema = plugin.definition.config ?? {};
-    const { values, previous } = await this.config.update(guildId, plugin.name, schema, patch);
+    const { values, previous } = await this.config.update(guildId, plugin.name, schema, patch, { validate: (v) => crossFieldIssues(plugin, v) });
     const changed = changedKeys(previous, values);
     const def = plugin.definition;
     if (def.onConfigChange && changed.length) {
       try {
-        await def.onConfigChange(lifecycleContext(this, plugin), { guildId, values, previous, changed });
+        await def.onConfigChange(lifecycleContext(this.runtime(), plugin), { guildId, values, previous, changed });
       } catch (error) {
         this.options.logger.error(`Plugin ${plugin.name} failed handling a config change in guild ${guildId}:`, error);
       }
