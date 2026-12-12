@@ -21,6 +21,13 @@ function checkMs(name, ms) {
  */
 class Scheduler {
     jobs = new Map();
+    /**
+     * Bumped by every schedule and cancel of an id. A schedule whose store save
+     * finishes after a later schedule or cancel of the same id gives way to it,
+     * so a cancel() can't be undone by a save that was still in flight.
+     */
+    generations = new Map();
+    cancelledAt = new Map();
     logger;
     store;
     allowOverlap;
@@ -40,7 +47,10 @@ class Scheduler {
         const safeDelay = Math.max(0, Math.floor(delayMs));
         const record = { id, kind: "once", runAt: this.now() + safeDelay, payload };
         this.clearTimer(id);
+        const gen = this.bump(id);
         await this.store?.save(record);
+        if (await this.superseded(id, gen))
+            return record;
         // Cleared again: another schedule for this id may have started while the save was in flight.
         this.clearTimer(id);
         const job = { record, timer: null, running: false };
@@ -68,7 +78,10 @@ class Scheduler {
         const safeInterval = Math.max(MIN_INTERVAL_MS, Math.floor(intervalMs));
         const record = { id, kind: "interval", runAt: this.now() + safeInterval, intervalMs: safeInterval, payload };
         this.clearTimer(id);
+        const gen = this.bump(id);
         await this.store?.save(record);
+        if (await this.superseded(id, gen))
+            return record;
         this.clearTimer(id);
         const job = { record, timer: null, running: false };
         this.jobs.set(id, job);
@@ -95,8 +108,27 @@ class Scheduler {
     /** Cancel a scheduled job and remove it from the store if present. */
     async cancel(id) {
         const existed = this.clearTimer(id);
+        this.cancelledAt.set(id, this.bump(id));
         await this.store?.remove(id);
         return existed;
+    }
+    bump(id) {
+        const gen = (this.generations.get(id) ?? 0) + 1;
+        this.generations.set(id, gen);
+        return gen;
+    }
+    /**
+     * True when a later schedule or cancel of `id` happened while this one was
+     * saving. After a cancel, the record this save just wrote is removed again.
+     */
+    async superseded(id, gen) {
+        const latest = this.generations.get(id);
+        if (latest === gen)
+            return false;
+        if (latest !== undefined && this.cancelledAt.get(id) === latest) {
+            await this.store?.remove(id).catch((err) => this.logger?.warn(`Could not remove cancelled job "${id}" from the store:`, err));
+        }
+        return true;
     }
     /** Restore persisted jobs from the configured store using `resolveHandler(id)`. Malformed records are skipped and logged. */
     async restore(resolveHandler) {

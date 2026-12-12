@@ -56,7 +56,7 @@ class ConfigService {
      * `patch` may be a function of the current config; it runs in the guild's
      * write queue, so a read-modify-write can't lose a concurrent update.
      */
-    async update(guildId, plugin, schema, patch) {
+    async update(guildId, plugin, schema, patch, options = {}) {
         if (typeof patch !== "function") {
             const early = (0, resolve_1.checkPatch)(schema, patch);
             if (early.issues.length)
@@ -68,6 +68,9 @@ class ConfigService {
             if (checked.issues.length)
                 throw new errors_1.ConfigValidationError(plugin, checked.issues);
             const next = { ...previous, ...checked.values };
+            const crossIssues = options.validate?.(Object.freeze({ ...next })) ?? [];
+            if (crossIssues.length)
+                throw new errors_1.ConfigValidationError(plugin, crossIssues);
             this.invalidate(guildId, plugin);
             await this.store.save(guildId, plugin, next);
             // Again after the save: a read that started while it was in flight may have loaded the old value.

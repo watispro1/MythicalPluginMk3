@@ -1,3 +1,4 @@
+import { type Issue } from "../errors";
 import { type ResolvedConfig } from "../config/resolve";
 import { type ConfigOf, type ConfigSchema } from "../config/schema";
 import type { ConfigStore, StoredConfig } from "./types";
@@ -43,7 +44,9 @@ export declare class ConfigService {
      * `patch` may be a function of the current config; it runs in the guild's
      * write queue, so a read-modify-write can't lose a concurrent update.
      */
-    update<S extends ConfigSchema>(guildId: string, plugin: string, schema: S, patch: Readonly<Record<string, unknown>> | ((current: ConfigOf<S>) => Readonly<Record<string, unknown>>)): Promise<{
+    update<S extends ConfigSchema>(guildId: string, plugin: string, schema: S, patch: Readonly<Record<string, unknown>> | ((current: ConfigOf<S>) => Readonly<Record<string, unknown>>), options?: {
+        readonly validate?: (values: ConfigOf<S>) => readonly Issue[];
+    }): Promise<{
         values: ConfigOf<S>;
         previous: ConfigOf<S>;
     }>;

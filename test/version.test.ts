@@ -48,3 +48,7 @@ test("the example bot depends on the current version and the changelog opens wit
   const first = /^## (\d+\.\d+\.\d+) \(\d{4}-\d{2}-\d{2}\)$/m.exec(read("CHANGELOG.md"));
   assert.equal(first?.[1], version, "newest CHANGELOG entry");
 });
+
+test("the docs plugin generator targets the current version", () => {
+  assert.ok(read("docs/assets/generator.js").includes(`var PACKAGE_RANGE = "^${version}";`), "docs/assets/generator.js PACKAGE_RANGE");
+});

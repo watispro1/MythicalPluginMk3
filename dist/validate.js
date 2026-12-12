@@ -7,6 +7,7 @@ const types_1 = require("./types");
 const customId_1 = require("./customId");
 const permissions_1 = require("./permissions");
 const dependencies_1 = require("./dependencies");
+const semver_1 = require("./semver");
 /** Discord's rule for command and option names, restricted to lowercase. */
 exports.COMMAND_NAME = /^[-_\p{Ll}\p{N}]{1,32}$/u;
 exports.PLUGIN_NAME = /^[a-z][a-z0-9-]{0,31}$/;
@@ -134,18 +135,13 @@ function validatePlugin(plugin) {
         if (typeof handler !== "function")
             issues.push({ path: `${path} > event ${event}`, message: "handler must be a function" });
     }
-    for (const hook of ["onLoad", "onReady", "onUnload", "onEnable", "onDisable", "onConfigChange"]) {
+    for (const hook of ["onLoad", "onReady", "onUnload", "onEnable", "onDisable", "onConfigChange", "onError", "validateConfig"]) {
         if (def[hook] !== undefined && typeof def[hook] !== "function")
             issues.push({ path: `${path} > ${hook}`, message: "must be a function" });
     }
-    if (def.dependsOn !== undefined) {
-        const deps = def.dependsOn;
-        if (!Array.isArray(deps) || deps.some((d) => typeof d !== "string" || !exports.PLUGIN_NAME.test(d))) {
-            issues.push({ path: `${path} > dependsOn`, message: "must be a list of plugin names" });
-        }
-        else if (deps.includes(def.name)) {
-            issues.push({ path: `${path} > dependsOn`, message: "a plugin can't depend on itself" });
-        }
+    issues.push(...(0, dependencies_1.checkDependencySpecs)(plugin, exports.PLUGIN_NAME));
+    if (def.version !== undefined && (typeof def.version !== "string" || (0, semver_1.parseVersion)(def.version) === null)) {
+        issues.push({ path: `${path} > version`, message: "must be a semver version such as 1.2.0" });
     }
     if (def.canDisable !== undefined && typeof def.canDisable !== "boolean")
         issues.push({ path: `${path} > canDisable`, message: "must be true or false" });

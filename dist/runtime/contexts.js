@@ -29,7 +29,7 @@ function interactionContext(rt, plugin, interaction, pass) {
         level: pass.level,
         branding: rt.options.branding,
         premium: premiumAccess(rt, interaction.guildId),
-        log: rt.options.logger,
+        log: rt.pluginLogger(plugin.name),
         customId: (handler, ...args) => rt.customId(plugin.name, handler, ...args),
         replyPrivately: (content) => (0, reply_1.safeReply)(interaction, content),
         useCooldown: (key, ms) => useCooldown(rt, plugin, key, ms),
@@ -39,11 +39,15 @@ function lifecycleContext(rt, plugin) {
     return {
         plugin: plugin.name,
         branding: rt.options.branding,
-        log: rt.options.logger,
+        log: rt.pluginLogger(plugin.name),
         config: (guildId) => rt.pluginConfig(plugin.name, guildId),
         setConfig: (guildId, patch) => rt.setPluginConfig(plugin.name, guildId, patch),
         enabledIn: (guildId) => rt.pluginEnabledIn(plugin.name, guildId),
         useCooldown: (key, ms) => useCooldown(rt, plugin, key, ms),
+        on: (event, handler) => rt.scopes.addListener(plugin, event, handler),
+        onCleanup: (fn) => rt.scopes.addCleanup(plugin, fn),
+        setTimeout: (fn, ms) => rt.scopes.addTimer(plugin, fn, ms, false),
+        setInterval: (fn, ms) => rt.scopes.addTimer(plugin, fn, ms, true),
     };
 }
 function eventContext(rt, plugin, client) {

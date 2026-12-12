@@ -35,6 +35,13 @@ export declare const MAX_TIMER_DELAY_MS = 2147483647;
  */
 export declare class Scheduler {
     private readonly jobs;
+    /**
+     * Bumped by every schedule and cancel of an id. A schedule whose store save
+     * finishes after a later schedule or cancel of the same id gives way to it,
+     * so a cancel() can't be undone by a save that was still in flight.
+     */
+    private readonly generations;
+    private readonly cancelledAt;
     private readonly logger?;
     private readonly store?;
     private readonly allowOverlap;
@@ -46,6 +53,12 @@ export declare class Scheduler {
     scheduleInterval(id: string, intervalMs: number, handler: JobHandler, payload?: unknown): Promise<ScheduledJobRecord>;
     /** Cancel a scheduled job and remove it from the store if present. */
     cancel(id: string): Promise<boolean>;
+    private bump;
+    /**
+     * True when a later schedule or cancel of `id` happened while this one was
+     * saving. After a cancel, the record this save just wrote is removed again.
+     */
+    private superseded;
     /** Restore persisted jobs from the configured store using `resolveHandler(id)`. Malformed records are skipped and logged. */
     restore(resolveHandler: (record: ScheduledJobRecord) => JobHandler | null | undefined): Promise<number>;
     /** Whether a job with this id is scheduled. */

@@ -85,6 +85,12 @@ export interface FrameworkOptions {
   readonly onError?: (error: unknown, info: { errorId: string; where: string }) => void;
   /** Makes error ids; injectable for tests. */
   readonly newErrorId?: () => string;
+  /**
+   * How long unload(), unloadPlugin() and reloadPlugin() wait for a plugin's
+   * running event handlers, listeners and timers to finish before its
+   * onUnload runs. Default 10 seconds.
+   */
+  readonly drainTimeoutMs?: number;
 }
 
 export interface ResolvedOptions {
@@ -104,6 +110,7 @@ export interface ResolvedOptions {
   readonly logger: FrameworkLogger;
   readonly onError: ((error: unknown, info: { errorId: string; where: string }) => void) | null;
   readonly newErrorId: () => string;
+  readonly drainTimeoutMs: number;
 }
 
 const SILENT: FrameworkLogger = { debug: () => undefined, info: () => undefined, warn: () => undefined, error: () => undefined };
@@ -159,6 +166,8 @@ export function resolveOptions(options: FrameworkOptions): ResolvedOptions {
   }
   const ttl = options.configCacheTtlMs;
   if (ttl !== undefined && (typeof ttl !== "number" || !Number.isFinite(ttl) || ttl < 0)) issues.push({ path: "configCacheTtlMs", message: "must be a number of milliseconds, 0 or more" });
+  const drain = options.drainTimeoutMs;
+  if (drain !== undefined && (typeof drain !== "number" || Number.isNaN(drain) || drain < 0)) issues.push({ path: "drainTimeoutMs", message: "must be a number of milliseconds, 0 or more" });
   const readError = options.onConfigReadError;
   if (readError !== undefined && readError !== "throw" && readError !== "defaults") issues.push({ path: "onConfigReadError", message: 'must be "throw" or "defaults"' });
   const rules = options.levelRules;
@@ -192,5 +201,6 @@ export function resolveOptions(options: FrameworkOptions): ResolvedOptions {
     logger: options.logger ?? SILENT,
     onError: options.onError ?? null,
     newErrorId: options.newErrorId ?? defaultErrorId,
+    drainTimeoutMs: options.drainTimeoutMs ?? 10_000,
   };
 }

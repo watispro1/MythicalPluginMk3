@@ -79,6 +79,9 @@ function resolveOptions(options) {
     const ttl = options.configCacheTtlMs;
     if (ttl !== undefined && (typeof ttl !== "number" || !Number.isFinite(ttl) || ttl < 0))
         issues.push({ path: "configCacheTtlMs", message: "must be a number of milliseconds, 0 or more" });
+    const drain = options.drainTimeoutMs;
+    if (drain !== undefined && (typeof drain !== "number" || Number.isNaN(drain) || drain < 0))
+        issues.push({ path: "drainTimeoutMs", message: "must be a number of milliseconds, 0 or more" });
     const readError = options.onConfigReadError;
     if (readError !== undefined && readError !== "throw" && readError !== "defaults")
         issues.push({ path: "onConfigReadError", message: 'must be "throw" or "defaults"' });
@@ -114,5 +117,6 @@ function resolveOptions(options) {
         logger: options.logger ?? SILENT,
         onError: options.onError ?? null,
         newErrorId: options.newErrorId ?? defaultErrorId,
+        drainTimeoutMs: options.drainTimeoutMs ?? 10_000,
     };
 }

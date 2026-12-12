@@ -8,7 +8,8 @@ import { isPlugin, type CommandDefinition, type ComponentDefinition, type Plugin
 import { CUSTOM_ID_MAX } from "./customId";
 import { LEVELS } from "./permissions";
 import type { CooldownInput } from "./cooldowns";
-import { orderPlugins } from "./dependencies";
+import { checkDependencySpecs, orderPlugins } from "./dependencies";
+import { parseVersion } from "./semver";
 
 /** Discord's rule for command and option names, restricted to lowercase. */
 export const COMMAND_NAME = /^[-_\p{Ll}\p{N}]{1,32}$/u;
@@ -119,16 +120,12 @@ export function validatePlugin(plugin: unknown): Issue[] {
   for (const [event, handler] of Object.entries(def.events ?? {})) {
     if (typeof handler !== "function") issues.push({ path: `${path} > event ${event}`, message: "handler must be a function" });
   }
-  for (const hook of ["onLoad", "onReady", "onUnload", "onEnable", "onDisable", "onConfigChange"] as const) {
+  for (const hook of ["onLoad", "onReady", "onUnload", "onEnable", "onDisable", "onConfigChange", "onError", "validateConfig"] as const) {
     if (def[hook] !== undefined && typeof def[hook] !== "function") issues.push({ path: `${path} > ${hook}`, message: "must be a function" });
   }
-  if (def.dependsOn !== undefined) {
-    const deps: unknown = def.dependsOn;
-    if (!Array.isArray(deps) || deps.some((d) => typeof d !== "string" || !PLUGIN_NAME.test(d))) {
-      issues.push({ path: `${path} > dependsOn`, message: "must be a list of plugin names" });
-    } else if (deps.includes(def.name)) {
-      issues.push({ path: `${path} > dependsOn`, message: "a plugin can't depend on itself" });
-    }
+  issues.push(...checkDependencySpecs(plugin, PLUGIN_NAME));
+  if (def.version !== undefined && (typeof def.version !== "string" || parseVersion(def.version) === null)) {
+    issues.push({ path: `${path} > version`, message: "must be a semver version such as 1.2.0" });
   }
   if (def.canDisable !== undefined && typeof def.canDisable !== "boolean") issues.push({ path: `${path} > canDisable`, message: "must be true or false" });
   return issues;

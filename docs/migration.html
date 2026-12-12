@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://registry.npmjs.org https://api.npmjs.org; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
-  <title>Migrating from 0.3 to 0.4 · MythicalPluginMk3</title>
-  <meta name="description" content="Upgrade a bot from MythicalPluginMk3 0.3 to 0.4: install from npm, then check the behaviour changes to registration, scheduler, config, replies and validation." />
+  <title>Migrating to 0.5 · MythicalPluginMk3</title>
+  <meta name="description" content="Upgrade a bot from MythicalPluginMk3 0.4 to 0.5 (and from 0.3 to 0.4): what changed in loading and unloading, ES module types, and the new hot reload, health and testing APIs." />
   <link rel="canonical" href="https://watispro1.github.io/MythicalPluginMk3/migration.html" />
   <meta name="theme-color" content="#fbfaf7" />
   <meta name="color-scheme" content="light dark" />
@@ -17,8 +17,8 @@
   <script src="assets/site.js" defer></script>
   <meta property="og:type" content="article" />
   <meta property="og:site_name" content="MythicalPluginMk3" />
-  <meta property="og:title" content="Migrating from 0.3 to 0.4 · MythicalPluginMk3" />
-  <meta property="og:description" content="Upgrade a bot from MythicalPluginMk3 0.3 to 0.4: install from npm, then check the behaviour changes to registration, scheduler, config, replies and validation." />
+  <meta property="og:title" content="Migrating to 0.5 · MythicalPluginMk3" />
+  <meta property="og:description" content="Upgrade a bot from MythicalPluginMk3 0.4 to 0.5 (and from 0.3 to 0.4): what changed in loading and unloading, ES module types, and the new hot reload, health and testing APIs." />
   <meta property="og:url" content="https://watispro1.github.io/MythicalPluginMk3/migration.html" />
   <meta property="og:locale" content="en_US" />
   <meta property="og:image" content="https://watispro1.github.io/MythicalPluginMk3/og.png" />
@@ -27,11 +27,11 @@
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="MythicalPluginMk3: a typed plugin framework for discord.js v14" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Migrating from 0.3 to 0.4 · MythicalPluginMk3" />
-  <meta name="twitter:description" content="Upgrade a bot from MythicalPluginMk3 0.3 to 0.4: install from npm, then check the behaviour changes to registration, scheduler, config, replies and validation." />
+  <meta name="twitter:title" content="Migrating to 0.5 · MythicalPluginMk3" />
+  <meta name="twitter:description" content="Upgrade a bot from MythicalPluginMk3 0.4 to 0.5 (and from 0.3 to 0.4): what changed in loading and unloading, ES module types, and the new hot reload, health and testing APIs." />
   <meta name="twitter:image" content="https://watispro1.github.io/MythicalPluginMk3/og.png" />
   <meta name="twitter:image:alt" content="MythicalPluginMk3: a typed plugin framework for discord.js v14" />
-  <script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Migrating from 0.3 to 0.4","description":"Upgrade a bot from MythicalPluginMk3 0.3 to 0.4: install from npm, then check the behaviour changes to registration, scheduler, config, replies and validation.","url":"https://watispro1.github.io/MythicalPluginMk3/migration.html","dateModified":"2026-12-10","proficiencyLevel":"Beginner","about":{"@type":"SoftwareSourceCode","name":"MythicalPluginMk3","codeRepository":"https://github.com/watispro1/MythicalPluginMk3"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"MythicalPluginMk3","item":"https://watispro1.github.io/MythicalPluginMk3/"},{"@type":"ListItem","position":2,"name":"Migration 0.3 → 0.4","item":"https://watispro1.github.io/MythicalPluginMk3/migration.html"}]}]</script>
+  <script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Migrating to 0.5","description":"Upgrade a bot from MythicalPluginMk3 0.4 to 0.5 (and from 0.3 to 0.4): what changed in loading and unloading, ES module types, and the new hot reload, health and testing APIs.","url":"https://watispro1.github.io/MythicalPluginMk3/migration.html","dateModified":"2026-12-12","proficiencyLevel":"Beginner","about":{"@type":"SoftwareSourceCode","name":"MythicalPluginMk3","codeRepository":"https://github.com/watispro1/MythicalPluginMk3"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"MythicalPluginMk3","item":"https://watispro1.github.io/MythicalPluginMk3/"},{"@type":"ListItem","position":2,"name":"Migration 0.4 → 0.5","item":"https://watispro1.github.io/MythicalPluginMk3/migration.html"}]}]</script>
   <!-- docs:head:end --></head>
 <body data-page="migration">
 <!-- docs:header:start -->
@@ -41,14 +41,15 @@
     <a class="brand" href="./" aria-label="MythicalPluginMk3 home">
       <img src="favicon.svg" alt="" width="28" height="28" />
       <span class="brand-name">MythicalPluginMk3</span>
-      <span class="badge">v0.4.1</span>
+      <span class="badge">v0.5.0</span>
     </a>
     <nav class="mainnav" id="mainnav" aria-label="Main">
       <a href="docs.html" data-nav="docs">Docs</a>
       <a href="api.html" data-nav="api">API</a>
       <a href="generator.html" data-nav="generator">Generator</a>
       <a href="faq.html" data-nav="faq">FAQ</a>
-      <a href="migration.html" data-nav="migration">Migrate to 0.4</a>
+      <a href="migration.html" data-nav="migration">Migrate</a>
+      <a href="changelog.html" data-nav="changelog">Changelog</a>
       <a href="./#showcase" data-nav="showcase">Showcase</a>
       <a class="nav-extra" href="https://github.com/watispro1/MythicalPluginMk3">GitHub</a>
       <a class="nav-extra" href="https://www.npmjs.com/package/mythicalpluginmk3">npm</a>
@@ -76,11 +77,19 @@
 <main id="content" tabindex="-1">
   <div class="wrap">
     <header class="page-head">
-      <h1>Migrating from 0.3 to 0.4</h1>
-      <p>0.4 removed nothing from 0.3: most bots only change how they install the package. A few edge cases now fail loudly instead of misbehaving quietly, and they are listed below so you can check for them.</p>
+      <h1>Migrating to 0.5</h1>
+      <p>0.5 removes nothing from 0.4: upgrading is <code>npm install mythicalpluginmk3@^0.5.0</code>. A few lifecycle bugs were fixed, which changes behaviour only for bots that relied on them; they are listed below. Coming from 0.3? The <a href="#m-install">0.3 → 0.4 guide</a> is further down.</p>
     </header>
     <div class="doc-layout">
       <nav class="toc" aria-label="On this page">
+        <p class="toc-label">0.4 → 0.5</p>
+        <a href="#m5-install">1. Upgrade</a>
+        <a href="#m5-esm">2. ES module types</a>
+        <a href="#m5-behaviour">3. Behaviour changes</a>
+        <a href="#m5-new">4. Optional: new in 0.5</a>
+        <a href="#m5-changelog">Full 0.5.0 changelog</a>
+        <p class="toc-label">0.3 → 0.4</p>
+        <a href="#from-03">Overview</a>
         <a href="#m-install">1. Install from npm</a>
         <a href="#m-startup">2. Run it once</a>
         <a href="#m-behaviour">3. Behaviour changes</a>
@@ -88,6 +97,80 @@
         <a href="#m-changelog">Full 0.4.0 changelog</a>
       </nav>
       <div class="content">
+        <section class="doc-section" id="m5-install">
+          <h2>1. Upgrade (0.4 → 0.5)</h2>
+<pre data-lang="bash"><code class="language-bash">npm install mythicalpluginmk3@^0.5.0</code></pre>
+          <p>Nothing was renamed or removed, and the CommonJS build is the same shape. Start the bot once: plugin definitions now also check <code>version</code> (semver), <code>dependsOn</code> entries (a name, optionally <code>@range</code>, each listed once), <code>onError</code> and <code>validateConfig</code>, and report problems in the usual single <code>DefinitionError</code>.</p>
+        </section>
+
+        <section class="doc-section" id="m5-esm">
+          <h2>2. ES module types</h2>
+          <p>In 0.4 an ES module bot compiled with <code>"module": "NodeNext"</code> got an error on <code>framework.attach(client)</code> ("Client is not assignable to Client"), because the package's CommonJS types saw discord.js's CommonJS typings while the bot saw its ES module typings. 0.5 ships <code>.d.mts</code> types and an <code>.mjs</code> entry for <code>import</code>, so both sides see the same <code>Client</code>. If you worked around it with <code>"moduleResolution": "Bundler"</code> or a cast such as <code>client as never</code>, you can drop the workaround.</p>
+        </section>
+
+        <section class="doc-section" id="m5-behaviour">
+          <h2>3. Behaviour changes to check</h2>
+          <div class="table-wrap"><table>
+            <thead><tr><th scope="col">Area</th><th scope="col">0.4</th><th scope="col">0.5</th><th scope="col">What to do</th></tr></thead>
+            <tbody>
+              <tr><td><code>load()</code> twice</td><td>Ran every <code>onLoad</code> again.</td><td>Loads only plugins that aren't loaded yet and retries the ones that failed; concurrent calls run once.</td><td>Nothing, unless you called <code>load()</code> on purpose to re-run hooks: use <code>reloadPlugin(name)</code>.</td></tr>
+              <tr><td>A plugin whose <code>onLoad</code> failed</td><td>Still got events, <code>onReady</code> and <code>onUnload</code>.</td><td>Gets none of them until a later <code>load()</code> succeeds; <code>health()</code> lists it under <code>problems</code>.</td><td>Nothing.</td></tr>
+              <tr><td><code>unload()</code></td><td>Ran <code>onUnload</code> at once, and again on a second call.</td><td>Waits for running event handlers (up to <code>drainTimeoutMs</code>, default 10 s), runs each <code>onUnload</code> once, then releases scoped resources.</td><td>Lower <code>drainTimeoutMs</code> if shutdown must be quick.</td></tr>
+              <tr><td>Listeners after <code>ready(otherClient)</code></td><td>Removed from the latest client, leaving the first client's attached.</td><td>Removed from the client they were added to.</td><td>Nothing.</td></tr>
+              <tr><td><code>ctx.log</code></td><td>The host logger as is.</td><td>Scoped to the plugin: <code>child({ plugin })</code> when the logger has <code>child()</code>, otherwise a <code>[name] </code> prefix.</td><td>Update log filters that matched exact message text.</td></tr>
+              <tr><td>List and record defaults</td><td>Shared and mutable.</td><td>Frozen copies; mutating one throws in strict mode.</td><td>Copy before changing: <code>[...ctx.config.items, x]</code>.</td></tr>
+              <tr><td><code>onConfigChange</code></td><td>Reported a record whose keys changed order.</td><td>Compares values, not key order.</td><td>Nothing.</td></tr>
+              <tr><td>Scheduler <code>cancel()</code></td><td>Lost to a schedule whose store save was in flight.</td><td>Wins; of two racing schedules of one id the later one wins.</td><td>Nothing.</td></tr>
+            </tbody>
+          </table></div>
+        </section>
+
+        <section class="doc-section" id="m5-new">
+          <h2>4. Optional: use what 0.5 added</h2>
+<pre data-check><code class="language-ts">import { definePlugin, field, formatHealth, registerCommands } from "mythicalpluginmk3";
+
+// Versions and dependency ranges, scoped resources, cross-field config checks and onError.
+const economy = definePlugin({ name: "economy", version: "1.4.0" });
+const shop = definePlugin({
+  name: "shop",
+  version: "2.0.0",
+  dependsOn: ["economy@^1.2.0"],
+  config: { min: field.integer(1), max: field.integer(10) },
+  validateConfig: (v) => (v.min > v.max ? "min must not be above max" : undefined),
+  onLoad(ctx) {
+    ctx.setInterval(() => ctx.log.info("restocking"), 60_000); // cleared on unload and reload
+    ctx.on("guildCreate", (guild) => ctx.log.info(`new shop in ${guild.name}`));
+  },
+  onError: (ctx, error, info) => ctx.log.warn(`${info.where} failed`, error),
+});
+
+// Hot reload: swap a plugin while the bot runs, then re-register if the commands changed.
+const { commandsChanged } = await framework.reloadPlugin("shop", shop);
+if (commandsChanged) await registerCommands(rest, appId, framework.commandPayloads(), { scope: "global" });
+await framework.loadPlugin(economy);
+
+console.log(formatHealth(framework.health()));</code></pre>
+          <p>Also new: <code>framework.unloadPlugin(name)</code>, <code>pluginStatus(name)</code>, <code>idle()</code>, <code>field.custom</code>, <code>satisfies</code> and the test harness in <code>mythicalpluginmk3/testing</code> (<code>createTestHarness</code>, the mock interactions and <code>MockClient</code>). See the <a href="docs.html#hot-reload">docs</a> and the <a href="api.html">API reference</a>.</p>
+        </section>
+
+        <section class="doc-section" id="m5-changelog">
+          <h2>Full 0.5.0 changelog</h2>
+          <p class="muted">Rendered from <a href="https://github.com/watispro1/MythicalPluginMk3/blob/main/CHANGELOG.md"><code>CHANGELOG.md</code></a>.</p>
+<!-- docs:migration-changes-050:start --><div class="release-body"><p>Hot reload, scoped resources, dependency version ranges, plugin health, a test harness, and proper ES module types. A minor release: nothing was removed, and the changes in behaviour are bug fixes listed under Fixed.</p>
+<h4 id="c050-added">Added</h4>
+<ul><li><strong>ES module types.</strong> The package now ships <code>.d.mts</code> types and an <code>.mjs</code> entry next to the CommonJS build, chosen by the <code>import</code>/<code>require</code> conditions of the exports map. Under <code>&quot;moduleResolution&quot;: &quot;NodeNext&quot;</code> an ES module bot's discord.js <code>Client</code> and the framework's are now the same type, so <code>framework.attach(client)</code> type-checks (it failed with &quot;Client is not assignable to Client&quot; in 0.4). <code>import</code> and <code>require</code> share one instance.</li><li><strong>Hot reload.</strong> <code>framework.reloadPlugin(name, replacement?)</code> swaps a plugin for a new version (or restarts it); plugins that depend on it are unloaded first and loaded again after it. A replacement that fails the definition checks throws before anything is torn down. <code>framework.loadPlugin(plugin)</code> and <code>framework.unloadPlugin(name)</code> add and remove plugins at runtime. All three return <code>{ plugins, commandsChanged }</code> so the host knows when to register commands again.</li><li><strong>Scoped resources.</strong> <code>ctx.on(event, handler)</code>, <code>ctx.setTimeout</code>, <code>ctx.setInterval</code> and <code>ctx.onCleanup(fn)</code> on every lifecycle and event context. They are released automatically when the plugin unloads or is reloaded; <code>ctx.on</code> listeners also follow <code>disablePlugin</code>/<code>enablePlugin</code>.</li><li><strong>Dependency version ranges.</strong> Plugins can declare <code>version: &quot;1.2.0&quot;</code>, and <code>dependsOn</code> entries can carry a semver range: <code>&quot;economy@^1.2.0&quot;</code>. A range the dependency doesn't satisfy is a <code>DefinitionError</code> at startup. The matcher (<code>satisfies</code>, <code>parseVersion</code>, <code>compareVersions</code>, <code>isValidRange</code>, <code>parseDependency</code>) is exported and has no dependencies.</li><li><strong>Lifecycle hooks.</strong> <code>onError(ctx, error, { where })</code> on a plugin hears about failures of its commands, components, events, scoped listeners, timers and cleanups. <code>validateConfig(values)</code> checks a whole config across fields before it is saved and rejects it with a <code>ConfigValidationError</code>.</li><li><strong>Scoped logger.</strong> <code>ctx.log</code> is now the host logger scoped to the plugin: <code>child({ plugin })</code> for loggers that have it (pino, winston), otherwise a <code>[name] </code> prefix. <code>framework.pluginLogger(name)</code> and <code>createScopedLogger</code>.</li><li><strong>Health.</strong> <code>framework.health()</code> gives each plugin's status (registered, loaded, failed, unloaded), listeners, timers, running handlers, error count and last error, plus an overall <code>ok</code> and readable <code>problems</code>; <code>formatHealth(health)</code> prints it for an owner-only status command. <code>framework.pluginStatus(name)</code>, <code>framework.idle()</code> and <code>diagnostics().pluginStatus</code>.</li><li><strong>Testing helper.</strong> <code>mythicalpluginmk3/testing</code>: <code>createTestHarness({ plugins })</code> runs plugins through a real framework with a <code>MockClient</code>, and <code>h.command()</code>, <code>h.press()</code>, <code>h.select()</code>, <code>h.submitModal()</code>, <code>h.autocomplete()</code> and <code>h.emit()</code> return the replies they produced. The mocks (<code>mockCommand</code>, <code>mockButton</code>, <code>mockSelect</code>, <code>mockModal</code>, <code>mockAutocomplete</code>) and <code>recordingLogger</code> are exported too.</li><li>Config: <code>field.custom(default, check)</code> for your own rules and <code>field.integer(default, rules)</code>.</li><li><code>drainTimeoutMs</code> option: how long unloading waits for running handlers (default 10 seconds).</li></ul>
+<h4 id="c050-fixed">Fixed</h4>
+<ul><li><code>load()</code> called twice ran every <code>onLoad</code> twice; it now loads only plugins that aren't loaded yet and retries the ones that failed. Concurrent calls run once.</li><li><code>unload()</code> ran <code>onUnload</code> for plugins whose <code>onLoad</code> failed, and ran it again on a second <code>unload()</code>.</li><li>A plugin whose <code>onLoad</code> failed still received events and <code>onReady</code>; its listeners now stay off until a later <code>load()</code> succeeds.</li><li>Listeners were removed from the most recent client: after <code>ready(otherClient)</code>, <code>disablePlugin</code> and <code>unload</code> left the original client's listeners attached. Each listener now comes off the client it was added to.</li><li><code>unload()</code> ran <code>onUnload</code> while event handlers were still running; it now waits for them (up to <code>drainTimeoutMs</code>).</li><li>Lifecycle operations (<code>load</code>, <code>ready</code>, <code>unload</code>, <code>enablePlugin</code>, <code>disablePlugin</code> and the hot-reload calls) could interleave; they now run one at a time, and a hook that starts another one doesn't deadlock.</li><li>A <code>field.list</code> or <code>field.record</code> default was shared and mutable: a handler pushing to it changed the default of every guild. Defaults are frozen copies.</li><li><code>onConfigChange</code> reported a record as changed when only its key order differed.</li><li><code>setPluginConfig(plugin, guild, null)</code> threw a <code>TypeError</code>; a patch that isn't an object is now a <code>ConfigValidationError</code>.</li><li>Scheduler: a <code>cancel()</code> while a <code>scheduleOnce</code>/<code>scheduleInterval</code> store save was in flight was undone when the save finished; the cancel now wins, and of two racing schedules of one id the later one wins.</li></ul>
+<h4 id="c050-changed">Changed</h4>
+<ul><li><code>dependsOn</code> errors name the bad entry. <code>diagnostics()</code> has a <code>pluginStatus</code> field. The package's <code>exports</code> map has <code>import</code> and <code>require</code> conditions and a <code>./testing</code> subpath (<code>typesVersions</code> covers older <code>moduleResolution</code> settings).</li></ul></div>
+<!-- docs:migration-changes-050:end -->
+        </section>
+
+        <section class="doc-section" id="from-03">
+          <h2>Migrating from 0.3 to 0.4</h2>
+          <p>0.4 removed nothing from 0.3: most bots only change how they install the package. A few edge cases now fail loudly instead of misbehaving quietly, and they are listed below so you can check for them.</p>
+        </section>
+
         <section class="doc-section" id="m-install">
           <h2>1. Install from npm</h2>
           <p>Up to 0.4.0 the package was installed from a git tag. From 0.4.1 it is on npm as <code>mythicalpluginmk3</code>, with the same code and API as 0.4.0. Replace the git dependency:</p>
@@ -177,11 +260,11 @@ console.log(config, exported, scheduler.has("reminder"), scheduler.size);</code>
         <a class="brand" href="./"><img src="favicon.svg" alt="" width="28" height="28" /><span class="brand-name">MythicalPluginMk3</span></a>
         <p>A typed plugin framework for discord.js v14 bots. MIT licensed, no runtime dependencies.</p>
       </div>
-      <div><h2>Learn</h2><ul><li><a href="./#quickstart">Quick start</a></li><li><a href="docs.html">Docs</a></li><li><a href="api.html">API reference</a></li><li><a href="faq.html">FAQ</a></li><li><a href="migration.html">Migrate to 0.4</a></li></ul></div>
-      <div><h2>Build</h2><ul><li><a href="generator.html">Plugin generator</a></li><li><a href="https://github.com/watispro1/MythicalPluginMk3/tree/main/examples">Example bots</a></li><li><a href="./#showcase">Showcase</a></li><li><a href="docs.html#changelog">Changelog</a></li></ul></div>
+      <div><h2>Learn</h2><ul><li><a href="./#quickstart">Quick start</a></li><li><a href="docs.html">Docs</a></li><li><a href="api.html">API reference</a></li><li><a href="faq.html">FAQ</a></li><li><a href="migration.html">Migrate to 0.5</a></li></ul></div>
+      <div><h2>Build</h2><ul><li><a href="generator.html">Plugin generator</a></li><li><a href="https://github.com/watispro1/MythicalPluginMk3/tree/main/examples">Example bots</a></li><li><a href="./#showcase">Showcase</a></li><li><a href="changelog.html">Changelog</a></li></ul></div>
       <div><h2>Project</h2><ul><li><a href="https://github.com/watispro1/MythicalPluginMk3">GitHub</a></li><li><a href="https://www.npmjs.com/package/mythicalpluginmk3">npm</a></li><li><a href="https://github.com/watispro1/MythicalPluginMk3/releases">Releases</a></li><li><a href="https://github.com/watispro1/MythicalPluginMk3/issues">Issues</a></li><li><a href="https://github.com/watispro1/MythicalPluginMk3/blob/main/CONTRIBUTING.md">Contributing</a></li></ul></div>
     </div>
-    <p class="foot-legal">MythicalPluginMk3 v0.4.1 · MIT licensed · Not affiliated with Discord or discord.js. This site sets no cookies and loads nothing from third parties except the live version and download counts from npm.</p>
+    <p class="foot-legal">MythicalPluginMk3 v0.5.0 · MIT licensed · Not affiliated with Discord or discord.js. This site sets no cookies and loads nothing from third parties except the live version and download counts from npm.</p>
   </div>
 </footer>
 <!-- docs:footer:end -->

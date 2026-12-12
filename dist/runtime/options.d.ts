@@ -67,6 +67,12 @@ export interface FrameworkOptions {
     }) => void;
     /** Makes error ids; injectable for tests. */
     readonly newErrorId?: () => string;
+    /**
+     * How long unload(), unloadPlugin() and reloadPlugin() wait for a plugin's
+     * running event handlers, listeners and timers to finish before its
+     * onUnload runs. Default 10 seconds.
+     */
+    readonly drainTimeoutMs?: number;
 }
 export interface ResolvedOptions {
     readonly branding: Branding;
@@ -88,6 +94,7 @@ export interface ResolvedOptions {
         where: string;
     }) => void) | null;
     readonly newErrorId: () => string;
+    readonly drainTimeoutMs: number;
 }
 export declare function prefixFromName(name: string): string;
 /** Checks options and fills defaults. Throws one DefinitionError listing every bad option. */

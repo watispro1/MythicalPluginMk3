@@ -2,24 +2,24 @@ import type { AutocompleteInteraction, ChatInputCommandInteraction, Client, Slas
 import { CooldownTracker } from "../cooldowns";
 import { type FrameworkDiagnostics } from "../diagnostics";
 import { type PermissionOverrides } from "../permissions";
-import { PluginRegistry } from "../registry";
+import { type PluginRegistry } from "../registry";
 import { ConfigService } from "../storage/configService";
-import type { ComponentInteraction } from "../types";
+import type { ComponentInteraction, FrameworkLogger } from "../types";
 import { type GateRuntime } from "./gates";
+import { type HotSwapResult, type PluginStatus } from "./host";
+import { type FrameworkHealth } from "./health";
 import { type FrameworkOptions, type ResolvedOptions } from "./options";
 import { type GuildDataExport } from "./guildData";
 /** One running instance: the plugins, their config, and the dispatch for commands, components and events. */
 export declare class Framework implements GateRuntime {
     readonly options: ResolvedOptions;
-    readonly registry: PluginRegistry;
     readonly config: ConfigService;
     readonly cooldowns: CooldownTracker;
-    private listeners;
-    private client;
-    private attached;
-    private readonly disabled;
-    private readonly lifecycleFailures;
+    private readonly host;
+    private readonly loggers;
     constructor(options: FrameworkOptions);
+    /** The current plugins and their commands and components. A new registry replaces it when plugins are loaded, unloaded or reloaded at runtime. */
+    get registry(): PluginRegistry;
     /** The builder for one of this framework's commands (for hosts that register through their own loader). */
     commandBuilder(name: string): SlashCommandBuilder;
     /** Registration payloads for every plugin command. */
@@ -36,6 +36,10 @@ export declare class Framework implements GateRuntime {
     /** Save part of a guild's config and run the plugin's onConfigChange. Returns what was saved, before overrideConfig. */
     setPluginConfig(plugin: string, guildId: string, patch: Readonly<Record<string, unknown>>): Promise<Readonly<Record<string, unknown>>>;
     isPluginEnabled(name: string): boolean;
+    /** A plugin's lifecycle status: registered, loaded, failed or unloaded. */
+    pluginStatus(name: string): PluginStatus;
+    /** The logger a plugin's contexts get: the host logger scoped to the plugin. */
+    pluginLogger(name: string): FrameworkLogger;
     /**
      * Turn a plugin off for the whole bot, without a restart: its event
      * listeners come off, its commands and components answer with the
@@ -45,6 +49,18 @@ export declare class Framework implements GateRuntime {
     disablePlugin(name: string): Promise<boolean>;
     /** Turn a plugin back on: listeners return if the framework is attached, then onEnable runs. Returns false when it was already on. */
     enablePlugin(name: string): Promise<boolean>;
+    /** Add a plugin at runtime: checked against the others, then onLoad/onReady as the framework already ran them, and its listeners go on. */
+    loadPlugin(plugin: unknown): Promise<HotSwapResult>;
+    /** Remove a plugin at runtime: listeners off, handlers drained, onUnload, scoped resources released. Refused while another plugin needs it. */
+    unloadPlugin(name: string): Promise<HotSwapResult>;
+    /**
+     * Hot reload: swap a plugin for a new version (same name), or restart it.
+     * Its dependents go down first and come back after it. A broken replacement
+     * throws DefinitionError before anything is torn down.
+     */
+    reloadPlugin(name: string, replacement?: unknown): Promise<HotSwapResult>;
+    /** Resolves when no plugin event handler, scoped listener or timer is running (or after `timeoutMs`). True when idle. */
+    idle(timeoutMs?: number): Promise<boolean>;
     /** Whether a plugin is on in a guild: on bot-wide and not turned off there. */
     pluginEnabledIn(plugin: string, guildId: string | null): Promise<boolean>;
     /** The plugins a guild turned off. */
@@ -81,24 +97,32 @@ export declare class Framework implements GateRuntime {
         interactions?: boolean;
     }): void;
     /**
-     * Run every plugin's onLoad, dependencies first. A plugin whose dependency
-     * failed is skipped. Throws LifecycleError naming each plugin that failed or
-     * was skipped.
+     * Run onLoad for every plugin not loaded yet, dependencies first. A plugin
+     * whose dependency failed is skipped. Calling it again retries the plugins
+     * that failed and never runs onLoad twice for one that loaded. Throws
+     * LifecycleError naming each plugin that failed or was skipped; a failed
+     * plugin's listeners stay off until it loads.
      */
     load(): Promise<void>;
+    /** Run onReady for every plugin that loaded (or every plugin, when load() wasn't used). */
     ready(client: Client): Promise<void>;
-    /** Remove every listener, then run every onUnload, dependents before the plugins they need. */
+    /**
+     * Remove every listener, let running handlers finish (up to drainTimeoutMs),
+     * then run onUnload, dependents before the plugins they need, and release
+     * what each plugin registered through its context. A plugin whose onLoad
+     * failed gets no onUnload, and unload() twice runs it once.
+     */
     unload(): Promise<void>;
     diagnostics(): FrameworkDiagnostics;
+    /** Per-plugin status, listeners, running handlers and errors, plus an overall ok. See formatHealth() for a text version. */
+    health(): FrameworkHealth;
     commandsByCategory(): Record<string, import("../registry").CommandEntry[]>;
-    private runTracked;
-    private attachEvents;
-    private detach;
+    /** What the contexts and the plugin host call back into. */
+    private rt;
+    private runtime;
+    private report;
     private onInteraction;
     private guarded;
-    private answerFailures;
-    /** Call the host's onError without letting a hook that throws (or rejects) stop the member's error reply. */
-    private reportError;
     private saveConfig;
     private mustGet;
 }

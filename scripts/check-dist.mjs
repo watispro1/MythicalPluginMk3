@@ -6,8 +6,7 @@ import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 
 const out = mkdtempSync(join(tmpdir(), "dist-check-"));
-const tsc = join("node_modules", "typescript", "bin", "tsc");
-execFileSync(process.execPath, [tsc, "-p", "tsconfig.json", "--outDir", out], { stdio: "inherit" });
+execFileSync(process.execPath, [join("scripts", "build.mjs"), "--out", out], { stdio: "inherit" });
 
 const list = (dir) =>
   readdirSync(dir).flatMap((name) => {

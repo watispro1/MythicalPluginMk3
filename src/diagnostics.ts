@@ -26,6 +26,8 @@ export interface FrameworkDiagnostics {
   /** Command, component and plugin cooldowns being tracked in memory. */
   readonly activeCooldowns: number;
   readonly recentLifecycleFailures: readonly LifecycleFailureRecord[];
+  /** Each plugin's lifecycle status (registered, loaded, failed, unloaded). */
+  readonly pluginStatus: Readonly<Record<string, string>>;
 }
 
 export function buildDiagnostics(input: {
@@ -35,6 +37,7 @@ export function buildDiagnostics(input: {
   recentLifecycleFailures: readonly LifecycleFailureRecord[];
   configCacheSize?: number;
   activeCooldowns?: number;
+  pluginStatus?: Readonly<Record<string, string>>;
 }): FrameworkDiagnostics {
   return {
     name: FRAMEWORK_NAME,
@@ -48,6 +51,7 @@ export function buildDiagnostics(input: {
     configCacheSize: input.configCacheSize ?? 0,
     activeCooldowns: input.activeCooldowns ?? 0,
     recentLifecycleFailures: [...input.recentLifecycleFailures],
+    pluginStatus: { ...(input.pluginStatus ?? Object.fromEntries(input.registry.plugins.map((p) => [p.name, "registered"]))) },
   };
 }
 

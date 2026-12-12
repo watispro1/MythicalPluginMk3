@@ -1,5 +1,5 @@
 import { Client, Events, GatewayIntentBits, REST } from "discord.js";
-import { MemoryConfigStore, createFramework, registerCommands } from "mythicalpluginmk3";
+import { MemoryConfigStore, createFramework, formatHealth, registerCommands } from "mythicalpluginmk3";
 import { greetPlugin } from "./plugins/greet";
 import { notesPlugin } from "./plugins/notes";
 
@@ -33,6 +33,8 @@ async function start(ready: Client<true>): Promise<void> {
   const guildId = process.env.DEV_GUILD_ID;
   const count = await registerCommands(rest, ready.user.id, framework.commandPayloads(), guildId ? { scope: "guild", guildId } : { scope: "global" });
   console.log(`Logged in as ${ready.user.tag}; registered ${count} commands ${guildId ? `in ${guildId}` : "globally"}.`);
+  // One line per plugin: status, listeners, running handlers and errors.
+  console.log(formatHealth(framework.health()));
 }
 
 client.once(Events.ClientReady, (ready) => {

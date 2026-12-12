@@ -29,7 +29,9 @@ Node 22 or newer.
   ([Developer Certificate of Origin](https://developercertificate.org)).
 - CI runs typecheck, lint, tests, a build and a check that `dist/` matches
   `src/`. All of it has to pass.
-- **Commit `dist/`.** The npm package is built from it, and forks still
+- **Commit `dist/`.** `npm run build` (`scripts/build.mjs`) writes the CommonJS
+  build, its `.d.ts` types, `.d.mts` twins for ES module consumers and the
+  `.mjs` entries. The npm package is built from it, and forks still
   install straight from git and get the compiled `dist/` from the repository.
   Run `npm run build` and commit the result with your change;
   `npm run check:dist` tells you if you forgot.
@@ -38,7 +40,7 @@ Node 22 or newer.
   `npm run docs` regenerates its shared head, header and footer, the API
   reference (`api.html`, from `src/index.ts`), the README reference sections,
   guides and changelog (`docs.html`, from `README.md`, `docs/*.md` and
-  `CHANGELOG.md`), the 0.4.0 notes in `migration.html`, the search index and
+  `CHANGELOG.md`), the 0.4.0 and 0.5.0 notes in `migration.html`, the changelog page (`changelog.html`), the search index and
   `sitemap.xml`. Run it after changing any of those and commit the result;
   `npm run check:docs` tells you if you forgot. Code blocks marked
   `data-check` in `docs/*.html`, and the plugin generator's output, are
