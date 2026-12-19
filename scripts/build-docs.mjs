@@ -25,7 +25,7 @@ const root = join(import.meta.dirname, "..");
 const REPO = "https://github.com/watispro1/MythicalPluginMk3";
 const SITE = "https://watispro1.github.io/MythicalPluginMk3/";
 const NPM = "https://www.npmjs.com/package/mythicalpluginmk3";
-const read = (file) => readFileSync(join(root, file), "utf8");
+const read = (file) => readFileSync(join(root, file), "utf8").replace(/\r\n/g, "\n");
 const pkg = JSON.parse(read("package.json"));
 const VERSION = pkg.version;
 const DJS = pkg.peerDependencies["discord.js"];
@@ -207,7 +207,7 @@ function apiEntries() {
           sig = clip(`const ${name}: ${checker.typeToString(type, undefined, fmt)}`, 400);
         }
       }
-      const doc = ts.displayPartsToString(sym.getDocumentationComment(checker)).trim();
+      const doc = ts.displayPartsToString(sym.getDocumentationComment(checker)).replace(/\r\n/g, "\n").trim();
       const group = entryFile === "src/testing.ts" ? GROUPS.testing : GROUPS[mod] ?? "Other";
       entries.push({ name, kind, sig, doc, group, file: relative(root, src.fileName).replace(/\\/g, "/") });
     }
@@ -500,7 +500,7 @@ function searchIndex(pages) {
     }
   }
   for (const e of ENTRIES) {
-    const first = e.doc.split(/(?<=\.)\s/)[0] ?? "";
+    const first = e.doc.replace(/\r?\n/g, " ").split(/(?<=\.)\s/)[0] ?? "";
     out.push([e.name, `${e.kind} · ${e.group}`, `api.html#api-${e.name}`, first.slice(0, 160)]);
   }
   const seen = new Set();
