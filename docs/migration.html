@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://registry.npmjs.org https://api.npmjs.org; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
-  <title>Migrating to 0.5 · MythicalPluginMk3</title>
-  <meta name="description" content="Upgrade a bot from MythicalPluginMk3 0.4 to 0.5 (and from 0.3 to 0.4): what changed in loading and unloading, ES module types, and the new hot reload, health and testing APIs." />
+  <title>Migrating to 0.6 · MythicalPluginMk3</title>
+  <meta name="description" content="Upgrade a bot from MythicalPluginMk3 0.5 to 0.6 (and earlier): typed inter-plugin services, event bus, subcommand groups, context menus, middleware, botPermissions, JsonFileConfigStore, metrics and smart sync." />
   <link rel="canonical" href="https://watispro1.github.io/MythicalPluginMk3/migration.html" />
   <meta name="theme-color" content="#fbfaf7" />
   <meta name="color-scheme" content="light dark" />
@@ -17,8 +17,8 @@
   <script src="assets/site.js" defer></script>
   <meta property="og:type" content="article" />
   <meta property="og:site_name" content="MythicalPluginMk3" />
-  <meta property="og:title" content="Migrating to 0.5 · MythicalPluginMk3" />
-  <meta property="og:description" content="Upgrade a bot from MythicalPluginMk3 0.4 to 0.5 (and from 0.3 to 0.4): what changed in loading and unloading, ES module types, and the new hot reload, health and testing APIs." />
+  <meta property="og:title" content="Migrating to 0.6 · MythicalPluginMk3" />
+  <meta property="og:description" content="Upgrade a bot from MythicalPluginMk3 0.5 to 0.6 (and earlier): typed inter-plugin services, event bus, subcommand groups, context menus, middleware, botPermissions, JsonFileConfigStore, metrics and smart sync." />
   <meta property="og:url" content="https://watispro1.github.io/MythicalPluginMk3/migration.html" />
   <meta property="og:locale" content="en_US" />
   <meta property="og:image" content="https://watispro1.github.io/MythicalPluginMk3/og.png" />
@@ -27,11 +27,11 @@
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="MythicalPluginMk3: a typed plugin framework for discord.js v14" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Migrating to 0.5 · MythicalPluginMk3" />
-  <meta name="twitter:description" content="Upgrade a bot from MythicalPluginMk3 0.4 to 0.5 (and from 0.3 to 0.4): what changed in loading and unloading, ES module types, and the new hot reload, health and testing APIs." />
+  <meta name="twitter:title" content="Migrating to 0.6 · MythicalPluginMk3" />
+  <meta name="twitter:description" content="Upgrade a bot from MythicalPluginMk3 0.5 to 0.6 (and earlier): typed inter-plugin services, event bus, subcommand groups, context menus, middleware, botPermissions, JsonFileConfigStore, metrics and smart sync." />
   <meta name="twitter:image" content="https://watispro1.github.io/MythicalPluginMk3/og.png" />
   <meta name="twitter:image:alt" content="MythicalPluginMk3: a typed plugin framework for discord.js v14" />
-  <script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Migrating to 0.5","description":"Upgrade a bot from MythicalPluginMk3 0.4 to 0.5 (and from 0.3 to 0.4): what changed in loading and unloading, ES module types, and the new hot reload, health and testing APIs.","url":"https://watispro1.github.io/MythicalPluginMk3/migration.html","dateModified":"2026-12-18","proficiencyLevel":"Beginner","about":{"@type":"SoftwareSourceCode","name":"MythicalPluginMk3","codeRepository":"https://github.com/watispro1/MythicalPluginMk3"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"MythicalPluginMk3","item":"https://watispro1.github.io/MythicalPluginMk3/"},{"@type":"ListItem","position":2,"name":"Migration 0.4 → 0.5","item":"https://watispro1.github.io/MythicalPluginMk3/migration.html"}]}]</script>
+  <script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Migrating to 0.6","description":"Upgrade a bot from MythicalPluginMk3 0.5 to 0.6 (and earlier): typed inter-plugin services, event bus, subcommand groups, context menus, middleware, botPermissions, JsonFileConfigStore, metrics and smart sync.","url":"https://watispro1.github.io/MythicalPluginMk3/migration.html","dateModified":"2026-12-18","proficiencyLevel":"Beginner","about":{"@type":"SoftwareSourceCode","name":"MythicalPluginMk3","codeRepository":"https://github.com/watispro1/MythicalPluginMk3"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"MythicalPluginMk3","item":"https://watispro1.github.io/MythicalPluginMk3/"},{"@type":"ListItem","position":2,"name":"Migration 0.5 → 0.6","item":"https://watispro1.github.io/MythicalPluginMk3/migration.html"}]}]</script>
   <!-- docs:head:end --></head>
 <body data-page="migration">
 <!-- docs:header:start -->
@@ -77,11 +77,15 @@
 <main id="content" tabindex="-1">
   <div class="wrap">
     <header class="page-head">
-      <h1>Migrating to 0.5</h1>
-      <p>0.5 removes nothing from 0.4: upgrading is <code>npm install mythicalpluginmk3@^0.5.0</code>. A few lifecycle bugs were fixed, which changes behaviour only for bots that relied on them; they are listed below. Coming from 0.3? The <a href="#m-install">0.3 → 0.4 guide</a> is further down.</p>
+      <h1>Migrating to 0.6</h1>
+      <p>0.6 removes nothing from 0.5: upgrading is <code>npm install mythicalpluginmk3@^0.6.0</code>. Every new feature — typed services, inter-plugin event bus, subcommand groups, context menus, middleware, enforced <code>botPermissions</code>, <code>JsonFileConfigStore</code>, telemetry metrics and <code>syncCommands</code> — is opt-in. Coming from 0.4 or 0.3? Those guides are further down.</p>
     </header>
     <div class="doc-layout">
       <nav class="toc" aria-label="On this page">
+        <p class="toc-label">0.5 → 0.6</p>
+        <a href="#m6-install">1. Upgrade</a>
+        <a href="#m6-new">2. Optional: new in 0.6</a>
+        <a href="#m6-changelog">Full 0.6.0 changelog</a>
         <p class="toc-label">0.4 → 0.5</p>
         <a href="#m5-install">1. Upgrade</a>
         <a href="#m5-esm">2. ES module types</a>
@@ -97,6 +101,32 @@
         <a href="#m-changelog">Full 0.4.0 changelog</a>
       </nav>
       <div class="content">
+        <section class="doc-section" id="m6-install">
+          <h2>1. Upgrade (0.5 → 0.6)</h2>
+<pre data-lang="bash"><code class="language-bash">npm install mythicalpluginmk3@^0.6.0</code></pre>
+          <p>No breaking changes from 0.5. If your commands already declare <code>botPermissions</code>, they are now enforced automatically against <code>interaction.appPermissions</code> in guilds, replying with <code>messages.missingBotPermissions(permissions)</code> when the bot lacks a required permission.</p>
+        </section>
+
+        <section class="doc-section" id="m6-new">
+          <h2>2. Optional: new in 0.6</h2>
+          <ul>
+            <li><strong>Typed services &amp; event bus:</strong> export a <code>defineServiceKey&lt;T&gt;(plugin)</code> and implement <code>provides(ctx)</code>, or broadcast typed events with <code>defineEventKey&lt;T&gt;(name)</code>, <code>ctx.emitEvent()</code> and <code>ctx.onEvent()</code>.</li>
+            <li><strong>Subcommand groups &amp; context menus:</strong> add <code>subcommandGroups</code> on commands and <code>contextMenus</code> (via <code>defineContextMenu</code>) on plugins; register both together with <code>framework.allCommandPayloads()</code> and <code>syncCommands()</code>.</li>
+            <li><strong>Middleware &amp; telemetry:</strong> pass <code>middleware: [...]</code> to <code>createFramework</code> and inspect per-handler run/error/latency stats with <code>framework.metrics()</code> and <code>formatMetrics()</code>.</li>
+            <li><strong>Zero-dependency disk persistence:</strong> swap <code>MemoryConfigStore</code> for <code>new JsonFileConfigStore("./data/config.json")</code> for single-process bots.</li>
+          </ul>
+        </section>
+
+        <section class="doc-section" id="m6-changelog">
+          <h2>Full 0.6.0 changelog</h2>
+          <!-- docs:migration-changes-060:start --><div class="release-body"><p>Typed inter-plugin services and event bus, subcommand groups, user and message context menus, automatic bot-permission checks, composable middleware, runtime telemetry metrics, Discord native localizations, UI confirmation/pagination helpers, a zero-dependency JSON file config store, and smart command sync + diffing. Nothing from 0.5.0 was removed.</p>
+<h4 id="c060-added">Added</h4>
+<ul><li><strong>Typed inter-plugin services.</strong> Plugins can expose a service via <code>provides(ctx)</code> (run right after <code>onLoad</code>, refreshed automatically on <code>reloadPlugin</code>, and cleared on unload). Export a typed handle with <code>defineServiceKey&lt;T&gt;(plugin)</code> and read it from any lifecycle, event, command, context-menu or component context via <code>ctx.service(key)</code> / <code>ctx.requireService(key)</code> (or <code>framework.service(key)</code> / <code>framework.requireService(key)</code>). Adds <code>ERROR_CODES.serviceUnavailable</code>.</li><li><strong>Typed inter-plugin event bus.</strong> Define typed event keys with <code>defineEventKey&lt;T&gt;(name)</code>, emit with <code>ctx.emitEvent(key, payload)</code> / <code>framework.emitEvent(key, payload)</code>, and subscribe with <code>ctx.onEvent(key, handler)</code> / <code>framework.onEvent(key, handler)</code>. Plugin subscriptions are removed automatically on unload/reload, paused while a plugin is disabled, and errors are isolated to <code>onError</code>.</li><li><strong>Subcommand groups.</strong> <code>CommandDefinition.subcommandGroups</code> supports full three-level Discord slash commands (<code>/config channel set</code>) with gate inheritance (<code>subcommand -&gt; group -&gt; command</code>), validation, registration, autocomplete, <code>declaredLevel</code>, and shorthand <code>&quot;config channel set&quot;</code> in <code>mythicalpluginmk3/testing</code>.</li><li><strong>User &amp; message context menus.</strong> Plugins can declare <code>contextMenus</code> (with <code>defineContextMenu</code>), built via <code>buildContextMenu</code> / <code>contextMenuPayloads</code> / <code>framework.contextMenuPayloads()</code> / <code>framework.allCommandPayloads()</code>, routed automatically by <code>attach(client, { interactions: true })</code>, <code>runContextMenu</code>, and <code>handleContextMenu</code>, and testable via <code>h.userMenu()</code> / <code>h.messageMenu()</code> and <code>mockContextMenu</code>. <code>registerCommands</code> now enforces Discord's <code>MAX_USER_CONTEXT_MENUS</code> (5) and <code>MAX_MESSAGE_CONTEXT_MENUS</code> (5) limits.</li><li><strong>Bot permission enforcement.</strong> <code>botPermissions</code> on commands, subcommands, subcommand groups and context menus are now checked automatically against <code>interaction.appPermissions</code> in guilds, replying with the new <code>messages.missingBotPermissions(permissions)</code> message instead of failing at the Discord API.</li><li><strong>Composable middleware.</strong> <code>createFramework({ middleware: [...] })</code> wraps commands, context menus and components in onion order after gates pass, for telemetry, timing, maintenance mode, blacklists or audit logging.</li><li><strong>Runtime telemetry metrics.</strong> <code>framework.metrics()</code> tracks per-handler invocation counts, error counts, and average/max latency in milliseconds; <code>formatMetrics(metrics)</code> formats a readable summary and <code>framework.resetMetrics()</code> clears counters.</li><li><strong>Native Discord localizations.</strong> <code>nameLocalizations</code> and <code>descriptionLocalizations</code> on commands, subcommands, subcommand groups and context menus are forwarded into Discord registration payloads.</li><li><strong>UI confirmation &amp; pagination helpers.</strong> <code>confirmButtons()</code>, <code>paginateItems()</code>, and <code>paginationButtons()</code> in the ergonomics module build ready-to-send Discord button rows with auto-disabled bounds.</li><li><strong>JSON file storage adapter.</strong> <code>JsonFileConfigStore(filePath)</code> persists per-guild config to disk with zero external dependencies, serialized writes, and atomic temp-file renames.</li><li><strong>Smart command sync &amp; diffing.</strong> <code>diffCommands(previous, next)</code> returns <code>{ added, removed, changed, unchanged }</code> across slash commands and context menus, and <code>syncCommands(rest, applicationId, payloads, target, options)</code> hashes, diffs, and skips Discord REST registration when nothing changed.</li></ul>
+<h4 id="c060-fixed">Fixed</h4>
+<ul><li>Windows test compatibility: <code>test/package-types.test.ts</code> and <code>test/docs-site.test.ts</code> now use NTFS directory junctions (<code>&quot;junction&quot;</code>) on Windows instead of symlinks that require elevated privileges.</li></ul></div>
+<!-- docs:migration-changes-060:end -->
+        </section>
+
         <section class="doc-section" id="m5-install">
           <h2>1. Upgrade (0.4 → 0.5)</h2>
 <pre data-lang="bash"><code class="language-bash">npm install mythicalpluginmk3@^0.5.0</code></pre>

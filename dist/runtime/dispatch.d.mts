@@ -7,8 +7,10 @@ import { type PluginRegistry } from "../registry.mjs";
 import type { ComponentInteraction, Plugin } from "../types.mjs";
 import { type ContextRuntime } from "./contexts.mjs";
 import { type GateRuntime } from "./gates.mjs";
+import type { MetricsTracker } from "./metrics.mjs";
 export interface DispatchRuntime extends GateRuntime, ContextRuntime {
     readonly registry: PluginRegistry;
+    readonly metrics: MetricsTracker;
     ownsCustomId(customId: string): boolean;
     reportError(plugin: Plugin, error: unknown, where: string): void;
 }

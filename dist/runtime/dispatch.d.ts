@@ -7,8 +7,10 @@ import { type PluginRegistry } from "../registry";
 import type { ComponentInteraction, Plugin } from "../types";
 import { type ContextRuntime } from "./contexts";
 import { type GateRuntime } from "./gates";
+import type { MetricsTracker } from "./metrics";
 export interface DispatchRuntime extends GateRuntime, ContextRuntime {
     readonly registry: PluginRegistry;
+    readonly metrics: MetricsTracker;
     ownsCustomId(customId: string): boolean;
     reportError(plugin: Plugin, error: unknown, where: string): void;
 }

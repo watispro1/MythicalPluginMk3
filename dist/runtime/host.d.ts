@@ -1,5 +1,6 @@
 import type { Client } from "discord.js";
 import { type LifecycleFailureRecord } from "../diagnostics";
+import { PluginEventBus } from "../events";
 import { PluginRegistry } from "../registry";
 import { type Plugin } from "../types";
 import { type ContextRuntime } from "./contexts";
@@ -28,6 +29,7 @@ export declare class PluginHost {
     registry: PluginRegistry;
     readonly disabled: Set<string>;
     readonly scopes: Scopes;
+    readonly eventBus: PluginEventBus;
     readonly lifecycleFailures: LifecycleFailureRecord[];
     client: Client | null;
     attached: boolean;
@@ -43,6 +45,8 @@ export declare class PluginHost {
     serviceOf(name: string): unknown;
     /** Whether a plugin's listeners belong on the client now. */
     isActive(name: string): boolean;
+    /** Whether a plugin's inter-plugin event subscriptions should receive events. */
+    canReceiveEvents(name: string): boolean;
     /** Runs lifecycle operations one at a time; an operation started from inside one runs at once. */
     exclusive<T>(fn: () => Promise<T>): Promise<T>;
     attachAll(client: Client): void;

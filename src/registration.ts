@@ -50,6 +50,8 @@ export function commandPayloadHash(payloads: readonly unknown[]): string {
 /** The builder for one command definition. Hosts that keep their own loader can register this directly. */
 export function buildCommand(command: CommandDefinition): SlashCommandBuilder {
   const builder = new SlashCommandBuilder().setName(command.name).setDescription(command.description);
+  if (command.nameLocalizations) builder.setNameLocalizations(command.nameLocalizations);
+  if (command.descriptionLocalizations) builder.setDescriptionLocalizations(command.descriptionLocalizations);
   if (command.guildOnly) builder.setContexts(InteractionContextType.Guild);
   if (command.defaultMemberPermissions !== undefined) {
     builder.setDefaultMemberPermissions(command.defaultMemberPermissions as bigint | string | number);
@@ -58,15 +60,21 @@ export function buildCommand(command: CommandDefinition): SlashCommandBuilder {
   for (const sub of command.subcommands ?? []) {
     builder.addSubcommand((s) => {
       s.setName(sub.name).setDescription(sub.description);
+      if (sub.nameLocalizations) s.setNameLocalizations(sub.nameLocalizations);
+      if (sub.descriptionLocalizations) s.setDescriptionLocalizations(sub.descriptionLocalizations);
       return sub.options ? sub.options(s) : s;
     });
   }
   for (const group of command.subcommandGroups ?? []) {
     builder.addSubcommandGroup((g) => {
       g.setName(group.name).setDescription(group.description);
+      if (group.nameLocalizations) g.setNameLocalizations(group.nameLocalizations);
+      if (group.descriptionLocalizations) g.setDescriptionLocalizations(group.descriptionLocalizations);
       for (const sub of group.subcommands) {
         g.addSubcommand((s) => {
           s.setName(sub.name).setDescription(sub.description);
+          if (sub.nameLocalizations) s.setNameLocalizations(sub.nameLocalizations);
+          if (sub.descriptionLocalizations) s.setDescriptionLocalizations(sub.descriptionLocalizations);
           return sub.options ? sub.options(s) : s;
         });
       }
@@ -81,6 +89,7 @@ export function buildContextMenu(menu: ContextMenuDefinition): ContextMenuComman
   const builder = new ContextMenuCommandBuilder()
     .setName(menu.name)
     .setType(menu.kind === "user" ? ApplicationCommandType.User : ApplicationCommandType.Message);
+  if (menu.nameLocalizations) builder.setNameLocalizations(menu.nameLocalizations);
   if (menu.guildOnly) builder.setContexts(InteractionContextType.Guild);
   if (menu.defaultMemberPermissions !== undefined) {
     builder.setDefaultMemberPermissions(menu.defaultMemberPermissions as bigint | string | number);
@@ -180,4 +189,43 @@ export async function registerCommands(
   const route = target.scope === "global" ? Routes.applicationCommands(applicationId) : Routes.applicationGuildCommands(applicationId, target.guildId);
   await rest.put(route, { body: payloads });
   return payloads.length;
+}
+
+export interface SyncCommandsOptions {
+  /** Hash from a previous syncCommands() call; skips Discord REST when unchanged. */
+  readonly previousHash?: string | null;
+  /** Previous payloads to compute a detailed CommandDiff against. */
+  readonly previousPayloads?: readonly unknown[];
+  /** Force registration even when previousHash matches. */
+  readonly force?: boolean;
+}
+
+export interface SyncCommandsResult {
+  readonly registered: boolean;
+  readonly count: number;
+  readonly hash: string;
+  readonly diff: CommandDiff | null;
+}
+
+/**
+ * Smart command registration: hashes `payloads`, optionally computes a diff
+ * against `previousPayloads`, and skips the Discord REST PUT when nothing
+ * changed (avoiding Discord's command registration rate limits).
+ */
+export async function syncCommands(
+  rest: CommandRest,
+  applicationId: string,
+  payloads: readonly RESTPostAPIApplicationCommandsJSONBody[],
+  target: RegistrationTarget,
+  options: SyncCommandsOptions = {},
+): Promise<SyncCommandsResult> {
+  const hash = commandPayloadHash(payloads);
+  const diff = options.previousPayloads ? diffCommands(options.previousPayloads, payloads) : null;
+  const unchangedByHash = !options.force && options.previousHash !== undefined && options.previousHash !== null && options.previousHash === hash;
+  const unchangedByDiff = !options.force && diff !== null && diff.added.length === 0 && diff.removed.length === 0 && diff.changed.length === 0;
+  if (unchangedByHash || unchangedByDiff) {
+    return { registered: false, count: payloads.length, hash, diff };
+  }
+  const count = await registerCommands(rest, applicationId, payloads, target);
+  return { registered: true, count, hash, diff };
 }

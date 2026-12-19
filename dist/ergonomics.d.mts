@@ -1,4 +1,4 @@
-import type { ModalSubmitInteraction } from "discord.js";
+import { ActionRowBuilder, ButtonBuilder, ButtonStyle, type ModalSubmitInteraction } from "discord.js";
 import { type ComponentContext, type ComponentDefinition } from "./types.mjs";
 import type { ConfigSchema } from "./config/schema.mjs";
 import { type Repliable } from "./reply.mjs";
@@ -38,3 +38,28 @@ export interface PagedSelectResult {
 export declare function pagedSelectMenu(options: readonly SelectOptionItem[], page?: number, pageSize?: number): PagedSelectResult;
 /** Send an initial ephemeral reply and a follow-up message cleanly without throwing. */
 export declare function replyAndFollowUp(interaction: Repliable, initial: string, followUp?: string): Promise<boolean>;
+export interface ConfirmButtonsOptions {
+    readonly confirmLabel?: string;
+    readonly cancelLabel?: string;
+    readonly confirmStyle?: ButtonStyle.Primary | ButtonStyle.Success | ButtonStyle.Danger;
+    readonly disabled?: boolean;
+}
+/** Build an ActionRow with Confirm and Cancel buttons wired to versioned customIds. */
+export declare function confirmButtons(confirmCustomId: string, cancelCustomId: string, options?: ConfirmButtonsOptions): ActionRowBuilder<ButtonBuilder>;
+export interface PageResult<T> {
+    readonly page: number;
+    readonly totalPages: number;
+    readonly totalItems: number;
+    readonly hasPrev: boolean;
+    readonly hasNext: boolean;
+    readonly items: readonly T[];
+}
+/** Slice any list into clamped, 0-based pages. */
+export declare function paginateItems<T>(items: readonly T[], page?: number, pageSize?: number): PageResult<T>;
+export interface PaginationButtonsOptions {
+    readonly prevLabel?: string;
+    readonly nextLabel?: string;
+    readonly pageIndicatorCustomId?: string;
+}
+/** Build an ActionRow with Previous / Page indicator / Next buttons, auto-disabled at the ends. */
+export declare function paginationButtons(prevCustomId: string, nextCustomId: string, page: number, totalPages: number, options?: PaginationButtonsOptions): ActionRowBuilder<ButtonBuilder>;

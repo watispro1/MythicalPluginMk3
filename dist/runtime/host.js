@@ -13,6 +13,7 @@ const node_async_hooks_1 = require("node:async_hooks");
 const errors_1 = require("../errors");
 const diagnostics_1 = require("../diagnostics");
 const dependencies_1 = require("../dependencies");
+const events_1 = require("../events");
 const registry_1 = require("../registry");
 const registration_1 = require("../registration");
 const types_1 = require("../types");
@@ -24,6 +25,7 @@ class PluginHost {
     registry;
     disabled;
     scopes;
+    eventBus = new events_1.PluginEventBus();
     lifecycleFailures = [];
     client = null;
     attached = false;
@@ -53,6 +55,10 @@ class PluginHost {
     /** Whether a plugin's listeners belong on the client now. */
     isActive(name) {
         return this.attached && !this.disabled.has(name) && this.statusOf(name) !== "failed";
+    }
+    /** Whether a plugin's inter-plugin event subscriptions should receive events. */
+    canReceiveEvents(name) {
+        return !this.disabled.has(name) && this.statusOf(name) !== "failed" && this.statusOf(name) !== "unloaded";
     }
     /** Runs lifecycle operations one at a time; an operation started from inside one runs at once. */
     exclusive(fn) {
@@ -154,6 +160,7 @@ class PluginHost {
             this.disabled.delete(plugin.name);
             this.status.delete(plugin.name);
             this.services.delete(plugin.name);
+            this.eventBus.removePlugin(plugin.name);
             this.scopes.forget(plugin.name);
             this.rt.cooldowns.clear(`${plugin.name}#`);
             if (failures.length)
@@ -233,6 +240,7 @@ class PluginHost {
                 else {
                     this.status.set(p.name, "failed");
                     this.services.delete(p.name);
+                    this.eventBus.removePlugin(p.name);
                     this.detachOne(p.name);
                     await this.scopes.dispose(p);
                 }
@@ -259,6 +267,7 @@ class PluginHost {
             finally {
                 this.status.set(p.name, "unloaded");
                 this.services.delete(p.name);
+                this.eventBus.removePlugin(p.name);
                 await this.scopes.dispose(p);
             }
         }, { skipDependents: false });

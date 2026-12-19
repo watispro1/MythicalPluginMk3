@@ -2,6 +2,7 @@
 import type { ChatInputCommandInteraction, Client, ContextMenuCommandInteraction } from "discord.js";
 import type { CooldownTracker } from "../cooldowns";
 import { safeReply } from "../reply";
+import type { EventKey, PluginEventHandler } from "../events";
 import type { ServiceKey } from "../services";
 import type { ComponentInteraction, EventContext, FrameworkLogger, LifecycleContext, Plugin, PremiumAccess } from "../types";
 import type { GatePass } from "./gates";
@@ -20,6 +21,8 @@ export interface ContextRuntime {
   pluginLogger(plugin: string): FrameworkLogger;
   service<T = unknown>(key: ServiceKey<T> | string): T | undefined;
   requireService<T = unknown>(key: ServiceKey<T> | string): T;
+  emitEvent<T>(key: EventKey<T> | string, payload: T): Promise<number>;
+  onPluginEvent<T>(plugin: Plugin, key: EventKey<T> | string, handler: PluginEventHandler<T>): () => void;
   readonly scopes: Scopes;
 }
 
@@ -59,6 +62,7 @@ export function interactionContext(
     useCooldown: (key: string, ms: number) => useCooldown(rt, plugin, key, ms),
     service: <T = unknown>(key: ServiceKey<T> | string) => rt.service(key),
     requireService: <T = unknown>(key: ServiceKey<T> | string) => rt.requireService(key),
+    emitEvent: <T>(key: EventKey<T> | string, payload: T) => rt.emitEvent(key, payload),
   };
 }
 
@@ -77,6 +81,8 @@ export function lifecycleContext(rt: ContextRuntime, plugin: Plugin): LifecycleC
     setInterval: (fn, ms) => rt.scopes.addTimer(plugin, fn, ms, true),
     service: <T = unknown>(key: ServiceKey<T> | string) => rt.service(key),
     requireService: <T = unknown>(key: ServiceKey<T> | string) => rt.requireService(key),
+    emitEvent: <T>(key: EventKey<T> | string, payload: T) => rt.emitEvent(key, payload),
+    onEvent: <T>(key: EventKey<T> | string, handler: PluginEventHandler<T>) => rt.onPluginEvent(plugin, key, handler),
   };
 }
 

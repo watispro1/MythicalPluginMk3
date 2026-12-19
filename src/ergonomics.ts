@@ -1,4 +1,4 @@
-import type { ModalSubmitInteraction } from "discord.js";
+import { ActionRowBuilder, ButtonBuilder, ButtonStyle, type ModalSubmitInteraction } from "discord.js";
 import { defineComponent, type ComponentContext, type ComponentDefinition } from "./types";
 import type { ConfigSchema } from "./config/schema";
 import { safeReply, type Repliable } from "./reply";
@@ -100,4 +100,98 @@ export async function replyAndFollowUp(
   if (!first) return false;
   if (!followUp) return true;
   return safeReply(interaction, followUp);
+}
+
+export interface ConfirmButtonsOptions {
+  readonly confirmLabel?: string;
+  readonly cancelLabel?: string;
+  readonly confirmStyle?: ButtonStyle.Primary | ButtonStyle.Success | ButtonStyle.Danger;
+  readonly disabled?: boolean;
+}
+
+/** Build an ActionRow with Confirm and Cancel buttons wired to versioned customIds. */
+export function confirmButtons(
+  confirmCustomId: string,
+  cancelCustomId: string,
+  options: ConfirmButtonsOptions = {},
+): ActionRowBuilder<ButtonBuilder> {
+  const disabled = options.disabled ?? false;
+  return new ActionRowBuilder<ButtonBuilder>().addComponents(
+    new ButtonBuilder()
+      .setCustomId(confirmCustomId)
+      .setLabel(truncateText(options.confirmLabel ?? "Confirm", 80))
+      .setStyle(options.confirmStyle ?? ButtonStyle.Danger)
+      .setDisabled(disabled),
+    new ButtonBuilder()
+      .setCustomId(cancelCustomId)
+      .setLabel(truncateText(options.cancelLabel ?? "Cancel", 80))
+      .setStyle(ButtonStyle.Secondary)
+      .setDisabled(disabled),
+  );
+}
+
+export interface PageResult<T> {
+  readonly page: number;
+  readonly totalPages: number;
+  readonly totalItems: number;
+  readonly hasPrev: boolean;
+  readonly hasNext: boolean;
+  readonly items: readonly T[];
+}
+
+/** Slice any list into clamped, 0-based pages. */
+export function paginateItems<T>(items: readonly T[], page = 0, pageSize = 10): PageResult<T> {
+  const size = Number.isFinite(pageSize) ? Math.max(1, Math.floor(pageSize)) : 10;
+  const totalPages = Math.max(1, Math.ceil(items.length / size));
+  const safePage = Number.isFinite(page) ? Math.max(0, Math.min(totalPages - 1, Math.floor(page))) : 0;
+  return {
+    page: safePage,
+    totalPages,
+    totalItems: items.length,
+    hasPrev: safePage > 0,
+    hasNext: safePage < totalPages - 1,
+    items: items.slice(safePage * size, (safePage + 1) * size),
+  };
+}
+
+export interface PaginationButtonsOptions {
+  readonly prevLabel?: string;
+  readonly nextLabel?: string;
+  readonly pageIndicatorCustomId?: string;
+}
+
+/** Build an ActionRow with Previous / Page indicator / Next buttons, auto-disabled at the ends. */
+export function paginationButtons(
+  prevCustomId: string,
+  nextCustomId: string,
+  page: number,
+  totalPages: number,
+  options: PaginationButtonsOptions = {},
+): ActionRowBuilder<ButtonBuilder> {
+  const safeTotal = Math.max(1, Math.floor(totalPages));
+  const safePage = Math.max(0, Math.min(safeTotal - 1, Math.floor(page)));
+  const buttons: ButtonBuilder[] = [
+    new ButtonBuilder()
+      .setCustomId(prevCustomId)
+      .setLabel(truncateText(options.prevLabel ?? "Previous", 80))
+      .setStyle(ButtonStyle.Secondary)
+      .setDisabled(safePage <= 0),
+  ];
+  if (options.pageIndicatorCustomId) {
+    buttons.push(
+      new ButtonBuilder()
+        .setCustomId(options.pageIndicatorCustomId)
+        .setLabel(`${safePage + 1} / ${safeTotal}`)
+        .setStyle(ButtonStyle.Secondary)
+        .setDisabled(true),
+    );
+  }
+  buttons.push(
+    new ButtonBuilder()
+      .setCustomId(nextCustomId)
+      .setLabel(truncateText(options.nextLabel ?? "Next", 80))
+      .setStyle(ButtonStyle.Secondary)
+      .setDisabled(safePage >= safeTotal - 1),
+  );
+  return new ActionRowBuilder<ButtonBuilder>().addComponents(...buttons);
 }

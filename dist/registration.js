@@ -8,6 +8,7 @@ exports.commandPayloads = commandPayloads;
 exports.contextMenuPayloads = contextMenuPayloads;
 exports.diffCommands = diffCommands;
 exports.registerCommands = registerCommands;
+exports.syncCommands = syncCommands;
 /**
  * Slash-command payloads built from plugin definitions, and the REST calls
  * that register them globally or in one guild.
@@ -47,6 +48,10 @@ function commandPayloadHash(payloads) {
 /** The builder for one command definition. Hosts that keep their own loader can register this directly. */
 function buildCommand(command) {
     const builder = new discord_js_1.SlashCommandBuilder().setName(command.name).setDescription(command.description);
+    if (command.nameLocalizations)
+        builder.setNameLocalizations(command.nameLocalizations);
+    if (command.descriptionLocalizations)
+        builder.setDescriptionLocalizations(command.descriptionLocalizations);
     if (command.guildOnly)
         builder.setContexts(discord_js_1.InteractionContextType.Guild);
     if (command.defaultMemberPermissions !== undefined) {
@@ -57,15 +62,27 @@ function buildCommand(command) {
     for (const sub of command.subcommands ?? []) {
         builder.addSubcommand((s) => {
             s.setName(sub.name).setDescription(sub.description);
+            if (sub.nameLocalizations)
+                s.setNameLocalizations(sub.nameLocalizations);
+            if (sub.descriptionLocalizations)
+                s.setDescriptionLocalizations(sub.descriptionLocalizations);
             return sub.options ? sub.options(s) : s;
         });
     }
     for (const group of command.subcommandGroups ?? []) {
         builder.addSubcommandGroup((g) => {
             g.setName(group.name).setDescription(group.description);
+            if (group.nameLocalizations)
+                g.setNameLocalizations(group.nameLocalizations);
+            if (group.descriptionLocalizations)
+                g.setDescriptionLocalizations(group.descriptionLocalizations);
             for (const sub of group.subcommands) {
                 g.addSubcommand((s) => {
                     s.setName(sub.name).setDescription(sub.description);
+                    if (sub.nameLocalizations)
+                        s.setNameLocalizations(sub.nameLocalizations);
+                    if (sub.descriptionLocalizations)
+                        s.setDescriptionLocalizations(sub.descriptionLocalizations);
                     return sub.options ? sub.options(s) : s;
                 });
             }
@@ -79,6 +96,8 @@ function buildContextMenu(menu) {
     const builder = new discord_js_1.ContextMenuCommandBuilder()
         .setName(menu.name)
         .setType(menu.kind === "user" ? discord_js_1.ApplicationCommandType.User : discord_js_1.ApplicationCommandType.Message);
+    if (menu.nameLocalizations)
+        builder.setNameLocalizations(menu.nameLocalizations);
     if (menu.guildOnly)
         builder.setContexts(discord_js_1.InteractionContextType.Guild);
     if (menu.defaultMemberPermissions !== undefined) {
@@ -163,4 +182,20 @@ async function registerCommands(rest, applicationId, payloads, target) {
     const route = target.scope === "global" ? discord_js_1.Routes.applicationCommands(applicationId) : discord_js_1.Routes.applicationGuildCommands(applicationId, target.guildId);
     await rest.put(route, { body: payloads });
     return payloads.length;
+}
+/**
+ * Smart command registration: hashes `payloads`, optionally computes a diff
+ * against `previousPayloads`, and skips the Discord REST PUT when nothing
+ * changed (avoiding Discord's command registration rate limits).
+ */
+async function syncCommands(rest, applicationId, payloads, target, options = {}) {
+    const hash = commandPayloadHash(payloads);
+    const diff = options.previousPayloads ? diffCommands(options.previousPayloads, payloads) : null;
+    const unchangedByHash = !options.force && options.previousHash !== undefined && options.previousHash !== null && options.previousHash === hash;
+    const unchangedByDiff = !options.force && diff !== null && diff.added.length === 0 && diff.removed.length === 0 && diff.changed.length === 0;
+    if (unchangedByHash || unchangedByDiff) {
+        return { registered: false, count: payloads.length, hash, diff };
+    }
+    const count = await registerCommands(rest, applicationId, payloads, target);
+    return { registered: true, count, hash, diff };
 }

@@ -52,3 +52,23 @@ export type RegistrationTarget = {
  * so register each command in one scope only.
  */
 export declare function registerCommands(rest: CommandRest, applicationId: string, payloads: readonly RESTPostAPIApplicationCommandsJSONBody[], target: RegistrationTarget): Promise<number>;
+export interface SyncCommandsOptions {
+    /** Hash from a previous syncCommands() call; skips Discord REST when unchanged. */
+    readonly previousHash?: string | null;
+    /** Previous payloads to compute a detailed CommandDiff against. */
+    readonly previousPayloads?: readonly unknown[];
+    /** Force registration even when previousHash matches. */
+    readonly force?: boolean;
+}
+export interface SyncCommandsResult {
+    readonly registered: boolean;
+    readonly count: number;
+    readonly hash: string;
+    readonly diff: CommandDiff | null;
+}
+/**
+ * Smart command registration: hashes `payloads`, optionally computes a diff
+ * against `previousPayloads`, and skips the Discord REST PUT when nothing
+ * changed (avoiding Discord's command registration rate limits).
+ */
+export declare function syncCommands(rest: CommandRest, applicationId: string, payloads: readonly RESTPostAPIApplicationCommandsJSONBody[], target: RegistrationTarget, options?: SyncCommandsOptions): Promise<SyncCommandsResult>;

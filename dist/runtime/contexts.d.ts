@@ -1,6 +1,7 @@
 /** The context objects handed to plugin handlers and hooks. */
 import type { ChatInputCommandInteraction, Client, ContextMenuCommandInteraction } from "discord.js";
 import type { CooldownTracker } from "../cooldowns";
+import type { EventKey, PluginEventHandler } from "../events";
 import type { ServiceKey } from "../services";
 import type { ComponentInteraction, EventContext, FrameworkLogger, LifecycleContext, Plugin, PremiumAccess } from "../types";
 import type { GatePass } from "./gates";
@@ -18,6 +19,8 @@ export interface ContextRuntime {
     pluginLogger(plugin: string): FrameworkLogger;
     service<T = unknown>(key: ServiceKey<T> | string): T | undefined;
     requireService<T = unknown>(key: ServiceKey<T> | string): T;
+    emitEvent<T>(key: EventKey<T> | string, payload: T): Promise<number>;
+    onPluginEvent<T>(plugin: Plugin, key: EventKey<T> | string, handler: PluginEventHandler<T>): () => void;
     readonly scopes: Scopes;
 }
 /** The fields commands, context menus and components share. */
@@ -36,6 +39,7 @@ export declare function interactionContext(rt: ContextRuntime, plugin: Plugin, i
     useCooldown: (key: string, ms: number) => number | null;
     service: <T = unknown>(key: ServiceKey<T> | string) => T | undefined;
     requireService: <T = unknown>(key: ServiceKey<T> | string) => T;
+    emitEvent: <T>(key: EventKey<T> | string, payload: T) => Promise<number>;
 };
 export declare function lifecycleContext(rt: ContextRuntime, plugin: Plugin): LifecycleContext;
 export declare function eventContext(rt: ContextRuntime, plugin: Plugin, client: Client): EventContext;

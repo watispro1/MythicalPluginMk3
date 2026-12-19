@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ApplicationCommandOptionType, ApplicationCommandType, PermissionFlagsBits } from "discord.js";
+import { ApplicationCommandOptionType, ApplicationCommandType, ButtonStyle, Locale, PermissionFlagsBits } from "discord.js";
 import {
   DefinitionError,
   ERROR_CODES,
@@ -12,12 +12,18 @@ import {
   MAX_MESSAGE_CONTEXT_MENUS,
   MAX_USER_CONTEXT_MENUS,
   MemoryConfigStore,
+  confirmButtons,
   createFramework,
   defineContextMenu,
+  defineEventKey,
   definePlugin,
   defineServiceKey,
   diffCommands,
+  formatMetrics,
+  paginateItems,
+  paginationButtons,
   registerCommands,
+  syncCommands,
 } from "../src";
 import { TEST_IDS, createTestHarness } from "../src/testing";
 
@@ -338,4 +344,185 @@ test("diffCommands reports added, removed, changed and unchanged commands and co
     changed: ["ping"],
     unchanged: [],
   });
+});
+
+test("typed inter-plugin event bus delivers payloads, follows disable/unload, and isolates errors", async () => {
+  const POINTS = defineEventKey<{ readonly userId: string; readonly delta: number }>("points:changed");
+  const received: string[] = [];
+  const errors: string[] = [];
+
+  const producer = definePlugin({
+    name: "producer",
+    commands: [
+      {
+        name: "award",
+        description: "Award points",
+        async run(ctx) {
+          const delivered = await ctx.emitEvent(POINTS, { userId: ctx.userId, delta: 25 });
+          await ctx.interaction.reply(`delivered:${delivered}`);
+        },
+      },
+    ],
+  });
+
+  const listener = definePlugin({
+    name: "listener",
+    onLoad(ctx) {
+      ctx.onEvent(POINTS, (p) => {
+        received.push(`${p.userId}:+${p.delta}`);
+      });
+    },
+  });
+
+  const buggy = definePlugin({
+    name: "buggy",
+    onLoad(ctx) {
+      ctx.onEvent(POINTS, () => {
+        throw new Error("boom");
+      });
+    },
+    onError(_ctx, _err, info) {
+      errors.push(info.where);
+    },
+  });
+
+  const h = await createTestHarness({ plugins: [producer, listener, buggy] });
+  const hostSeen: number[] = [];
+  const offHost = h.framework.onEvent(POINTS, (p) => {
+    hostSeen.push(p.delta);
+  });
+
+  const res = await h.command("award");
+  assert.equal(res.lastReply, "delivered:3");
+  assert.deepEqual(received, [`${TEST_IDS.user}:+25`]);
+  assert.deepEqual(hostSeen, [25]);
+  assert.deepEqual(errors, ["eventBus points:changed"]);
+
+  // Disabling listener pauses its subscriptions.
+  await h.framework.disablePlugin("listener");
+  assert.equal(await h.framework.emitEvent(POINTS, { userId: TEST_IDS.user, delta: 5 }), 2);
+  assert.deepEqual(received, [`${TEST_IDS.user}:+25`]);
+
+  // Re-enabling resumes them; unsubscribing host removes host listener.
+  offHost();
+  await h.framework.enablePlugin("listener");
+  assert.equal(await h.framework.emitEvent(POINTS, { userId: TEST_IDS.user, delta: 10 }), 2);
+  assert.deepEqual(received, [`${TEST_IDS.user}:+25`, `${TEST_IDS.user}:+10`]);
+
+  await h.dispose();
+  assert.equal(await h.framework.emitEvent(POINTS, { userId: TEST_IDS.user, delta: 1 }), 0);
+});
+
+test("command and context menu localizations flow into registration payloads and syncCommands skips unchanged", async () => {
+  const plugin = definePlugin({
+    name: "i18n",
+    commands: [
+      {
+        name: "hello",
+        description: "Say hello",
+        nameLocalizations: { [Locale.SpanishES]: "hola" },
+        descriptionLocalizations: { [Locale.SpanishES]: "Decir hola" },
+        async run(ctx) {
+          await ctx.interaction.reply("hi");
+        },
+      },
+    ],
+    contextMenus: [
+      {
+        name: "Greet",
+        kind: "user",
+        nameLocalizations: { [Locale.French]: "Saluer" },
+        async run(ctx) {
+          await ctx.interaction.reply("hi");
+        },
+      },
+    ],
+  });
+
+  const h = await createTestHarness({ plugins: [plugin] });
+  const all = h.framework.allCommandPayloads();
+  assert.deepEqual(all[0]?.name_localizations, { [Locale.SpanishES]: "hola" });
+  assert.deepEqual((all[0] as { description_localizations?: unknown }).description_localizations, { [Locale.SpanishES]: "Decir hola" });
+  assert.deepEqual(all[1]?.name_localizations, { [Locale.French]: "Saluer" });
+
+  let puts = 0;
+  const rest = {
+    put: async () => {
+      puts += 1;
+    },
+  };
+  const first = await syncCommands(rest, TEST_IDS.bot, all, { scope: "global" });
+  assert.equal(first.registered, true);
+  assert.equal(first.count, 2);
+  assert.equal(puts, 1);
+
+  const second = await syncCommands(rest, TEST_IDS.bot, all, { scope: "global" }, { previousHash: first.hash });
+  assert.equal(second.registered, false);
+  assert.equal(puts, 1);
+
+  const forced = await syncCommands(rest, TEST_IDS.bot, all, { scope: "global" }, { previousHash: first.hash, force: true });
+  assert.equal(forced.registered, true);
+  assert.equal(puts, 2);
+  await h.dispose();
+});
+
+test("framework.metrics() tracks runs, errors and latency, and formatMetrics formats a summary", async () => {
+  const plugin = definePlugin({
+    name: "stats",
+    commands: [
+      {
+        name: "ok",
+        description: "Succeeds",
+        async run(ctx) {
+          await ctx.interaction.reply("ok");
+        },
+      },
+      {
+        name: "fail",
+        description: "Fails",
+        async run() {
+          throw new Error("expected");
+        },
+      },
+    ],
+  });
+
+  const h = await createTestHarness({ plugins: [plugin] });
+  await h.command("ok");
+  await h.command("ok");
+  await h.command("fail");
+
+  const snap = h.framework.metrics();
+  assert.equal(snap.totalRuns, 3);
+  assert.equal(snap.totalErrors, 1);
+  assert.equal(snap.handlers[0]?.path, "ok");
+  assert.equal(snap.handlers[0]?.runs, 2);
+  assert.equal(snap.handlers[0]?.errors, 0);
+  const text = formatMetrics(snap);
+  assert.match(text, /3 runs, 1 error/);
+  assert.match(text, /\[command\] stats\/ok/);
+
+  h.framework.resetMetrics();
+  assert.equal(h.framework.metrics().totalRuns, 0);
+  await h.dispose();
+});
+
+test("confirmButtons, paginateItems and paginationButtons build valid Discord components", () => {
+  const confirm = confirmButtons("app:p:yes:v1", "app:p:no:v1", { confirmLabel: "Delete", confirmStyle: ButtonStyle.Danger });
+  assert.equal(confirm.components.length, 2);
+  assert.equal((confirm.components[0]?.toJSON() as { label?: string }).label, "Delete");
+
+  const page = paginateItems(["a", "b", "c", "d", "e"], 1, 2);
+  assert.deepEqual(page, { page: 1, totalPages: 3, totalItems: 5, hasPrev: true, hasNext: true, items: ["c", "d"] });
+
+  const firstRow = paginationButtons("prev", "next", 0, 3, { pageIndicatorCustomId: "ind" });
+  assert.equal(firstRow.components.length, 3);
+  assert.equal(firstRow.components[0]?.toJSON().disabled, true);
+  assert.equal((firstRow.components[1]?.toJSON() as { label?: string }).label, "1 / 3");
+  assert.equal(firstRow.components[2]?.toJSON().disabled, false);
+
+  const lastRow = paginationButtons("prev", "next", 2, 3);
+  assert.equal(lastRow.components.length, 2);
+  assert.equal(lastRow.components[0]?.toJSON().disabled, false);
+  assert.equal(lastRow.components[1]?.toJSON().disabled, true);
 });

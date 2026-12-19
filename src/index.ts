@@ -32,7 +32,9 @@ export { orderPlugins, parseDependency, type DependencySpec, type PluginOrder } 
 export { parseVersion, compareVersions, satisfies, isValidRange, type SemVer } from "./semver";
 export { createScopedLogger } from "./logger";
 export { defineServiceKey, type ServiceKey } from "./services";
+export { defineEventKey, type EventKey, type PluginEventHandler } from "./events";
 export { formatHealth, type FrameworkHealth, type PluginHealth } from "./runtime/health";
+export { formatMetrics, type FrameworkMetrics, type HandlerMetrics } from "./runtime/metrics";
 export type { HotSwapResult, PluginStatus } from "./runtime/host";
 export type { PluginErrorRecord } from "./runtime/scope";
 export {
@@ -43,19 +45,37 @@ export {
   commandPayloadHash,
   diffCommands,
   registerCommands,
+  syncCommands,
   MAX_SLASH_COMMANDS,
   MAX_USER_CONTEXT_MENUS,
   MAX_MESSAGE_CONTEXT_MENUS,
   type CommandDiff,
   type CommandRest,
   type RegistrationTarget,
+  type SyncCommandsOptions,
+  type SyncCommandsResult,
 } from "./registration";
 export { Framework, createFramework } from "./runtime/framework";
 export { exportGuildData, type GuildDataExport } from "./runtime/guildData";
 export { buildDiagnostics, groupCommandsByCategory, type FrameworkDiagnostics, type LifecycleFailureRecord } from "./diagnostics";
 export { Scheduler, createScheduler, MAX_TIMER_DELAY_MS, type JobHandler, type ScheduledJobKind, type ScheduledJobRecord, type SchedulerOptions, type SchedulerStore } from "./scheduler";
 export { attachGuildLifecycle, type GuildLifecycleHooks } from "./guildLifecycle";
-export { defineModal, readModalFields, pagedSelectMenu, replyAndFollowUp, type ModalDefinition, type ModalFieldRule, type PagedSelectResult, type SelectOptionItem } from "./ergonomics";
+export {
+  defineModal,
+  readModalFields,
+  pagedSelectMenu,
+  replyAndFollowUp,
+  confirmButtons,
+  paginateItems,
+  paginationButtons,
+  type ConfirmButtonsOptions,
+  type ModalDefinition,
+  type ModalFieldRule,
+  type PageResult,
+  type PagedSelectResult,
+  type PaginationButtonsOptions,
+  type SelectOptionItem,
+} from "./ergonomics";
 export { createConcurrencyLimiter, createTokenBucket, type ConcurrencyLimiter, type TokenBucket } from "./rateLimit";
 export { filterChoices, truncateText, memberChoices, roleChoices, channelChoices, type AutocompleteChoice } from "./autocomplete";
 export { shardInfo, isPrimaryShard, type ShardStatus } from "./sharding";

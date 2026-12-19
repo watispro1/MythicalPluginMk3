@@ -8,6 +8,7 @@ const errors_1 = require("../errors");
 const diagnostics_1 = require("../diagnostics");
 const permissions_1 = require("../permissions");
 const registration_1 = require("../registration");
+const events_1 = require("../events");
 const services_1 = require("../services");
 const configService_1 = require("../storage/configService");
 const contexts_1 = require("./contexts");
@@ -15,6 +16,7 @@ const dispatch_1 = require("./dispatch");
 const lifecycle_1 = require("./lifecycle");
 const host_1 = require("./host");
 const health_1 = require("./health");
+const metrics_1 = require("./metrics");
 const logger_1 = require("../logger");
 const failures_1 = require("./failures");
 const options_1 = require("./options");
@@ -26,6 +28,7 @@ class Framework {
     config;
     cooldowns = new cooldowns_1.CooldownTracker();
     host;
+    metricsTracker = new metrics_1.MetricsTracker();
     loggers = new Map();
     constructor(options) {
         this.options = (0, options_1.resolveOptions)(options);
@@ -129,6 +132,16 @@ class Framework {
             throw new errors_1.FrameworkError("service_unavailable", `Service from plugin "${plugin}" is not available`);
         return value;
     }
+    /** Emit a typed inter-plugin event to all active subscribers. Returns how many handlers ran. */
+    async emitEvent(key, payload) {
+        return this.host.eventBus.emit((0, events_1.eventKeyName)(key), payload, (plugin) => this.host.canReceiveEvents(plugin));
+    }
+    /** Subscribe to a typed inter-plugin event from host code. Returns an unsubscribe function. */
+    onEvent(key, handler) {
+        return this.host.eventBus.on((0, events_1.eventKeyName)(key), handler, {
+            onError: (error) => this.options.logger.error(`Host event handler for "${(0, events_1.eventKeyName)(key)}" failed:`, error),
+        });
+    }
     /** The logger a plugin's contexts get: the host logger scoped to the plugin. */
     pluginLogger(name) {
         let log = this.loggers.get(name);
@@ -136,32 +149,23 @@ class Framework {
             this.loggers.set(name, (log = (0, logger_1.createScopedLogger)(this.options.logger, name)));
         return log;
     }
-    /**
-     * Turn a plugin off for the whole bot, without a restart: its event
-     * listeners come off, its commands and components answer with the
-     * pluginDisabled message, then onDisable runs. Refused while an enabled
-     * plugin depends on it. Returns false when it was already off.
-     */
+    /** Turn a plugin off for the whole bot without a restart; refused while an enabled plugin depends on it. */
     async disablePlugin(name) {
         return this.host.disable(this.mustGet(name));
     }
-    /** Turn a plugin back on: listeners return if the framework is attached, then onEnable runs. Returns false when it was already on. */
+    /** Turn a plugin back on and run onEnable. Returns false when it was already on. */
     async enablePlugin(name) {
         return this.host.enable(this.mustGet(name));
     }
-    /** Add a plugin at runtime: checked against the others, then onLoad/onReady as the framework already ran them, and its listeners go on. */
+    /** Add a plugin at runtime. */
     async loadPlugin(plugin) {
         return this.host.add(plugin);
     }
-    /** Remove a plugin at runtime: listeners off, handlers drained, onUnload, scoped resources released. Refused while another plugin needs it. */
+    /** Remove a plugin at runtime. Refused while another plugin depends on it. */
     async unloadPlugin(name) {
         return this.host.remove(this.mustGet(name));
     }
-    /**
-     * Hot reload: swap a plugin for a new version (same name), or restart it.
-     * Its dependents go down first and come back after it. A broken replacement
-     * throws DefinitionError before anything is torn down.
-     */
+    /** Hot reload: swap a plugin for a new version (same name) or restart it; dependents reload around it. */
     async reloadPlugin(name, replacement) {
         return this.host.reload(this.mustGet(name), replacement);
     }
@@ -199,44 +203,24 @@ class Framework {
     async exportGuildData(guildId) {
         return (0, guildData_1.exportGuildData)(this, guildId);
     }
-    /**
-     * Run a slash command this framework owns. Returns false when it doesn't own
-     * the command. Handler errors are rethrown (after the cooldown is given back)
-     * so a host with its own error reporting can handle them.
-     */
-    async runCommand(interaction) {
-        return (0, dispatch_1.dispatchCommand)(this.dispatcher(), interaction);
-    }
+    /** Run a slash command this framework owns. Returns false if unowned; rethrows handler errors after releasing cooldown. */
+    runCommand(interaction) { return (0, dispatch_1.dispatchCommand)(this.dispatcher(), interaction); }
     /** Run a user or message context menu command this framework owns. */
-    async runContextMenu(interaction) {
-        return (0, dispatch_1.dispatchContextMenu)(this.dispatcher(), interaction);
-    }
-    /**
-     * Run the component a customId points at. Returns false for ids without this
-     * framework's prefix. A known prefix with an unknown handler or an
-     * unaccepted version gets the stale-component reply.
-     */
-    async runComponent(interaction) {
-        return (0, dispatch_1.dispatchComponent)(this.dispatcher(), interaction);
-    }
-    /** runCommand with the framework's own error reply, for bots that let the framework answer failures. */
-    async handleCommand(interaction) {
+    runContextMenu(interaction) { return (0, dispatch_1.dispatchContextMenu)(this.dispatcher(), interaction); }
+    /** Run the component a customId points at. Returns false for ids without this framework's prefix. */
+    runComponent(interaction) { return (0, dispatch_1.dispatchComponent)(this.dispatcher(), interaction); }
+    /** runCommand with the framework's own error reply. */
+    handleCommand(interaction) {
         return (0, failures_1.answerFailures)(this.options, interaction, `/${interaction.commandName}`, () => this.runCommand(interaction));
     }
-    async handleContextMenu(interaction) {
+    handleContextMenu(interaction) {
         return (0, failures_1.answerFailures)(this.options, interaction, interaction.commandName, () => this.runContextMenu(interaction));
     }
-    async handleComponent(interaction) {
+    handleComponent(interaction) {
         return (0, failures_1.answerFailures)(this.options, interaction, interaction.customId, () => this.runComponent(interaction));
     }
-    /**
-     * Answer an autocomplete request for a plugin command. Members below the
-     * command's level (overrides included) get no choices, since Discord
-     * doesn't know about framework levels and the choices may be restricted.
-     */
-    async autocomplete(interaction) {
-        return (0, dispatch_1.dispatchAutocomplete)(this.dispatcher(), interaction);
-    }
+    /** Answer an autocomplete request for a plugin command (members below required level get no choices). */
+    autocomplete(interaction) { return (0, dispatch_1.dispatchAutocomplete)(this.dispatcher(), interaction); }
     /** Listen on a client: events of enabled plugins always, and interactions too unless the host routes them itself. */
     attach(client, options = {}) {
         if (this.host.attached)
@@ -245,29 +229,12 @@ class Framework {
         if (options.interactions)
             this.host.scopes.bindRaw(client, "interactionCreate", (interaction) => void this.onInteraction(interaction));
     }
-    /**
-     * Run onLoad for every plugin not loaded yet, dependencies first. A plugin
-     * whose dependency failed is skipped. Calling it again retries the plugins
-     * that failed and never runs onLoad twice for one that loaded. Throws
-     * LifecycleError naming each plugin that failed or was skipped; a failed
-     * plugin's listeners stay off until it loads.
-     */
-    async load() {
-        await this.host.load();
-    }
+    /** Run onLoad for every plugin not loaded yet, dependencies first; retries failed plugins and throws LifecycleError on failures. */
+    load() { return this.host.load(); }
     /** Run onReady for every plugin that loaded (or every plugin, when load() wasn't used). */
-    async ready(client) {
-        await this.host.ready(client);
-    }
-    /**
-     * Remove every listener, let running handlers finish (up to drainTimeoutMs),
-     * then run onUnload, dependents before the plugins they need, and release
-     * what each plugin registered through its context. A plugin whose onLoad
-     * failed gets no onUnload, and unload() twice runs it once.
-     */
-    async unload() {
-        await this.host.unload();
-    }
+    ready(client) { return this.host.ready(client); }
+    /** Detach listeners, drain running handlers (up to drainTimeoutMs), run onUnload dependents-first, and release scoped resources. */
+    unload() { return this.host.unload(); }
     diagnostics() {
         const { attached, registry, disabled, lifecycleFailures: recentLifecycleFailures } = this.host;
         const pluginStatus = Object.fromEntries(registry.plugins.map((p) => [p.name, this.host.statusOf(p.name)]));
@@ -276,6 +243,14 @@ class Framework {
     /** Per-plugin status, listeners, running handlers and errors, plus an overall ok. See formatHealth() for a text version. */
     health() {
         return (0, health_1.buildHealth)(this.host);
+    }
+    /** Per-handler invocation counts, error counts and latency stats. See formatMetrics() for a text version. */
+    metrics() {
+        return this.metricsTracker.snapshot();
+    }
+    /** Clear recorded invocation metrics. */
+    resetMetrics() {
+        this.metricsTracker.reset();
     }
     commandsByCategory() { return (0, diagnostics_1.groupCommandsByCategory)(this.registry); }
     /** What the contexts and the plugin host call back into. */
@@ -294,6 +269,11 @@ class Framework {
             pluginLogger: (plugin) => fw.pluginLogger(plugin),
             service: (key) => fw.service(key),
             requireService: (key) => fw.requireService(key),
+            emitEvent: (key, payload) => fw.emitEvent(key, payload),
+            onPluginEvent: (plugin, key, handler) => fw.host.eventBus.on((0, events_1.eventKeyName)(key), handler, {
+                plugin: plugin.name,
+                onError: (error) => fw.report(plugin, error, `eventBus ${(0, events_1.eventKeyName)(key)}`, true),
+            }),
         });
     }
     disp = null;
@@ -308,6 +288,7 @@ class Framework {
             get cooldowns() { return fw.cooldowns; },
             get scopes() { return fw.host.scopes; },
             get registry() { return fw.registry; },
+            get metrics() { return fw.metricsTracker; },
             isPluginEnabled: (name) => fw.isPluginEnabled(name),
             ownsCustomId: (customId) => fw.ownsCustomId(customId),
             reportError: (plugin, error, where) => fw.report(plugin, error, where, false),

@@ -35,6 +35,7 @@ function interactionContext(rt, plugin, interaction, pass) {
         useCooldown: (key, ms) => useCooldown(rt, plugin, key, ms),
         service: (key) => rt.service(key),
         requireService: (key) => rt.requireService(key),
+        emitEvent: (key, payload) => rt.emitEvent(key, payload),
     };
 }
 function lifecycleContext(rt, plugin) {
@@ -52,6 +53,8 @@ function lifecycleContext(rt, plugin) {
         setInterval: (fn, ms) => rt.scopes.addTimer(plugin, fn, ms, true),
         service: (key) => rt.service(key),
         requireService: (key) => rt.requireService(key),
+        emitEvent: (key, payload) => rt.emitEvent(key, payload),
+        onEvent: (key, handler) => rt.onPluginEvent(plugin, key, handler),
     };
 }
 function eventContext(rt, plugin, client) {

@@ -6,6 +6,7 @@ import type {
   Client,
   ClientEvents,
   ContextMenuCommandInteraction,
+  LocalizationMap,
   ModalSubmitInteraction,
   PermissionResolvable,
   SlashCommandBuilder,
@@ -16,6 +17,7 @@ import type { ConfigOf, ConfigSchema } from "./config/schema";
 import type { Issue } from "./errors";
 import type { CooldownInput } from "./cooldowns";
 import type { Level } from "./permissions";
+import type { EventKey, PluginEventHandler } from "./events";
 import type { ServiceKey } from "./services";
 import { FRAMEWORK_NAME } from "./meta";
 
@@ -71,6 +73,8 @@ interface BaseContext<S extends ConfigSchema> {
   service<T = unknown>(key: ServiceKey<T> | string): T | undefined;
   /** Like service(), but throws FrameworkError("service_unavailable") when the service is not available. */
   requireService<T = unknown>(key: ServiceKey<T> | string): T;
+  /** Emit a typed inter-plugin event to all active subscribers. Returns how many handlers ran. */
+  emitEvent<T>(key: EventKey<T> | string, payload: T): Promise<number>;
 }
 
 export interface CommandContext<S extends ConfigSchema = ConfigSchema> extends BaseContext<S> {
@@ -131,6 +135,10 @@ export interface LifecycleContext<S extends ConfigSchema = ConfigSchema> {
   service<T = unknown>(key: ServiceKey<T> | string): T | undefined;
   /** Like service(), but throws FrameworkError("service_unavailable") when the service is not available. */
   requireService<T = unknown>(key: ServiceKey<T> | string): T;
+  /** Emit a typed inter-plugin event to all active subscribers. Returns how many handlers ran. */
+  emitEvent<T>(key: EventKey<T> | string, payload: T): Promise<number>;
+  /** Subscribe to a typed inter-plugin event; automatically removed on unload/reload and paused while disabled. */
+  onEvent<T>(key: EventKey<T> | string, handler: PluginEventHandler<T>): () => void;
 }
 
 /** Where a plugin's handler failed, for its onError hook. */
@@ -167,6 +175,8 @@ interface Gated {
 export interface SubcommandDefinition<S extends ConfigSchema = ConfigSchema> extends Gated {
   readonly name: string;
   readonly description: string;
+  readonly nameLocalizations?: LocalizationMap;
+  readonly descriptionLocalizations?: LocalizationMap;
   /** Bot permissions required for this subcommand (checked against interaction.appPermissions). */
   readonly botPermissions?: readonly PermissionResolvable[];
   options?(builder: SlashCommandSubcommandBuilder): SlashCommandSubcommandBuilder;
@@ -176,6 +186,8 @@ export interface SubcommandDefinition<S extends ConfigSchema = ConfigSchema> ext
 export interface SubcommandGroupDefinition<S extends ConfigSchema = ConfigSchema> extends Gated {
   readonly name: string;
   readonly description: string;
+  readonly nameLocalizations?: LocalizationMap;
+  readonly descriptionLocalizations?: LocalizationMap;
   readonly botPermissions?: readonly PermissionResolvable[];
   readonly subcommands: readonly SubcommandDefinition<S>[];
 }
@@ -183,6 +195,8 @@ export interface SubcommandGroupDefinition<S extends ConfigSchema = ConfigSchema
 export interface CommandDefinition<S extends ConfigSchema = ConfigSchema> extends Gated {
   readonly name: string;
   readonly description: string;
+  readonly nameLocalizations?: LocalizationMap;
+  readonly descriptionLocalizations?: LocalizationMap;
   /** Hidden in DMs and refused outside a guild. */
   readonly guildOnly?: boolean;
   /** Discord's default_member_permissions: who sees the command before a server changes it. */
@@ -202,6 +216,7 @@ export interface ContextMenuDefinition<S extends ConfigSchema = ConfigSchema> ex
   /** Display name in Discord's right-click menu (1-32 characters). */
   readonly name: string;
   readonly kind: ContextMenuKind;
+  readonly nameLocalizations?: LocalizationMap;
   readonly guildOnly?: boolean;
   readonly defaultMemberPermissions?: PermissionResolvable;
   readonly botPermissions?: readonly PermissionResolvable[];

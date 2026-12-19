@@ -15,11 +15,13 @@ import { safeReply } from "../reply";
 import type { CommandContext, ComponentContext, ComponentInteraction, ContextMenuContext, ContextMenuKind, Plugin } from "../types";
 import { interactionContext, type ContextRuntime } from "./contexts";
 import { levelAllows, passGates, readOrDefault, type GatePass, type GateRuntime } from "./gates";
-import type { Middleware, MiddlewareContext } from "./options";
+import type { MetricsTracker } from "./metrics";
+import type { Middleware, MiddlewareContext, MiddlewareKind } from "./options";
 import { disabledInGuild, effectiveConfig } from "./pluginState";
 
 export interface DispatchRuntime extends GateRuntime, ContextRuntime {
   readonly registry: PluginRegistry;
+  readonly metrics: MetricsTracker;
   ownsCustomId(customId: string): boolean;
   reportError(plugin: Plugin, error: unknown, where: string): void;
 }
@@ -37,13 +39,26 @@ async function runChain(middleware: readonly Middleware[], ctx: MiddlewareContex
   await step(0);
 }
 
-async function guarded(rt: DispatchRuntime, plugin: Plugin, where: string, pass: GatePass, run: () => Promise<void>): Promise<void> {
+async function guarded(
+  rt: DispatchRuntime,
+  kind: MiddlewareKind,
+  plugin: Plugin,
+  path: string,
+  where: string,
+  pass: GatePass,
+  run: () => Promise<void>,
+): Promise<void> {
+  const start = performance.now();
+  let failed = false;
   try {
     await run();
   } catch (error) {
+    failed = true;
     pass.release();
     rt.reportError(plugin, error, where);
     throw error;
+  } finally {
+    rt.metrics.record(kind, plugin.name, path, performance.now() - start, failed);
   }
 }
 
@@ -79,7 +94,7 @@ export async function dispatchCommand(rt: DispatchRuntime, interaction: ChatInpu
     interaction,
     replyPrivately: base.replyPrivately,
   };
-  await guarded(rt, resolved.plugin, `command /${resolved.path}`, pass, () =>
+  await guarded(rt, "command", resolved.plugin, resolved.path, `command /${resolved.path}`, pass, () =>
     runChain(rt.options.middleware, mwCtx, () => (run ? run(ctx) : Promise.resolve())),
   );
   return true;
@@ -122,7 +137,7 @@ export async function dispatchContextMenu(rt: DispatchRuntime, interaction: Cont
     interaction,
     replyPrivately: base.replyPrivately,
   };
-  await guarded(rt, entry.plugin, `contextMenu ${path}`, pass, () => runChain(rt.options.middleware, mwCtx, () => menu.run(ctx)));
+  await guarded(rt, "contextMenu", entry.plugin, path, `contextMenu ${path}`, pass, () => runChain(rt.options.middleware, mwCtx, () => menu.run(ctx)));
   return true;
 }
 
@@ -165,7 +180,7 @@ export async function dispatchComponent(rt: DispatchRuntime, interaction: Compon
     interaction,
     replyPrivately: base.replyPrivately,
   };
-  await guarded(rt, entry.plugin, `component ${path}`, pass, () => runChain(rt.options.middleware, mwCtx, () => component.run(ctx)));
+  await guarded(rt, "component", entry.plugin, path, `component ${path}`, pass, () => runChain(rt.options.middleware, mwCtx, () => component.run(ctx)));
   return true;
 }
 

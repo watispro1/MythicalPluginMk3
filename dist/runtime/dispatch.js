@@ -31,14 +31,20 @@ async function runChain(middleware, ctx, handler) {
     };
     await step(0);
 }
-async function guarded(rt, plugin, where, pass, run) {
+async function guarded(rt, kind, plugin, path, where, pass, run) {
+    const start = performance.now();
+    let failed = false;
     try {
         await run();
     }
     catch (error) {
+        failed = true;
         pass.release();
         rt.reportError(plugin, error, where);
         throw error;
+    }
+    finally {
+        rt.metrics.record(kind, plugin.name, path, performance.now() - start, failed);
     }
 }
 async function dispatchCommand(rt, interaction) {
@@ -75,7 +81,7 @@ async function dispatchCommand(rt, interaction) {
         interaction,
         replyPrivately: base.replyPrivately,
     };
-    await guarded(rt, resolved.plugin, `command /${resolved.path}`, pass, () => runChain(rt.options.middleware, mwCtx, () => (run ? run(ctx) : Promise.resolve())));
+    await guarded(rt, "command", resolved.plugin, resolved.path, `command /${resolved.path}`, pass, () => runChain(rt.options.middleware, mwCtx, () => (run ? run(ctx) : Promise.resolve())));
     return true;
 }
 function menuKindOf(interaction) {
@@ -119,7 +125,7 @@ async function dispatchContextMenu(rt, interaction) {
         interaction,
         replyPrivately: base.replyPrivately,
     };
-    await guarded(rt, entry.plugin, `contextMenu ${path}`, pass, () => runChain(rt.options.middleware, mwCtx, () => menu.run(ctx)));
+    await guarded(rt, "contextMenu", entry.plugin, path, `contextMenu ${path}`, pass, () => runChain(rt.options.middleware, mwCtx, () => menu.run(ctx)));
     return true;
 }
 async function dispatchComponent(rt, interaction) {
@@ -163,7 +169,7 @@ async function dispatchComponent(rt, interaction) {
         interaction,
         replyPrivately: base.replyPrivately,
     };
-    await guarded(rt, entry.plugin, `component ${path}`, pass, () => runChain(rt.options.middleware, mwCtx, () => component.run(ctx)));
+    await guarded(rt, "component", entry.plugin, path, `component ${path}`, pass, () => runChain(rt.options.middleware, mwCtx, () => component.run(ctx)));
     return true;
 }
 async function dispatchAutocomplete(rt, interaction) {

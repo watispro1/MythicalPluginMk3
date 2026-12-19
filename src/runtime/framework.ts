@@ -16,6 +16,7 @@ import { buildDiagnostics, groupCommandsByCategory, type FrameworkDiagnostics } 
 import { PERMISSIONS_STORE_KEY, levelValue, memberLevel, permissionOverrideSchema, type PermissionOverrides } from "../permissions";
 import type { PluginRegistry } from "../registry";
 import { buildCommand, buildContextMenu } from "../registration";
+import { eventKeyName, type EventKey, type PluginEventHandler } from "../events";
 import { servicePluginName, type ServiceKey } from "../services";
 import { ConfigService } from "../storage/configService";
 import type { ConfigSchema } from "../config/schema";
@@ -26,6 +27,7 @@ import { dispatchAutocomplete, dispatchCommand, dispatchComponent, dispatchConte
 import { changedKeys } from "./lifecycle";
 import { PluginHost, type HostRuntime, type HotSwapResult, type PluginStatus } from "./host";
 import { buildHealth, type FrameworkHealth } from "./health";
+import { MetricsTracker, type FrameworkMetrics } from "./metrics";
 import { createScopedLogger } from "../logger";
 import { answerFailures, crossFieldIssues, reportPluginError } from "./failures";
 import { resolveOptions, type FrameworkOptions, type ResolvedOptions } from "./options";
@@ -38,6 +40,7 @@ export class Framework implements GateRuntime {
   readonly config: ConfigService;
   readonly cooldowns = new CooldownTracker();
   private readonly host: PluginHost;
+  private readonly metricsTracker = new MetricsTracker();
   private readonly loggers = new Map<string, FrameworkLogger>();
 
   constructor(options: FrameworkOptions) {
@@ -149,6 +152,18 @@ export class Framework implements GateRuntime {
     return value as T;
   }
 
+  /** Emit a typed inter-plugin event to all active subscribers. Returns how many handlers ran. */
+  async emitEvent<T>(key: EventKey<T> | string, payload: T): Promise<number> {
+    return this.host.eventBus.emit(eventKeyName(key), payload, (plugin) => this.host.canReceiveEvents(plugin));
+  }
+
+  /** Subscribe to a typed inter-plugin event from host code. Returns an unsubscribe function. */
+  onEvent<T>(key: EventKey<T> | string, handler: PluginEventHandler<T>): () => void {
+    return this.host.eventBus.on(eventKeyName(key), handler as PluginEventHandler<unknown>, {
+      onError: (error) => this.options.logger.error(`Host event handler for "${eventKeyName(key)}" failed:`, error),
+    });
+  }
+
   /** The logger a plugin's contexts get: the host logger scoped to the plugin. */
   pluginLogger(name: string): FrameworkLogger {
     let log = this.loggers.get(name);
@@ -156,36 +171,27 @@ export class Framework implements GateRuntime {
     return log;
   }
 
-  /**
-   * Turn a plugin off for the whole bot, without a restart: its event
-   * listeners come off, its commands and components answer with the
-   * pluginDisabled message, then onDisable runs. Refused while an enabled
-   * plugin depends on it. Returns false when it was already off.
-   */
+  /** Turn a plugin off for the whole bot without a restart; refused while an enabled plugin depends on it. */
   async disablePlugin(name: string): Promise<boolean> {
     return this.host.disable(this.mustGet(name));
   }
 
-  /** Turn a plugin back on: listeners return if the framework is attached, then onEnable runs. Returns false when it was already on. */
+  /** Turn a plugin back on and run onEnable. Returns false when it was already on. */
   async enablePlugin(name: string): Promise<boolean> {
     return this.host.enable(this.mustGet(name));
   }
 
-  /** Add a plugin at runtime: checked against the others, then onLoad/onReady as the framework already ran them, and its listeners go on. */
+  /** Add a plugin at runtime. */
   async loadPlugin(plugin: unknown): Promise<HotSwapResult> {
     return this.host.add(plugin);
   }
 
-  /** Remove a plugin at runtime: listeners off, handlers drained, onUnload, scoped resources released. Refused while another plugin needs it. */
+  /** Remove a plugin at runtime. Refused while another plugin depends on it. */
   async unloadPlugin(name: string): Promise<HotSwapResult> {
     return this.host.remove(this.mustGet(name));
   }
 
-  /**
-   * Hot reload: swap a plugin for a new version (same name), or restart it.
-   * Its dependents go down first and come back after it. A broken replacement
-   * throws DefinitionError before anything is torn down.
-   */
+  /** Hot reload: swap a plugin for a new version (same name) or restart it; dependents reload around it. */
   async reloadPlugin(name: string, replacement?: unknown): Promise<HotSwapResult> {
     return this.host.reload(this.mustGet(name), replacement);
   }
@@ -230,50 +236,30 @@ export class Framework implements GateRuntime {
     return exportGuildData(this, guildId);
   }
 
-  /**
-   * Run a slash command this framework owns. Returns false when it doesn't own
-   * the command. Handler errors are rethrown (after the cooldown is given back)
-   * so a host with its own error reporting can handle them.
-   */
-  async runCommand(interaction: ChatInputCommandInteraction): Promise<boolean> {
-    return dispatchCommand(this.dispatcher(), interaction);
-  }
+  /** Run a slash command this framework owns. Returns false if unowned; rethrows handler errors after releasing cooldown. */
+  runCommand(interaction: ChatInputCommandInteraction): Promise<boolean> { return dispatchCommand(this.dispatcher(), interaction); }
 
   /** Run a user or message context menu command this framework owns. */
-  async runContextMenu(interaction: ContextMenuCommandInteraction): Promise<boolean> {
-    return dispatchContextMenu(this.dispatcher(), interaction);
-  }
+  runContextMenu(interaction: ContextMenuCommandInteraction): Promise<boolean> { return dispatchContextMenu(this.dispatcher(), interaction); }
 
-  /**
-   * Run the component a customId points at. Returns false for ids without this
-   * framework's prefix. A known prefix with an unknown handler or an
-   * unaccepted version gets the stale-component reply.
-   */
-  async runComponent(interaction: ComponentInteraction): Promise<boolean> {
-    return dispatchComponent(this.dispatcher(), interaction);
-  }
+  /** Run the component a customId points at. Returns false for ids without this framework's prefix. */
+  runComponent(interaction: ComponentInteraction): Promise<boolean> { return dispatchComponent(this.dispatcher(), interaction); }
 
-  /** runCommand with the framework's own error reply, for bots that let the framework answer failures. */
-  async handleCommand(interaction: ChatInputCommandInteraction): Promise<boolean> {
+  /** runCommand with the framework's own error reply. */
+  handleCommand(interaction: ChatInputCommandInteraction): Promise<boolean> {
     return answerFailures(this.options, interaction, `/${interaction.commandName}`, () => this.runCommand(interaction));
   }
 
-  async handleContextMenu(interaction: ContextMenuCommandInteraction): Promise<boolean> {
+  handleContextMenu(interaction: ContextMenuCommandInteraction): Promise<boolean> {
     return answerFailures(this.options, interaction, interaction.commandName, () => this.runContextMenu(interaction));
   }
 
-  async handleComponent(interaction: ComponentInteraction): Promise<boolean> {
+  handleComponent(interaction: ComponentInteraction): Promise<boolean> {
     return answerFailures(this.options, interaction, interaction.customId, () => this.runComponent(interaction));
   }
 
-  /**
-   * Answer an autocomplete request for a plugin command. Members below the
-   * command's level (overrides included) get no choices, since Discord
-   * doesn't know about framework levels and the choices may be restricted.
-   */
-  async autocomplete(interaction: AutocompleteInteraction): Promise<boolean> {
-    return dispatchAutocomplete(this.dispatcher(), interaction);
-  }
+  /** Answer an autocomplete request for a plugin command (members below required level get no choices). */
+  autocomplete(interaction: AutocompleteInteraction): Promise<boolean> { return dispatchAutocomplete(this.dispatcher(), interaction); }
 
   /** Listen on a client: events of enabled plugins always, and interactions too unless the host routes them itself. */
   attach(client: Client, options: { interactions?: boolean } = {}): void {
@@ -282,31 +268,14 @@ export class Framework implements GateRuntime {
     if (options.interactions) this.host.scopes.bindRaw(client, "interactionCreate", (interaction: unknown) => void this.onInteraction(interaction as Interaction));
   }
 
-  /**
-   * Run onLoad for every plugin not loaded yet, dependencies first. A plugin
-   * whose dependency failed is skipped. Calling it again retries the plugins
-   * that failed and never runs onLoad twice for one that loaded. Throws
-   * LifecycleError naming each plugin that failed or was skipped; a failed
-   * plugin's listeners stay off until it loads.
-   */
-  async load(): Promise<void> {
-    await this.host.load();
-  }
+  /** Run onLoad for every plugin not loaded yet, dependencies first; retries failed plugins and throws LifecycleError on failures. */
+  load(): Promise<void> { return this.host.load(); }
 
   /** Run onReady for every plugin that loaded (or every plugin, when load() wasn't used). */
-  async ready(client: Client): Promise<void> {
-    await this.host.ready(client);
-  }
+  ready(client: Client): Promise<void> { return this.host.ready(client); }
 
-  /**
-   * Remove every listener, let running handlers finish (up to drainTimeoutMs),
-   * then run onUnload, dependents before the plugins they need, and release
-   * what each plugin registered through its context. A plugin whose onLoad
-   * failed gets no onUnload, and unload() twice runs it once.
-   */
-  async unload(): Promise<void> {
-    await this.host.unload();
-  }
+  /** Detach listeners, drain running handlers (up to drainTimeoutMs), run onUnload dependents-first, and release scoped resources. */
+  unload(): Promise<void> { return this.host.unload(); }
 
   diagnostics(): FrameworkDiagnostics {
     const { attached, registry, disabled, lifecycleFailures: recentLifecycleFailures } = this.host;
@@ -317,6 +286,16 @@ export class Framework implements GateRuntime {
   /** Per-plugin status, listeners, running handlers and errors, plus an overall ok. See formatHealth() for a text version. */
   health(): FrameworkHealth {
     return buildHealth(this.host);
+  }
+
+  /** Per-handler invocation counts, error counts and latency stats. See formatMetrics() for a text version. */
+  metrics(): FrameworkMetrics {
+    return this.metricsTracker.snapshot();
+  }
+
+  /** Clear recorded invocation metrics. */
+  resetMetrics(): void {
+    this.metricsTracker.reset();
   }
 
   commandsByCategory() { return groupCommandsByCategory(this.registry); }
@@ -337,6 +316,12 @@ export class Framework implements GateRuntime {
       pluginLogger: (plugin) => fw.pluginLogger(plugin),
       service: (key) => fw.service(key),
       requireService: (key) => fw.requireService(key),
+      emitEvent: (key, payload) => fw.emitEvent(key, payload),
+      onPluginEvent: (plugin, key, handler) =>
+        fw.host.eventBus.on(eventKeyName(key), handler as PluginEventHandler<unknown>, {
+          plugin: plugin.name,
+          onError: (error) => fw.report(plugin, error, `eventBus ${eventKeyName(key)}`, true),
+        }),
     });
   }
 
@@ -352,6 +337,7 @@ export class Framework implements GateRuntime {
       get cooldowns() { return fw.cooldowns; },
       get scopes() { return fw.host.scopes; },
       get registry() { return fw.registry; },
+      get metrics() { return fw.metricsTracker; },
       isPluginEnabled: (name) => fw.isPluginEnabled(name),
       ownsCustomId: (customId) => fw.ownsCustomId(customId),
       reportError: (plugin, error, where) => fw.report(plugin, error, where, false),

@@ -11,6 +11,7 @@ import type { Client } from "discord.js";
 import { FrameworkError, LifecycleError } from "../errors";
 import { recordLifecycleFailure, type LifecycleFailureRecord } from "../diagnostics";
 import { withDependents } from "../dependencies";
+import { PluginEventBus } from "../events";
 import { PluginRegistry } from "../registry";
 import { buildCommand, buildContextMenu, commandPayloadHash } from "../registration";
 import { isPlugin, type Plugin } from "../types";
@@ -43,6 +44,7 @@ export class PluginHost {
   registry: PluginRegistry;
   readonly disabled: Set<string>;
   readonly scopes: Scopes;
+  readonly eventBus = new PluginEventBus();
   readonly lifecycleFailures: LifecycleFailureRecord[] = [];
   client: Client | null = null;
   attached = false;
@@ -78,6 +80,11 @@ export class PluginHost {
   /** Whether a plugin's listeners belong on the client now. */
   isActive(name: string): boolean {
     return this.attached && !this.disabled.has(name) && this.statusOf(name) !== "failed";
+  }
+
+  /** Whether a plugin's inter-plugin event subscriptions should receive events. */
+  canReceiveEvents(name: string): boolean {
+    return !this.disabled.has(name) && this.statusOf(name) !== "failed" && this.statusOf(name) !== "unloaded";
   }
 
   /** Runs lifecycle operations one at a time; an operation started from inside one runs at once. */
@@ -179,6 +186,7 @@ export class PluginHost {
       this.disabled.delete(plugin.name);
       this.status.delete(plugin.name);
       this.services.delete(plugin.name);
+      this.eventBus.removePlugin(plugin.name);
       this.scopes.forget(plugin.name);
       this.rt.cooldowns.clear(`${plugin.name}#`);
       if (failures.length) this.fail("unloadPlugin", failures);
@@ -251,6 +259,7 @@ export class PluginHost {
         else {
           this.status.set(p.name, "failed");
           this.services.delete(p.name);
+          this.eventBus.removePlugin(p.name);
           this.detachOne(p.name);
           await this.scopes.dispose(p);
         }
@@ -276,6 +285,7 @@ export class PluginHost {
       } finally {
         this.status.set(p.name, "unloaded");
         this.services.delete(p.name);
+        this.eventBus.removePlugin(p.name);
         await this.scopes.dispose(p);
       }
     }, { skipDependents: false });
