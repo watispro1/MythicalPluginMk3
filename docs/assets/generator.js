@@ -22,7 +22,7 @@
   var TYPES = ["string", "number", "boolean", "choice", "snowflake"];
   var LANGS = ["ts", "esm", "cjs"];
   var MAX_COOLDOWN_S = 7 * 24 * 60 * 60;
-  var PACKAGE_RANGE = "^0.5.0";
+  var PACKAGE_RANGE = "^0.6.0";
   var SEMVER = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 
   function str(s) {

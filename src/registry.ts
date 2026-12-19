@@ -1,11 +1,24 @@
 import { DefinitionError } from "./errors";
 import { validatePlugin, validateRegistry } from "./validate";
 import { dependenciesOf, orderPlugins } from "./dependencies";
-import type { CommandDefinition, ComponentDefinition, Plugin, SubcommandDefinition } from "./types";
+import type {
+  CommandDefinition,
+  ComponentDefinition,
+  ContextMenuDefinition,
+  ContextMenuKind,
+  Plugin,
+  SubcommandDefinition,
+  SubcommandGroupDefinition,
+} from "./types";
 
 export interface CommandEntry {
   readonly plugin: Plugin;
   readonly command: CommandDefinition;
+}
+
+export interface ContextMenuEntry {
+  readonly plugin: Plugin;
+  readonly contextMenu: ContextMenuDefinition;
 }
 
 export interface ComponentEntry {
@@ -13,12 +26,13 @@ export interface ComponentEntry {
   readonly component: ComponentDefinition;
 }
 
-/** What actually runs for an invocation: the command, and the subcommand when there is one. */
+/** What actually runs for an invocation: the command, optional group, and subcommand when there is one. */
 export interface ResolvedCommand {
   readonly plugin: Plugin;
   readonly command: CommandDefinition;
+  readonly group: SubcommandGroupDefinition | null;
   readonly subcommand: SubcommandDefinition | null;
-  /** "ping" or "tags add". */
+  /** "ping", "tags add", or "config channel set". */
   readonly path: string;
 }
 
@@ -36,6 +50,7 @@ export class PluginRegistry {
   readonly plugins: readonly Plugin[];
   private readonly byName = new Map<string, Plugin>();
   private readonly commands = new Map<string, CommandEntry>();
+  private readonly contextMenus = new Map<string, ContextMenuEntry>();
   private readonly components = new Map<string, ComponentEntry>();
 
   constructor(plugins: readonly unknown[], options: RegistryOptions = {}) {
@@ -48,6 +63,9 @@ export class PluginRegistry {
     for (const plugin of this.plugins) {
       this.byName.set(plugin.name, plugin);
       for (const command of plugin.definition.commands ?? []) this.commands.set(command.name, { plugin, command });
+      for (const contextMenu of plugin.definition.contextMenus ?? []) {
+        this.contextMenus.set(`${contextMenu.kind}:${contextMenu.name}`, { plugin, contextMenu });
+      }
       for (const component of plugin.definition.components ?? []) {
         this.components.set(`${plugin.name}/${component.name}`, { plugin, component });
       }
@@ -85,10 +103,18 @@ export class PluginRegistry {
     return [...this.commands.values()];
   }
 
-  /** The command plus subcommand an interaction names, or null when this registry doesn't own it. */
-  resolve(name: string, subcommand: string | null): ResolvedCommand | null {
+  /** The command plus optional group and subcommand an interaction names, or null when this registry doesn't own it. */
+  resolve(name: string, subcommand: string | null, group: string | null = null): ResolvedCommand | null {
     const entry = this.commands.get(name);
-    return entry ? resolveEntry(entry, subcommand) : null;
+    return entry ? resolveEntry(entry, subcommand, group) : null;
+  }
+
+  contextMenu(kind: ContextMenuKind, name: string): ContextMenuEntry | undefined {
+    return this.contextMenus.get(`${kind}:${name}`);
+  }
+
+  allContextMenus(): ContextMenuEntry[] {
+    return [...this.contextMenus.values()];
   }
 
   component(plugin: string, handler: string): ComponentEntry | undefined {
@@ -100,12 +126,20 @@ export class PluginRegistry {
   }
 }
 
-/** The subcommand of an entry already looked up, or null when the entry has subcommands and none matches. */
-export function resolveEntry(entry: CommandEntry, subcommand: string | null): ResolvedCommand | null {
+/** The subcommand (and optional group) of an entry already looked up, or null when none matches. */
+export function resolveEntry(entry: CommandEntry, subcommand: string | null, group: string | null = null): ResolvedCommand | null {
   const name = entry.command.name;
   const subs = entry.command.subcommands ?? [];
-  if (!subs.length) return { plugin: entry.plugin, command: entry.command, subcommand: null, path: name };
+  const groups = entry.command.subcommandGroups ?? [];
+  if (!subs.length && !groups.length) return { plugin: entry.plugin, command: entry.command, group: null, subcommand: null, path: name };
+  if (group) {
+    const foundGroup = groups.find((g) => g.name === group);
+    if (!foundGroup) return null;
+    const sub = foundGroup.subcommands.find((s) => s.name === subcommand);
+    if (!sub) return null;
+    return { plugin: entry.plugin, command: entry.command, group: foundGroup, subcommand: sub, path: `${name} ${foundGroup.name} ${sub.name}` };
+  }
   const sub = subs.find((s) => s.name === subcommand);
   if (!sub) return null;
-  return { plugin: entry.plugin, command: entry.command, subcommand: sub, path: `${name} ${sub.name}` };
+  return { plugin: entry.plugin, command: entry.command, group: null, subcommand: sub, path: `${name} ${sub.name}` };
 }

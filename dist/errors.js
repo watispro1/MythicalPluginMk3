@@ -23,6 +23,7 @@ exports.ERROR_CODES = {
     invalidCustomId: "invalid_custom_id",
     customIdTooLong: "custom_id_too_long",
     tooManyCommands: "too_many_commands",
+    serviceUnavailable: "service_unavailable",
 };
 /** Base class for every error the framework throws on purpose. */
 class FrameworkError extends Error {

@@ -1,11 +1,12 @@
-import type { AutocompleteInteraction, ChatInputCommandInteraction, Client, SlashCommandBuilder } from "discord.js";
+import type { AutocompleteInteraction, ChatInputCommandInteraction, Client, ContextMenuCommandBuilder, ContextMenuCommandInteraction, RESTPostAPIChatInputApplicationCommandsJSONBody, RESTPostAPIContextMenuApplicationCommandsJSONBody, SlashCommandBuilder } from "discord.js";
 import { CooldownTracker } from "../cooldowns";
 import { type FrameworkDiagnostics } from "../diagnostics";
 import { type PermissionOverrides } from "../permissions";
-import { type PluginRegistry } from "../registry";
+import type { PluginRegistry } from "../registry";
+import { type ServiceKey } from "../services";
 import { ConfigService } from "../storage/configService";
-import type { ComponentInteraction, FrameworkLogger } from "../types";
-import { type GateRuntime } from "./gates";
+import type { ComponentInteraction, ContextMenuKind, FrameworkLogger } from "../types";
+import type { GateRuntime } from "./gates";
 import { type HotSwapResult, type PluginStatus } from "./host";
 import { type FrameworkHealth } from "./health";
 import { type FrameworkOptions, type ResolvedOptions } from "./options";
@@ -22,8 +23,14 @@ export declare class Framework implements GateRuntime {
     get registry(): PluginRegistry;
     /** The builder for one of this framework's commands (for hosts that register through their own loader). */
     commandBuilder(name: string): SlashCommandBuilder;
-    /** Registration payloads for every plugin command. */
-    commandPayloads(): ReturnType<SlashCommandBuilder["toJSON"]>[];
+    /** The builder for one of this framework's user or message context menus. */
+    contextMenuBuilder(kind: ContextMenuKind, name: string): ContextMenuCommandBuilder;
+    /** Registration payloads for every plugin slash command. */
+    commandPayloads(): RESTPostAPIChatInputApplicationCommandsJSONBody[];
+    /** Registration payloads for every plugin user or message context menu command. */
+    contextMenuPayloads(): RESTPostAPIContextMenuApplicationCommandsJSONBody[];
+    /** Registration payloads for every plugin slash command and context menu combined. */
+    allCommandPayloads(): (RESTPostAPIChatInputApplicationCommandsJSONBody | RESTPostAPIContextMenuApplicationCommandsJSONBody)[];
     /** The lowest level any part of a command needs, before guild overrides. For help pages that list what a member can run. */
     declaredLevel(name: string): number;
     /** A member's level from Discord permissions alone (no overrides, not the guild owner). */
@@ -38,6 +45,10 @@ export declare class Framework implements GateRuntime {
     isPluginEnabled(name: string): boolean;
     /** A plugin's lifecycle status: registered, loaded, failed or unloaded. */
     pluginStatus(name: string): PluginStatus;
+    /** Read a service exposed by a loaded plugin via provides(), or undefined when unavailable. */
+    service<T = unknown>(key: ServiceKey<T> | string): T | undefined;
+    /** Like service(), but throws FrameworkError("service_unavailable") when the service is not available. */
+    requireService<T = unknown>(key: ServiceKey<T> | string): T;
     /** The logger a plugin's contexts get: the host logger scoped to the plugin. */
     pluginLogger(name: string): FrameworkLogger;
     /**
@@ -77,6 +88,8 @@ export declare class Framework implements GateRuntime {
      * so a host with its own error reporting can handle them.
      */
     runCommand(interaction: ChatInputCommandInteraction): Promise<boolean>;
+    /** Run a user or message context menu command this framework owns. */
+    runContextMenu(interaction: ContextMenuCommandInteraction): Promise<boolean>;
     /**
      * Run the component a customId points at. Returns false for ids without this
      * framework's prefix. A known prefix with an unknown handler or an
@@ -85,6 +98,7 @@ export declare class Framework implements GateRuntime {
     runComponent(interaction: ComponentInteraction): Promise<boolean>;
     /** runCommand with the framework's own error reply, for bots that let the framework answer failures. */
     handleCommand(interaction: ChatInputCommandInteraction): Promise<boolean>;
+    handleContextMenu(interaction: ContextMenuCommandInteraction): Promise<boolean>;
     handleComponent(interaction: ComponentInteraction): Promise<boolean>;
     /**
      * Answer an autocomplete request for a plugin command. Members below the
@@ -120,9 +134,10 @@ export declare class Framework implements GateRuntime {
     /** What the contexts and the plugin host call back into. */
     private rt;
     private runtime;
+    private disp;
+    private dispatcher;
     private report;
     private onInteraction;
-    private guarded;
     private saveConfig;
     private mustGet;
 }

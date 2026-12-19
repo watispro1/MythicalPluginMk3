@@ -7,13 +7,11 @@ const cooldowns_1 = require("../cooldowns");
 const errors_1 = require("../errors");
 const diagnostics_1 = require("../diagnostics");
 const permissions_1 = require("../permissions");
-const registry_1 = require("../registry");
 const registration_1 = require("../registration");
-const reply_1 = require("../reply");
+const services_1 = require("../services");
 const configService_1 = require("../storage/configService");
-const schema_1 = require("../config/schema");
-const gates_1 = require("./gates");
 const contexts_1 = require("./contexts");
+const dispatch_1 = require("./dispatch");
 const lifecycle_1 = require("./lifecycle");
 const host_1 = require("./host");
 const health_1 = require("./health");
@@ -56,9 +54,24 @@ class Framework {
             throw new errors_1.FrameworkError("unknown_command", `No plugin defines /${name}`);
         return (0, registration_1.buildCommand)(entry.command);
     }
-    /** Registration payloads for every plugin command. */
+    /** The builder for one of this framework's user or message context menus. */
+    contextMenuBuilder(kind, name) {
+        const entry = this.registry.contextMenu(kind, name);
+        if (!entry)
+            throw new errors_1.FrameworkError("unknown_command", `No plugin defines ${kind} context menu "${name}"`);
+        return (0, registration_1.buildContextMenu)(entry.contextMenu);
+    }
+    /** Registration payloads for every plugin slash command. */
     commandPayloads() {
         return this.registry.allCommands().map((e) => (0, registration_1.buildCommand)(e.command).toJSON());
+    }
+    /** Registration payloads for every plugin user or message context menu command. */
+    contextMenuPayloads() {
+        return this.registry.allContextMenus().map((e) => (0, registration_1.buildContextMenu)(e.contextMenu).toJSON());
+    }
+    /** Registration payloads for every plugin slash command and context menu combined. */
+    allCommandPayloads() {
+        return [...this.commandPayloads(), ...this.contextMenuPayloads()];
     }
     /** The lowest level any part of a command needs, before guild overrides. For help pages that list what a member can run. */
     declaredLevel(name) {
@@ -66,8 +79,14 @@ class Framework {
         if (!entry)
             throw new errors_1.FrameworkError("unknown_command", `No plugin defines /${name}`);
         const own = (0, permissions_1.levelValue)(entry.command.level);
-        const subs = entry.command.subcommands ?? [];
-        return subs.length ? Math.min(...subs.map((s) => (0, permissions_1.levelValue)(s.level ?? entry.command.level))) : own;
+        const levels = [];
+        for (const s of entry.command.subcommands ?? [])
+            levels.push((0, permissions_1.levelValue)(s.level ?? entry.command.level));
+        for (const g of entry.command.subcommandGroups ?? []) {
+            for (const s of g.subcommands)
+                levels.push((0, permissions_1.levelValue)(s.level ?? g.level ?? entry.command.level));
+        }
+        return levels.length ? Math.min(...levels) : own;
     }
     /** A member's level from Discord permissions alone (no overrides, not the guild owner). */
     levelFromPermissions(permissions) {
@@ -97,6 +116,18 @@ class Framework {
     /** A plugin's lifecycle status: registered, loaded, failed or unloaded. */
     pluginStatus(name) {
         return this.host.statusOf(this.mustGet(name).name);
+    }
+    /** Read a service exposed by a loaded plugin via provides(), or undefined when unavailable. */
+    service(key) {
+        return this.host.serviceOf((0, services_1.servicePluginName)(key));
+    }
+    /** Like service(), but throws FrameworkError("service_unavailable") when the service is not available. */
+    requireService(key) {
+        const plugin = (0, services_1.servicePluginName)(key);
+        const value = this.host.serviceOf(plugin);
+        if (value === undefined)
+            throw new errors_1.FrameworkError("service_unavailable", `Service from plugin "${plugin}" is not available`);
+        return value;
     }
     /** The logger a plugin's contexts get: the host logger scoped to the plugin. */
     pluginLogger(name) {
@@ -174,27 +205,11 @@ class Framework {
      * so a host with its own error reporting can handle them.
      */
     async runCommand(interaction) {
-        const sub = interaction.options.getSubcommand(false);
-        const resolved = this.registry.resolve(interaction.commandName, sub);
-        if (!resolved)
-            return false;
-        const gated = resolved.subcommand ?? resolved.command;
-        const pass = await (0, gates_1.passGates)(this, {
-            interaction,
-            plugin: resolved.plugin,
-            path: resolved.path,
-            label: `/${resolved.path}`,
-            level: gated.level ?? (resolved.subcommand ? resolved.command.level : undefined),
-            cooldown: gated.cooldown ?? (resolved.subcommand ? resolved.command.cooldown : undefined),
-            premiumOnly: gated.premiumOnly ?? resolved.command.premiumOnly,
-            guildOnly: resolved.command.guildOnly,
-        });
-        if (!pass)
-            return true;
-        const ctx = { ...(0, contexts_1.interactionContext)(this.runtime(), resolved.plugin, interaction, pass), interaction, commandPath: resolved.path };
-        const run = resolved.subcommand ? resolved.subcommand.run.bind(resolved.subcommand) : resolved.command.run?.bind(resolved.command);
-        await this.guarded(resolved.plugin, `command /${resolved.path}`, pass, () => (run ? run(ctx) : Promise.resolve()));
-        return true;
+        return (0, dispatch_1.dispatchCommand)(this.dispatcher(), interaction);
+    }
+    /** Run a user or message context menu command this framework owns. */
+    async runContextMenu(interaction) {
+        return (0, dispatch_1.dispatchContextMenu)(this.dispatcher(), interaction);
     }
     /**
      * Run the component a customId points at. Returns false for ids without this
@@ -202,40 +217,14 @@ class Framework {
      * unaccepted version gets the stale-component reply.
      */
     async runComponent(interaction) {
-        const parsed = (0, customId_1.parseCustomId)(this.options.customIdPrefix, interaction.customId);
-        if (!parsed) {
-            if (!this.ownsCustomId(interaction.customId))
-                return false;
-            await (0, reply_1.safeReply)(interaction, this.options.messages.staleComponent());
-            return true;
-        }
-        const entry = this.registry.component(parsed.plugin, parsed.handler);
-        const component = entry?.component;
-        if (!entry || !component || (parsed.version !== component.version && !(component.accepts ?? []).includes(parsed.version))) {
-            this.options.logger.debug(`Stale component ${interaction.customId}`);
-            await (0, reply_1.safeReply)(interaction, this.options.messages.staleComponent());
-            return true;
-        }
-        const ownerId = component.ownerArg === undefined ? null : (parsed.args[component.ownerArg] ?? "");
-        const pass = await (0, gates_1.passGates)(this, {
-            interaction,
-            plugin: entry.plugin,
-            path: `${entry.plugin.name}/${component.name}`,
-            label: component.label ?? entry.plugin.name,
-            level: component.level,
-            cooldown: component.cooldown,
-            premiumOnly: component.premiumOnly,
-            ownerId,
-        });
-        if (!pass)
-            return true;
-        const ctx = { ...(0, contexts_1.interactionContext)(this.runtime(), entry.plugin, interaction, pass), interaction, args: parsed.args, version: parsed.version };
-        await this.guarded(entry.plugin, `component ${entry.plugin.name}/${component.name}`, pass, () => component.run(ctx));
-        return true;
+        return (0, dispatch_1.dispatchComponent)(this.dispatcher(), interaction);
     }
     /** runCommand with the framework's own error reply, for bots that let the framework answer failures. */
     async handleCommand(interaction) {
         return (0, failures_1.answerFailures)(this.options, interaction, `/${interaction.commandName}`, () => this.runCommand(interaction));
+    }
+    async handleContextMenu(interaction) {
+        return (0, failures_1.answerFailures)(this.options, interaction, interaction.commandName, () => this.runContextMenu(interaction));
     }
     async handleComponent(interaction) {
         return (0, failures_1.answerFailures)(this.options, interaction, interaction.customId, () => this.runComponent(interaction));
@@ -246,27 +235,7 @@ class Framework {
      * doesn't know about framework levels and the choices may be restricted.
      */
     async autocomplete(interaction) {
-        const entry = this.registry.command(interaction.commandName);
-        if (!entry?.command.autocomplete)
-            return false;
-        // The entry is looked up once; the subcommand is picked from it rather than resolved again.
-        const resolved = (0, registry_1.resolveEntry)(entry, interaction.options.getSubcommand(false));
-        const level = resolved?.subcommand?.level ?? entry.command.level;
-        const allowed = resolved !== null &&
-            !this.host.disabled.has(entry.plugin.name) &&
-            !(await (0, gates_1.readOrDefault)(this, `plugin switches for guild ${String(interaction.guildId)}`, () => (0, pluginState_1.disabledInGuild)(this, entry.plugin, interaction.guildId), false)) &&
-            (await (0, gates_1.levelAllows)(this, interaction, resolved.path, level));
-        if (!allowed) {
-            await interaction.respond([]).catch((error) => this.options.logger.debug("Autocomplete answer failed:", error));
-            return true;
-        }
-        const schema = entry.plugin.definition.config ?? {};
-        const config = await (0, gates_1.readOrDefault)(this, `config for plugin ${entry.plugin.name}`, () => (0, pluginState_1.effectiveConfig)(this, entry.plugin, interaction.guildId), {
-            values: (0, schema_1.defaultsOf)(schema),
-            issues: [],
-        });
-        await entry.command.autocomplete(interaction, { config: config.values });
-        return true;
+        return (0, dispatch_1.dispatchAutocomplete)(this.dispatcher(), interaction);
     }
     /** Listen on a client: events of enabled plugins always, and interactions too unless the host routes them itself. */
     attach(client, options = {}) {
@@ -323,6 +292,25 @@ class Framework {
             setPluginConfig: (plugin, guildId, patch) => fw.setPluginConfig(plugin, guildId, patch),
             pluginEnabledIn: (plugin, guildId) => fw.pluginEnabledIn(plugin, guildId),
             pluginLogger: (plugin) => fw.pluginLogger(plugin),
+            service: (key) => fw.service(key),
+            requireService: (key) => fw.requireService(key),
+        });
+    }
+    disp = null;
+    dispatcher() {
+        // eslint-disable-next-line @typescript-eslint/no-this-alias
+        const fw = this;
+        const base = this.runtime();
+        return (this.disp ??= {
+            ...base,
+            get options() { return fw.options; },
+            get config() { return fw.config; },
+            get cooldowns() { return fw.cooldowns; },
+            get scopes() { return fw.host.scopes; },
+            get registry() { return fw.registry; },
+            isPluginEnabled: (name) => fw.isPluginEnabled(name),
+            ownsCustomId: (customId) => fw.ownsCustomId(customId),
+            reportError: (plugin, error, where) => fw.report(plugin, error, where, false),
         });
     }
     report(plugin, error, where, log) {
@@ -331,21 +319,12 @@ class Framework {
     async onInteraction(interaction) {
         if (interaction.isChatInputCommand())
             await this.handleCommand(interaction);
+        else if (interaction.isContextMenuCommand())
+            await this.handleContextMenu(interaction);
         else if (interaction.isAutocomplete())
             await this.autocomplete(interaction).catch((e) => this.options.logger.warn("Autocomplete failed:", e));
         else if (interaction.isButton() || interaction.isAnySelectMenu() || interaction.isModalSubmit())
             await this.handleComponent(interaction);
-    }
-    async guarded(plugin, where, pass, run) {
-        try {
-            await run();
-        }
-        catch (error) {
-            pass.release();
-            // The caller (or answerFailures) logs it; here it is only counted and handed to onError.
-            this.report(plugin, error, where, false);
-            throw error;
-        }
     }
     async saveConfig(plugin, guildId, patch) {
         const schema = plugin.definition.config ?? {};

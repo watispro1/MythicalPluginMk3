@@ -30,6 +30,7 @@ class PluginHost {
     readyClient = null;
     loadCalled = false;
     status = new Map();
+    services = new Map();
     queue = Promise.resolve();
     inside = new node_async_hooks_1.AsyncLocalStorage();
     constructor(rt, plugins, disabled, report) {
@@ -42,6 +43,12 @@ class PluginHost {
     }
     statusOf(name) {
         return this.status.get(name) ?? "registered";
+    }
+    /** Service exposed by `name` via provides(), or undefined when not loaded, disabled or unset. */
+    serviceOf(name) {
+        if (this.disabled.has(name) || this.statusOf(name) !== "loaded")
+            return undefined;
+        return this.services.get(name);
     }
     /** Whether a plugin's listeners belong on the client now. */
     isActive(name) {
@@ -146,6 +153,7 @@ class PluginHost {
             this.registry = new registry_1.PluginRegistry(this.registry.plugins.filter((p) => p !== plugin), { reservedCommands: this.rt.options.reservedCommands });
             this.disabled.delete(plugin.name);
             this.status.delete(plugin.name);
+            this.services.delete(plugin.name);
             this.scopes.forget(plugin.name);
             this.rt.cooldowns.clear(`${plugin.name}#`);
             if (failures.length)
@@ -195,7 +203,10 @@ class PluginHost {
             this.rt.options.logger.warn(`Gave up waiting for running handlers after ${this.rt.options.drainTimeoutMs}ms; unloading anyway.`);
     }
     payloadHash() {
-        return (0, registration_1.commandPayloadHash)(this.registry.allCommands().map((e) => (0, registration_1.buildCommand)(e.command).toJSON()));
+        return (0, registration_1.commandPayloadHash)([
+            ...this.registry.allCommands().map((e) => (0, registration_1.buildCommand)(e.command).toJSON()),
+            ...this.registry.allContextMenus().map((e) => (0, registration_1.buildContextMenu)(e.contextMenu).toJSON()),
+        ]);
     }
     /** onLoad for the given plugins, dependencies first; records each one's status. */
     async loadStage(plugins) {
@@ -203,7 +214,15 @@ class PluginHost {
             this.status.set(p.name, "registered");
         try {
             await (0, lifecycle_1.runStage)(plugins, "onLoad", async (p) => {
-                await p.definition.onLoad?.((0, contexts_1.lifecycleContext)(this.rt, p));
+                const ctx = (0, contexts_1.lifecycleContext)(this.rt, p);
+                await p.definition.onLoad?.(ctx);
+                if (p.definition.provides) {
+                    const provided = await p.definition.provides(ctx);
+                    if (provided !== undefined)
+                        this.services.set(p.name, provided);
+                    else
+                        this.services.delete(p.name);
+                }
                 this.status.set(p.name, "loaded");
             }, { skipDependents: true, alreadyFailed: this.failedNames() });
         }
@@ -213,6 +232,7 @@ class PluginHost {
                     this.attachOne(p);
                 else {
                     this.status.set(p.name, "failed");
+                    this.services.delete(p.name);
                     this.detachOne(p.name);
                     await this.scopes.dispose(p);
                 }
@@ -238,6 +258,7 @@ class PluginHost {
             }
             finally {
                 this.status.set(p.name, "unloaded");
+                this.services.delete(p.name);
                 await this.scopes.dispose(p);
             }
         }, { skipDependents: false });

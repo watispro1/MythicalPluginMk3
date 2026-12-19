@@ -1,9 +1,12 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.MAX_SLASH_COMMANDS = void 0;
+exports.MAX_MESSAGE_CONTEXT_MENUS = exports.MAX_USER_CONTEXT_MENUS = exports.MAX_SLASH_COMMANDS = void 0;
 exports.commandPayloadHash = commandPayloadHash;
 exports.buildCommand = buildCommand;
+exports.buildContextMenu = buildContextMenu;
 exports.commandPayloads = commandPayloads;
+exports.contextMenuPayloads = contextMenuPayloads;
+exports.diffCommands = diffCommands;
 exports.registerCommands = registerCommands;
 /**
  * Slash-command payloads built from plugin definitions, and the REST calls
@@ -14,6 +17,10 @@ const node_crypto_1 = require("node:crypto");
 const errors_1 = require("./errors");
 /** Discord's limit on chat-input commands per scope (global, or one guild). */
 exports.MAX_SLASH_COMMANDS = 100;
+/** Discord's limit on user context menu commands per scope. */
+exports.MAX_USER_CONTEXT_MENUS = 5;
+/** Discord's limit on message context menu commands per scope. */
+exports.MAX_MESSAGE_CONTEXT_MENUS = 5;
 const SNOWFLAKE = /^\d{17,20}$/;
 /** JSON with object keys sorted, so the same commands always give the same text. */
 function canonical(value) {
@@ -53,10 +60,73 @@ function buildCommand(command) {
             return sub.options ? sub.options(s) : s;
         });
     }
+    for (const group of command.subcommandGroups ?? []) {
+        builder.addSubcommandGroup((g) => {
+            g.setName(group.name).setDescription(group.description);
+            for (const sub of group.subcommands) {
+                g.addSubcommand((s) => {
+                    s.setName(sub.name).setDescription(sub.description);
+                    return sub.options ? sub.options(s) : s;
+                });
+            }
+            return g;
+        });
+    }
+    return builder;
+}
+/** The builder for one user or message context menu command. */
+function buildContextMenu(menu) {
+    const builder = new discord_js_1.ContextMenuCommandBuilder()
+        .setName(menu.name)
+        .setType(menu.kind === "user" ? discord_js_1.ApplicationCommandType.User : discord_js_1.ApplicationCommandType.Message);
+    if (menu.guildOnly)
+        builder.setContexts(discord_js_1.InteractionContextType.Guild);
+    if (menu.defaultMemberPermissions !== undefined) {
+        builder.setDefaultMemberPermissions(menu.defaultMemberPermissions);
+    }
     return builder;
 }
 function commandPayloads(commands) {
     return commands.map((c) => buildCommand(c).toJSON());
+}
+function contextMenuPayloads(menus) {
+    return menus.map((m) => buildContextMenu(m).toJSON());
+}
+function payloadKey(payload) {
+    const p = payload;
+    const type = p?.type === undefined ? 1 : Number(p.type);
+    const name = typeof p?.name === "string" ? p.name : "";
+    return type === 1 ? name : `${type === 2 ? "user" : type === 3 ? "message" : String(type)}:${name}`;
+}
+/**
+ * Compares two sets of command payloads by (type, name) and canonical JSON so
+ * a host can log what changed before calling registerCommands().
+ */
+function diffCommands(previous, next) {
+    const prevMap = new Map();
+    for (const p of previous)
+        prevMap.set(payloadKey(p), canonical(p));
+    const nextMap = new Map();
+    for (const p of next)
+        nextMap.set(payloadKey(p), canonical(p));
+    const added = [];
+    const changed = [];
+    const unchanged = [];
+    const removed = [];
+    for (const [key, body] of nextMap) {
+        const old = prevMap.get(key);
+        if (old === undefined)
+            added.push(key);
+        else if (old !== body)
+            changed.push(key);
+        else
+            unchanged.push(key);
+    }
+    for (const key of prevMap.keys()) {
+        if (!nextMap.has(key))
+            removed.push(key);
+    }
+    return { added: added.sort(), removed: removed.sort(), changed: changed.sort(), unchanged: unchanged.sort() };
 }
 /**
  * Replace the application's commands in one scope with `payloads`. Discord
@@ -69,10 +139,26 @@ async function registerCommands(rest, applicationId, payloads, target) {
     if (target.scope === "guild" && (typeof target.guildId !== "string" || !SNOWFLAKE.test(target.guildId))) {
         throw new TypeError(`registerCommands: invalid guild id ${String(target.guildId)}`);
     }
-    // Type 1 (or no type) is a slash command; user and message commands have limits of their own.
-    const slash = payloads.filter((p) => p.type === undefined || Number(p.type) === 1).length;
+    let slash = 0;
+    let userMenus = 0;
+    let messageMenus = 0;
+    for (const p of payloads) {
+        const type = p.type === undefined ? 1 : Number(p.type);
+        if (type === 1)
+            slash += 1;
+        else if (type === 2)
+            userMenus += 1;
+        else if (type === 3)
+            messageMenus += 1;
+    }
     if (slash > exports.MAX_SLASH_COMMANDS) {
         throw new errors_1.FrameworkError("too_many_commands", `${slash} slash commands for one scope; Discord allows ${exports.MAX_SLASH_COMMANDS}`);
+    }
+    if (userMenus > exports.MAX_USER_CONTEXT_MENUS) {
+        throw new errors_1.FrameworkError("too_many_commands", `${userMenus} user context menu commands for one scope; Discord allows ${exports.MAX_USER_CONTEXT_MENUS}`);
+    }
+    if (messageMenus > exports.MAX_MESSAGE_CONTEXT_MENUS) {
+        throw new errors_1.FrameworkError("too_many_commands", `${messageMenus} message context menu commands for one scope; Discord allows ${exports.MAX_MESSAGE_CONTEXT_MENUS}`);
     }
     const route = target.scope === "global" ? discord_js_1.Routes.applicationCommands(applicationId) : discord_js_1.Routes.applicationGuildCommands(applicationId, target.guildId);
     await rest.put(route, { body: payloads });

@@ -5,6 +5,7 @@ import type {
   ChatInputCommandInteraction,
   Client,
   ClientEvents,
+  ContextMenuCommandInteraction,
   ModalSubmitInteraction,
   PermissionResolvable,
   SlashCommandBuilder,
@@ -15,6 +16,7 @@ import type { ConfigOf, ConfigSchema } from "./config/schema";
 import type { Issue } from "./errors";
 import type { CooldownInput } from "./cooldowns";
 import type { Level } from "./permissions";
+import type { ServiceKey } from "./services";
 import { FRAMEWORK_NAME } from "./meta";
 
 export type ComponentInteraction = ButtonInteraction | AnySelectMenuInteraction | ModalSubmitInteraction;
@@ -65,12 +67,24 @@ interface BaseContext<S extends ConfigSchema> {
   replyPrivately(content: string): Promise<boolean>;
   /** See LifecycleContext.useCooldown. */
   useCooldown(key: string, ms: number): number | null;
+  /** Read a service exposed by another loaded plugin (undefined when not loaded, disabled or unset). */
+  service<T = unknown>(key: ServiceKey<T> | string): T | undefined;
+  /** Like service(), but throws FrameworkError("service_unavailable") when the service is not available. */
+  requireService<T = unknown>(key: ServiceKey<T> | string): T;
 }
 
 export interface CommandContext<S extends ConfigSchema = ConfigSchema> extends BaseContext<S> {
   readonly interaction: ChatInputCommandInteraction;
-  /** "ping", or "tags add" for a subcommand. */
+  /** "ping", "tags add" for a subcommand, or "config channel set" for a subcommand in a group. */
   readonly commandPath: string;
+}
+
+export type ContextMenuKind = "user" | "message";
+
+export interface ContextMenuContext<S extends ConfigSchema = ConfigSchema> extends BaseContext<S> {
+  readonly interaction: ContextMenuCommandInteraction;
+  readonly kind: ContextMenuKind;
+  readonly commandName: string;
 }
 
 export interface ComponentContext<S extends ConfigSchema = ConfigSchema> extends BaseContext<S> {
@@ -113,6 +127,10 @@ export interface LifecycleContext<S extends ConfigSchema = ConfigSchema> {
   setTimeout(fn: () => unknown, ms: number): () => void;
   /** setInterval that is cleared when the plugin unloads. Errors are isolated. Returns a function that cancels it. */
   setInterval(fn: () => unknown, ms: number): () => void;
+  /** Read a service exposed by another loaded plugin (undefined when not loaded, disabled or unset). */
+  service<T = unknown>(key: ServiceKey<T> | string): T | undefined;
+  /** Like service(), but throws FrameworkError("service_unavailable") when the service is not available. */
+  requireService<T = unknown>(key: ServiceKey<T> | string): T;
 }
 
 /** Where a plugin's handler failed, for its onError hook. */
@@ -149,8 +167,17 @@ interface Gated {
 export interface SubcommandDefinition<S extends ConfigSchema = ConfigSchema> extends Gated {
   readonly name: string;
   readonly description: string;
+  /** Bot permissions required for this subcommand (checked against interaction.appPermissions). */
+  readonly botPermissions?: readonly PermissionResolvable[];
   options?(builder: SlashCommandSubcommandBuilder): SlashCommandSubcommandBuilder;
   run(ctx: CommandContext<S>): Promise<void>;
+}
+
+export interface SubcommandGroupDefinition<S extends ConfigSchema = ConfigSchema> extends Gated {
+  readonly name: string;
+  readonly description: string;
+  readonly botPermissions?: readonly PermissionResolvable[];
+  readonly subcommands: readonly SubcommandDefinition<S>[];
 }
 
 export interface CommandDefinition<S extends ConfigSchema = ConfigSchema> extends Gated {
@@ -160,14 +187,26 @@ export interface CommandDefinition<S extends ConfigSchema = ConfigSchema> extend
   readonly guildOnly?: boolean;
   /** Discord's default_member_permissions: who sees the command before a server changes it. */
   readonly defaultMemberPermissions?: PermissionResolvable;
-  /** Bot permissions the host should check before running (passed through to the host). */
+  /** Bot permissions required to run this command (checked against interaction.appPermissions when available). */
   readonly botPermissions?: readonly PermissionResolvable[];
   readonly meta?: Meta;
   options?(builder: SlashCommandBuilder): SlashCommandOptionsOnlyBuilder | SlashCommandBuilder;
-  /** Set either `run` or `subcommands`, not both. */
+  /** Set either `run` or `subcommands`/`subcommandGroups`, not both. */
   run?(ctx: CommandContext<S>): Promise<void>;
   readonly subcommands?: readonly SubcommandDefinition<S>[];
+  readonly subcommandGroups?: readonly SubcommandGroupDefinition<S>[];
   autocomplete?(interaction: AutocompleteInteraction, ctx: { readonly config: ConfigOf<S> }): Promise<void>;
+}
+
+export interface ContextMenuDefinition<S extends ConfigSchema = ConfigSchema> extends Gated {
+  /** Display name in Discord's right-click menu (1-32 characters). */
+  readonly name: string;
+  readonly kind: ContextMenuKind;
+  readonly guildOnly?: boolean;
+  readonly defaultMemberPermissions?: PermissionResolvable;
+  readonly botPermissions?: readonly PermissionResolvable[];
+  readonly meta?: Meta;
+  run(ctx: ContextMenuContext<S>): Promise<void>;
 }
 
 export interface ComponentDefinition<S extends ConfigSchema = ConfigSchema> extends Gated {
@@ -194,6 +233,7 @@ export interface PluginDefinition<S extends ConfigSchema = ConfigSchema> {
   readonly description?: string;
   readonly config?: S;
   readonly commands?: readonly CommandDefinition<S>[];
+  readonly contextMenus?: readonly ContextMenuDefinition<S>[];
   readonly components?: readonly ComponentDefinition<S>[];
   readonly events?: PluginEvents<S>;
   readonly meta?: Meta;
@@ -206,6 +246,12 @@ export interface PluginDefinition<S extends ConfigSchema = ConfigSchema> {
   readonly dependsOn?: readonly string[];
   /** False keeps the plugin on in every guild (a settings plugin, say). Default true. */
   readonly canDisable?: boolean;
+  /**
+   * Optional factory run right after onLoad to expose a service object to
+   * dependents via ctx.service(key) and framework.service(key). Replaced
+   * automatically on reloadPlugin() and cleared on unload.
+   */
+  provides?(ctx: LifecycleContext<S>): unknown;
   onLoad?(ctx: LifecycleContext<S>): Promise<void> | void;
   onReady?(ctx: EventContext<S>): Promise<void> | void;
   onUnload?(ctx: LifecycleContext<S>): Promise<void> | void;
@@ -253,5 +299,9 @@ export function defineCommand<S extends ConfigSchema = Record<never, never>>(def
 }
 
 export function defineComponent<S extends ConfigSchema = Record<never, never>>(definition: ComponentDefinition<S>): ComponentDefinition<S> {
+  return definition;
+}
+
+export function defineContextMenu<S extends ConfigSchema = Record<never, never>>(definition: ContextMenuDefinition<S>): ContextMenuDefinition<S> {
   return definition;
 }

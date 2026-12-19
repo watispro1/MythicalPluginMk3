@@ -5,6 +5,7 @@ export { resolveConfig, checkPatch, type ResolvedConfig } from "./config/resolve
 export { migrateConfig, type ConfigMigration, type MigrateConfigOptions, type MigratedConfigResult } from "./config/migrate";
 export { assertStoreKey, type ConfigStore, type StoredConfig } from "./storage/types";
 export { MemoryConfigStore } from "./storage/memory";
+export { JsonFileConfigStore, type JsonFileConfigStoreOptions } from "./storage/jsonFile";
 export { MongoConfigStore, type MongoConfigCollection } from "./storage/mongo";
 export { ConfigService, type ConfigServiceOptions } from "./storage/configService";
 export { LEVELS, DEFAULT_LEVEL_RULES, PERMISSIONS_STORE_KEY, permissionOverrideSchema, memberLevel, requiredLevel, describeLevel, levelValue, type Level, type LevelName, type LevelRules, type MemberSnapshot, type PermissionOverrides, } from "./permissions";
@@ -12,14 +13,15 @@ export { CooldownTracker, cooldownKey, normalizeCooldown, type Cooldown, type Co
 export { encodeCustomId, parseCustomId, CUSTOM_ID_MAX, type ParsedCustomId } from "./customId";
 export { safeReply, type Repliable } from "./reply";
 export { validatePlugin, validateRegistry } from "./validate";
-export { PluginRegistry, type RegistryOptions, type ResolvedCommand } from "./registry";
+export { PluginRegistry, type ContextMenuEntry, type RegistryOptions, type ResolvedCommand } from "./registry";
 export { orderPlugins, parseDependency, type DependencySpec, type PluginOrder } from "./dependencies";
 export { parseVersion, compareVersions, satisfies, isValidRange, type SemVer } from "./semver";
 export { createScopedLogger } from "./logger";
+export { defineServiceKey, type ServiceKey } from "./services";
 export { formatHealth, type FrameworkHealth, type PluginHealth } from "./runtime/health";
 export type { HotSwapResult, PluginStatus } from "./runtime/host";
 export type { PluginErrorRecord } from "./runtime/scope";
-export { buildCommand, commandPayloads, commandPayloadHash, registerCommands, MAX_SLASH_COMMANDS, type CommandRest, type RegistrationTarget } from "./registration";
+export { buildCommand, buildContextMenu, commandPayloads, contextMenuPayloads, commandPayloadHash, diffCommands, registerCommands, MAX_SLASH_COMMANDS, MAX_USER_CONTEXT_MENUS, MAX_MESSAGE_CONTEXT_MENUS, type CommandDiff, type CommandRest, type RegistrationTarget, } from "./registration";
 export { Framework, createFramework } from "./runtime/framework";
 export { exportGuildData, type GuildDataExport } from "./runtime/guildData";
 export { buildDiagnostics, groupCommandsByCategory, type FrameworkDiagnostics, type LifecycleFailureRecord } from "./diagnostics";
@@ -29,6 +31,6 @@ export { defineModal, readModalFields, pagedSelectMenu, replyAndFollowUp, type M
 export { createConcurrencyLimiter, createTokenBucket, type ConcurrencyLimiter, type TokenBucket } from "./rateLimit";
 export { filterChoices, truncateText, memberChoices, roleChoices, channelChoices, type AutocompleteChoice } from "./autocomplete";
 export { shardInfo, isPrimaryShard, type ShardStatus } from "./sharding";
-export { DEFAULT_MESSAGES, type ConfigOverrideHook, type ConfigOverrideInput, type FrameworkOptions, type Messages } from "./runtime/options";
+export { DEFAULT_MESSAGES, type ConfigOverrideHook, type ConfigOverrideInput, type FrameworkOptions, type Messages, type Middleware, type MiddlewareContext, type MiddlewareKind, } from "./runtime/options";
 export { PLUGINS_STORE_KEY, pluginSwitchSchema, type PluginSwitches } from "./runtime/pluginState";
-export { definePlugin, defineCommand, defineComponent, isPlugin, type Branding, type CommandContext, type CommandDefinition, type ConfigChange, type ComponentContext, type ComponentDefinition, type ComponentInteraction, type EventContext, type FrameworkLogger, type LifecycleContext, type Meta, type Plugin, type PluginDefinition, type PluginErrorInfo, type PremiumAccess, type PremiumHooks, type SubcommandDefinition, } from "./types";
+export { definePlugin, defineCommand, defineComponent, defineContextMenu, isPlugin, type Branding, type CommandContext, type CommandDefinition, type ConfigChange, type ComponentContext, type ComponentDefinition, type ComponentInteraction, type ContextMenuContext, type ContextMenuDefinition, type ContextMenuKind, type EventContext, type FrameworkLogger, type LifecycleContext, type Meta, type Plugin, type PluginDefinition, type PluginErrorInfo, type PremiumAccess, type PremiumHooks, type SubcommandDefinition, type SubcommandGroupDefinition, } from "./types";

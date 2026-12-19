@@ -5,6 +5,52 @@ Notable changes to MythicalPluginMk3, newest first. The format follows
 [semver](https://semver.org). Before 1.0.0 a minor release may change the API;
 the changelog says when it does.
 
+## 0.6.0 (2026-12-18)
+
+Typed inter-plugin services, subcommand groups, user and message context menus,
+automatic bot-permission checks, composable middleware, a zero-dependency JSON
+file config store, and command diffing. Nothing from 0.5.0 was removed.
+
+### Added
+- **Typed inter-plugin services.** Plugins can expose a service via
+  `provides(ctx)` (run right after `onLoad`, refreshed automatically on
+  `reloadPlugin`, and cleared on unload). Export a typed handle with
+  `defineServiceKey<T>(plugin)` and read it from any lifecycle, event, command,
+  context-menu or component context via `ctx.service(key)` /
+  `ctx.requireService(key)` (or `framework.service(key)` /
+  `framework.requireService(key)`). Adds `ERROR_CODES.serviceUnavailable`.
+- **Subcommand groups.** `CommandDefinition.subcommandGroups` supports full
+  three-level Discord slash commands (`/config channel set`) with gate
+  inheritance (`subcommand -> group -> command`), validation, registration,
+  autocomplete, `declaredLevel`, and shorthand `"config channel set"` in
+  `mythicalpluginmk3/testing`.
+- **User & message context menus.** Plugins can declare `contextMenus` (with
+  `defineContextMenu`), built via `buildContextMenu` / `contextMenuPayloads` /
+  `framework.contextMenuPayloads()` / `framework.allCommandPayloads()`, routed
+  automatically by `attach(client, { interactions: true })`, `runContextMenu`,
+  and `handleContextMenu`, and testable via `h.userMenu()` / `h.messageMenu()`
+  and `mockContextMenu`. `registerCommands` now enforces Discord's
+  `MAX_USER_CONTEXT_MENUS` (5) and `MAX_MESSAGE_CONTEXT_MENUS` (5) limits.
+- **Bot permission enforcement.** `botPermissions` on commands, subcommands,
+  subcommand groups and context menus are now checked automatically against
+  `interaction.appPermissions` in guilds, replying with the new
+  `messages.missingBotPermissions(permissions)` message instead of failing at
+  the Discord API.
+- **Composable middleware.** `createFramework({ middleware: [...] })` wraps
+  commands, context menus and components in onion order after gates pass, for
+  telemetry, timing, maintenance mode, blacklists or audit logging.
+- **JSON file storage adapter.** `JsonFileConfigStore(filePath)` persists
+  per-guild config to disk with zero external dependencies, serialized writes,
+  and atomic temp-file renames.
+- **Command diffing.** `diffCommands(previous, next)` returns `{ added,
+  removed, changed, unchanged }` across slash commands and context menus so
+  hosts can log exact registration changes.
+
+### Fixed
+- Windows test compatibility: `test/package-types.test.ts` and
+  `test/docs-site.test.ts` now use NTFS directory junctions (`"junction"`) on
+  Windows instead of symlinks that require elevated privileges.
+
 ## 0.5.0 (2026-12-12)
 
 Hot reload, scoped resources, dependency version ranges, plugin health, a test

@@ -34,10 +34,13 @@ export declare class PluginHost {
     readyClient: Client | null;
     private loadCalled;
     private readonly status;
+    private readonly services;
     private queue;
     private readonly inside;
     constructor(rt: HostRuntime, plugins: readonly unknown[], disabled: readonly string[], report: (plugin: Plugin, error: unknown, where: string) => void);
     statusOf(name: string): PluginStatus;
+    /** Service exposed by `name` via provides(), or undefined when not loaded, disabled or unset. */
+    serviceOf(name: string): unknown;
     /** Whether a plugin's listeners belong on the client now. */
     isActive(name: string): boolean;
     /** Runs lifecycle operations one at a time; an operation started from inside one runs at once. */

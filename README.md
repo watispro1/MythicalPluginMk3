@@ -18,10 +18,11 @@ discord.js interaction, and everything Discord offers stays available.
 
 What it gives a bot:
 
-- **Plugins** with commands, subcommands, buttons/menus/modals, client events
-  and lifecycle hooks, defined with `definePlugin`. Plugins can depend on
-  each other, with semver ranges (`"economy@^1.2.0"`), and are started and
-  stopped in dependency order.
+- **Plugins** with commands, subcommands, subcommand groups, user/message
+  context menus, buttons/menus/modals, client events and lifecycle hooks,
+  defined with `definePlugin`. Plugins can depend on each other with semver
+  ranges (`"economy@^1.2.0"`), expose typed services (`provides` /
+  `defineServiceKey`), and are started and stopped in dependency order.
 - **Hot reload:** swap, add or remove a plugin while the bot runs. Listeners,
   timers and cleanups a plugin registers through its context are released by
   themselves when it unloads.
@@ -34,9 +35,10 @@ What it gives a bot:
 - **Checked definitions.** Every problem in every plugin is reported in one
   error at startup. Nothing is skipped with a warning.
 - **Per-guild config** with a typed schema and defaults, read through a storage
-  adapter (MongoDB and in-memory included) with a short cache.
-- **Permission levels** worked out from Discord permissions, with per-guild
-  overrides by user, role and command.
+  adapter (JSON file, MongoDB and in-memory included) with a short cache.
+- **Permission levels & bot permissions** worked out from Discord permissions,
+  with per-guild overrides by user, role and command, automatic `botPermissions`
+  enforcement, and composable onion `middleware`.
 - **Cooldowns** per command, subcommand or component, per user, channel, guild
   or globally.
 - **Versioned customIds** for buttons that keep working for months, with a
@@ -49,7 +51,7 @@ What it gives a bot:
 - **Fork-friendly settings:** the bot name, customId prefix, Premium checks,
   owner ids and every member-facing message are options.
 
-Status: 0.5.0. The API may still change before 1.0; the
+Status: 0.6.0. The API may still change before 1.0; the
 [changelog](./CHANGELOG.md) says when it does. MIT licensed.
 
 ## Install
@@ -63,7 +65,7 @@ or in `package.json`:
 ```json
 "dependencies": {
   "discord.js": "^14.28.1",
-  "mythicalpluginmk3": "^0.5.0"
+  "mythicalpluginmk3": "^0.6.0"
 }
 ```
 

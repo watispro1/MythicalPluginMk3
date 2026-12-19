@@ -1,7 +1,8 @@
 /** The context objects handed to plugin handlers and hooks. */
-import type { ChatInputCommandInteraction, Client } from "discord.js";
+import type { ChatInputCommandInteraction, Client, ContextMenuCommandInteraction } from "discord.js";
 import type { CooldownTracker } from "../cooldowns";
 import { safeReply } from "../reply";
+import type { ServiceKey } from "../services";
 import type { ComponentInteraction, EventContext, FrameworkLogger, LifecycleContext, Plugin, PremiumAccess } from "../types";
 import type { GatePass } from "./gates";
 import type { ResolvedOptions } from "./options";
@@ -17,6 +18,8 @@ export interface ContextRuntime {
   pluginEnabledIn(plugin: string, guildId: string | null): Promise<boolean>;
   /** The plugin's scoped logger. */
   pluginLogger(plugin: string): FrameworkLogger;
+  service<T = unknown>(key: ServiceKey<T> | string): T | undefined;
+  requireService<T = unknown>(key: ServiceKey<T> | string): T;
   readonly scopes: Scopes;
 }
 
@@ -34,8 +37,13 @@ function useCooldown(rt: ContextRuntime, plugin: Plugin, key: string, ms: number
   return rt.cooldowns.reserve(`${plugin.name}#${key}`, ms);
 }
 
-/** The fields commands and components share. */
-export function interactionContext(rt: ContextRuntime, plugin: Plugin, interaction: ComponentInteraction | ChatInputCommandInteraction, pass: GatePass) {
+/** The fields commands, context menus and components share. */
+export function interactionContext(
+  rt: ContextRuntime,
+  plugin: Plugin,
+  interaction: ComponentInteraction | ChatInputCommandInteraction | ContextMenuCommandInteraction,
+  pass: GatePass,
+) {
   return {
     plugin: plugin.name,
     guildId: interaction.guildId,
@@ -49,6 +57,8 @@ export function interactionContext(rt: ContextRuntime, plugin: Plugin, interacti
     customId: (handler: string, ...args: string[]) => rt.customId(plugin.name, handler, ...args),
     replyPrivately: (content: string) => safeReply(interaction, content),
     useCooldown: (key: string, ms: number) => useCooldown(rt, plugin, key, ms),
+    service: <T = unknown>(key: ServiceKey<T> | string) => rt.service(key),
+    requireService: <T = unknown>(key: ServiceKey<T> | string) => rt.requireService(key),
   };
 }
 
@@ -65,6 +75,8 @@ export function lifecycleContext(rt: ContextRuntime, plugin: Plugin): LifecycleC
     onCleanup: (fn) => rt.scopes.addCleanup(plugin, fn),
     setTimeout: (fn, ms) => rt.scopes.addTimer(plugin, fn, ms, false),
     setInterval: (fn, ms) => rt.scopes.addTimer(plugin, fn, ms, true),
+    service: <T = unknown>(key: ServiceKey<T> | string) => rt.service(key),
+    requireService: <T = unknown>(key: ServiceKey<T> | string) => rt.requireService(key),
   };
 }
 

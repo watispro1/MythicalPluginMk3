@@ -4,6 +4,7 @@
  * then cooldown. The first failing check answers the member privately and
  * stops the run.
  */
+import { PermissionsBitField, type PermissionResolvable } from "discord.js";
 import { cooldownKey, normalizeCooldown, type CooldownInput, type CooldownTracker } from "../cooldowns";
 import { memberLevel, requiredLevel, NO_OVERRIDES, PERMISSIONS_STORE_KEY, permissionOverrideSchema, type Level, type PermissionOverrides } from "../permissions";
 import { defaultsOf, type ConfigSchema } from "../config/schema";
@@ -36,6 +37,8 @@ export interface GateInput {
   readonly guildOnly?: boolean;
   /** The only user allowed to use it, when set. */
   readonly ownerId?: string | null;
+  /** Bot permissions required to run (checked against interaction.appPermissions when present). */
+  readonly botPermissions?: readonly PermissionResolvable[];
 }
 
 export interface GatePass {
@@ -79,6 +82,15 @@ export async function levelAllows(rt: GateRuntime, interaction: InteractionFacts
   if (!overrides) return false;
   const level = memberLevel(snapshotMember(interaction), overrides, rt.options.levelRules, rt.options.botOwnerIds);
   return level >= requiredLevel(path, declared, overrides);
+}
+
+function missingBotPermissions(interaction: InteractionFacts, required: readonly PermissionResolvable[] | undefined): string[] {
+  if (!required?.length) return [];
+  const raw = (interaction as { appPermissions?: { bitfield?: bigint } | bigint | null }).appPermissions;
+  if (raw === undefined || raw === null) return [];
+  const bitfield = typeof raw === "bigint" ? raw : typeof raw === "object" && typeof raw.bitfield === "bigint" ? raw.bitfield : null;
+  if (bitfield === null) return [];
+  return new PermissionsBitField(bitfield).missing(required);
 }
 
 export async function passGates(rt: GateRuntime, input: GateInput): Promise<GatePass | null> {
@@ -130,6 +142,14 @@ export async function passGates(rt: GateRuntime, input: GateInput): Promise<Gate
   if (input.ownerId !== undefined && input.ownerId !== null && input.ownerId !== interaction.user.id) {
     await safeReply(interaction, messages.notYours(input.label));
     return null;
+  }
+
+  if (guildId) {
+    const missing = missingBotPermissions(interaction, input.botPermissions);
+    if (missing.length) {
+      await safeReply(interaction, messages.missingBotPermissions(missing));
+      return null;
+    }
   }
 
   const cooldown = normalizeCooldown(input.cooldown, rt.options.defaultCooldownMs);

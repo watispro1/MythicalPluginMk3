@@ -2,6 +2,7 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.MockClient = exports.TEST_IDS = void 0;
 exports.mockCommand = mockCommand;
+exports.mockContextMenu = mockContextMenu;
 exports.mockButton = mockButton;
 exports.mockSelect = mockSelect;
 exports.mockModal = mockModal;
@@ -25,6 +26,7 @@ exports.createTestHarness = createTestHarness;
  * through `unknown` if a handler needs more of discord.js.
  */
 const node_events_1 = require("node:events");
+const discord_js_1 = require("discord.js");
 const memory_1 = require("./storage/memory");
 const framework_1 = require("./runtime/framework");
 /** Made-up but well-formed ids the mocks use by default. */
@@ -64,6 +66,7 @@ function base(kind, o) {
         guildId,
         channelId: o.channelId === undefined ? exports.TEST_IDS.channel : o.channelId,
         memberPermissions: guildId ? { bitfield: o.permissions ?? 0n, has: (bit) => ((o.permissions ?? 0n) & bit) === bit } : null,
+        appPermissions: o.appPermissions !== undefined ? { bitfield: o.appPermissions, has: (bit) => (o.appPermissions & bit) === bit } : undefined,
         member: guildId ? { roles: [...(o.roleIds ?? [])] } : null,
         guild: guildId ? { id: guildId, ownerId: o.guildOwnerId ?? "999999999999999999" } : null,
         inGuild: () => guildId !== null,
@@ -102,15 +105,37 @@ function base(kind, o) {
 }
 const guards = (kind) => ({
     isChatInputCommand: () => kind === "command",
+    isContextMenuCommand: () => kind === "userMenu" || kind === "messageMenu",
+    isUserContextMenuCommand: () => kind === "userMenu",
+    isMessageContextMenuCommand: () => kind === "messageMenu",
     isAutocomplete: () => kind === "autocomplete",
     isButton: () => kind === "button",
     isAnySelectMenu: () => kind === "select",
     isStringSelectMenu: () => kind === "select",
     isModalSubmit: () => kind === "modal",
 });
-/** A slash command interaction. */
+/** A slash command interaction. Accepts "ping", "tags add", or "config channel set". */
 function mockCommand(commandName, o = {}) {
-    return Object.assign(base("command", o), guards("command"), { commandName });
+    const parts = commandName.trim().split(/\s+/);
+    const name = parts[0] ?? commandName;
+    const parsed = parts.length === 3 && o.subcommandGroup === undefined && o.subcommand === undefined
+        ? { ...o, subcommandGroup: parts[1], subcommand: parts[2] }
+        : parts.length === 2 && o.subcommand === undefined
+            ? { ...o, subcommand: parts[1] }
+            : o;
+    return Object.assign(base("command", parsed), guards("command"), { commandName: name });
+}
+/** A user or message context menu interaction. */
+function mockContextMenu(kind, commandName, o = {}) {
+    const targetId = o.targetId ?? (kind === "user" ? exports.TEST_IDS.otherUser : "700000000000000007");
+    const commandType = kind === "user" ? discord_js_1.ApplicationCommandType.User : discord_js_1.ApplicationCommandType.Message;
+    return Object.assign(base("contextMenu", o), guards(kind === "user" ? "userMenu" : "messageMenu"), {
+        commandName,
+        commandType,
+        targetId,
+        targetUser: kind === "user" ? { id: targetId, username: "target", bot: false } : undefined,
+        targetMessage: kind === "message" ? { id: targetId, content: "target message" } : undefined,
+    });
 }
 /** A button press on a customId. */
 function mockButton(customId, o = {}) {
@@ -199,6 +224,8 @@ async function createTestHarness(options) {
         store,
         logs: lines,
         command: (name, o) => run(mockCommand(name, o), (i) => framework.runCommand(i)),
+        userMenu: (name, o) => run(mockContextMenu("user", name, o), (i) => framework.runContextMenu(i)),
+        messageMenu: (name, o) => run(mockContextMenu("message", name, o), (i) => framework.runContextMenu(i)),
         press: (customId, o) => run(mockButton(customId, o), (i) => framework.runComponent(i)),
         select: (customId, values, o) => run(mockSelect(customId, values, o), (i) => framework.runComponent(i)),
         submitModal: (customId, fields, o) => run(mockModal(customId, fields, o), (i) => framework.runComponent(i)),

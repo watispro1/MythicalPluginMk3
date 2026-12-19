@@ -67,9 +67,10 @@ function typeCheck(dir: string, file: string): string[] {
 function consumerDir(): string {
   const dir = mkdtempSync(join(tmpdir(), "mpm3-consumer-"));
   mkdirSync(join(dir, "node_modules", "@types"), { recursive: true });
-  symlinkSync(root, join(dir, "node_modules", pkg.name), "dir");
-  symlinkSync(join(root, "node_modules", "discord.js"), join(dir, "node_modules", "discord.js"), "dir");
-  symlinkSync(join(root, "node_modules", "@types", "node"), join(dir, "node_modules", "@types", "node"), "dir");
+  const linkType = process.platform === "win32" ? "junction" : "dir";
+  symlinkSync(root, join(dir, "node_modules", pkg.name), linkType);
+  symlinkSync(join(root, "node_modules", "discord.js"), join(dir, "node_modules", "discord.js"), linkType);
+  symlinkSync(join(root, "node_modules", "@types", "node"), join(dir, "node_modules", "@types", "node"), linkType);
   writeFileSync(join(dir, "package.json"), JSON.stringify({ name: "consumer", private: true }));
   return dir;
 }

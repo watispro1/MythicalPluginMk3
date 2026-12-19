@@ -15,11 +15,21 @@
  * through `unknown` if a handler needs more of discord.js.
  */
 import { EventEmitter } from "node:events";
-import type { AutocompleteInteraction, ButtonInteraction, ChatInputCommandInteraction, Client, ClientEvents, ModalSubmitInteraction, StringSelectMenuInteraction } from "discord.js";
+import {
+  ApplicationCommandType,
+  type AutocompleteInteraction,
+  type ButtonInteraction,
+  type ChatInputCommandInteraction,
+  type Client,
+  type ClientEvents,
+  type ContextMenuCommandInteraction,
+  type ModalSubmitInteraction,
+  type StringSelectMenuInteraction,
+} from "discord.js";
 import { MemoryConfigStore } from "./storage/memory";
 import { createFramework, type Framework } from "./runtime/framework";
 import type { FrameworkOptions } from "./runtime/options";
-import type { FrameworkLogger } from "./types";
+import type { ContextMenuKind, FrameworkLogger } from "./types";
 
 /** Made-up but well-formed ids the mocks use by default. */
 export const TEST_IDS = Object.freeze({
@@ -48,6 +58,8 @@ export interface MockInteractionOptions {
   readonly channelId?: string | null;
   /** The member's guild-wide permission bits, e.g. PermissionFlagsBits.ManageGuild. */
   readonly permissions?: bigint;
+  /** The bot's permission bits in this guild/channel, for testing botPermissions. */
+  readonly appPermissions?: bigint;
   readonly roleIds?: readonly string[];
   /** Who owns the guild (default: somebody else). */
   readonly guildOwnerId?: string;
@@ -96,6 +108,7 @@ function base(kind: string, o: MockInteractionOptions): MockState & Record<strin
     guildId,
     channelId: o.channelId === undefined ? TEST_IDS.channel : o.channelId,
     memberPermissions: guildId ? { bitfield: o.permissions ?? 0n, has: (bit: bigint) => ((o.permissions ?? 0n) & bit) === bit } : null,
+    appPermissions: o.appPermissions !== undefined ? { bitfield: o.appPermissions, has: (bit: bigint) => (o.appPermissions! & bit) === bit } : undefined,
     member: guildId ? { roles: [...(o.roleIds ?? [])] } : null,
     guild: guildId ? { id: guildId, ownerId: o.guildOwnerId ?? "999999999999999999" } : null,
     inGuild: () => guildId !== null,
@@ -132,13 +145,17 @@ function base(kind: string, o: MockInteractionOptions): MockState & Record<strin
 }
 
 export type MockCommandInteraction = ChatInputCommandInteraction & MockState;
+export type MockContextMenuInteraction = ContextMenuCommandInteraction & MockState;
 export type MockButtonInteraction = ButtonInteraction & MockState;
 export type MockSelectInteraction = StringSelectMenuInteraction & MockState;
 export type MockModalInteraction = ModalSubmitInteraction & MockState;
 export type MockAutocompleteInteraction = AutocompleteInteraction & MockState & { readonly choices: unknown[][] };
 
-const guards = (kind: "command" | "button" | "select" | "modal" | "autocomplete") => ({
+const guards = (kind: "command" | "userMenu" | "messageMenu" | "button" | "select" | "modal" | "autocomplete") => ({
   isChatInputCommand: () => kind === "command",
+  isContextMenuCommand: () => kind === "userMenu" || kind === "messageMenu",
+  isUserContextMenuCommand: () => kind === "userMenu",
+  isMessageContextMenuCommand: () => kind === "messageMenu",
   isAutocomplete: () => kind === "autocomplete",
   isButton: () => kind === "button",
   isAnySelectMenu: () => kind === "select",
@@ -146,9 +163,34 @@ const guards = (kind: "command" | "button" | "select" | "modal" | "autocomplete"
   isModalSubmit: () => kind === "modal",
 });
 
-/** A slash command interaction. */
+/** A slash command interaction. Accepts "ping", "tags add", or "config channel set". */
 export function mockCommand(commandName: string, o: MockInteractionOptions = {}): MockCommandInteraction {
-  return Object.assign(base("command", o), guards("command"), { commandName }) as unknown as MockCommandInteraction;
+  const parts = commandName.trim().split(/\s+/);
+  const name = parts[0] ?? commandName;
+  const parsed: MockInteractionOptions =
+    parts.length === 3 && o.subcommandGroup === undefined && o.subcommand === undefined
+      ? { ...o, subcommandGroup: parts[1], subcommand: parts[2] }
+      : parts.length === 2 && o.subcommand === undefined
+        ? { ...o, subcommand: parts[1] }
+        : o;
+  return Object.assign(base("command", parsed), guards("command"), { commandName: name }) as unknown as MockCommandInteraction;
+}
+
+/** A user or message context menu interaction. */
+export function mockContextMenu(
+  kind: ContextMenuKind,
+  commandName: string,
+  o: MockInteractionOptions & { readonly targetId?: string } = {},
+): MockContextMenuInteraction {
+  const targetId = o.targetId ?? (kind === "user" ? TEST_IDS.otherUser : "700000000000000007");
+  const commandType = kind === "user" ? ApplicationCommandType.User : ApplicationCommandType.Message;
+  return Object.assign(base("contextMenu", o), guards(kind === "user" ? "userMenu" : "messageMenu"), {
+    commandName,
+    commandType,
+    targetId,
+    targetUser: kind === "user" ? { id: targetId, username: "target", bot: false } : undefined,
+    targetMessage: kind === "message" ? { id: targetId, content: "target message" } : undefined,
+  }) as unknown as MockContextMenuInteraction;
 }
 
 /** A button press on a customId. */
@@ -239,6 +281,8 @@ export interface TestHarness {
   /** Every line logged by the framework and the plugins. */
   readonly logs: LogLine[];
   command(name: string, o?: MockInteractionOptions): Promise<InteractionResult<MockCommandInteraction>>;
+  userMenu(name: string, o?: MockInteractionOptions & { readonly targetId?: string }): Promise<InteractionResult<MockContextMenuInteraction>>;
+  messageMenu(name: string, o?: MockInteractionOptions & { readonly targetId?: string }): Promise<InteractionResult<MockContextMenuInteraction>>;
   /** Press a button; `customId` usually comes from framework.customId(plugin, handler, ...args). */
   press(customId: string, o?: MockInteractionOptions): Promise<InteractionResult<MockButtonInteraction>>;
   select(customId: string, values: readonly string[], o?: MockInteractionOptions): Promise<InteractionResult<MockSelectInteraction>>;
@@ -284,6 +328,8 @@ export async function createTestHarness(options: TestHarnessOptions): Promise<Te
     store,
     logs: lines,
     command: (name, o) => run(mockCommand(name, o), (i) => framework.runCommand(i)),
+    userMenu: (name, o) => run(mockContextMenu("user", name, o), (i) => framework.runContextMenu(i)),
+    messageMenu: (name, o) => run(mockContextMenu("message", name, o), (i) => framework.runContextMenu(i)),
     press: (customId, o) => run(mockButton(customId, o), (i) => framework.runComponent(i)),
     select: (customId, values, o) => run(mockSelect(customId, values, o), (i) => framework.runComponent(i)),
     submitModal: (customId, fields, o) => run(mockModal(customId, fields, o), (i) => framework.runComponent(i)),

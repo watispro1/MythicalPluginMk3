@@ -14,6 +14,7 @@ class PluginRegistry {
     plugins;
     byName = new Map();
     commands = new Map();
+    contextMenus = new Map();
     components = new Map();
     constructor(plugins, options = {}) {
         const issues = plugins.flatMap((p) => (0, validate_1.validatePlugin)(p));
@@ -27,6 +28,9 @@ class PluginRegistry {
             this.byName.set(plugin.name, plugin);
             for (const command of plugin.definition.commands ?? [])
                 this.commands.set(command.name, { plugin, command });
+            for (const contextMenu of plugin.definition.contextMenus ?? []) {
+                this.contextMenus.set(`${contextMenu.kind}:${contextMenu.name}`, { plugin, contextMenu });
+            }
             for (const component of plugin.definition.components ?? []) {
                 this.components.set(`${plugin.name}/${component.name}`, { plugin, component });
             }
@@ -56,10 +60,16 @@ class PluginRegistry {
     allCommands() {
         return [...this.commands.values()];
     }
-    /** The command plus subcommand an interaction names, or null when this registry doesn't own it. */
-    resolve(name, subcommand) {
+    /** The command plus optional group and subcommand an interaction names, or null when this registry doesn't own it. */
+    resolve(name, subcommand, group = null) {
         const entry = this.commands.get(name);
-        return entry ? resolveEntry(entry, subcommand) : null;
+        return entry ? resolveEntry(entry, subcommand, group) : null;
+    }
+    contextMenu(kind, name) {
+        return this.contextMenus.get(`${kind}:${name}`);
+    }
+    allContextMenus() {
+        return [...this.contextMenus.values()];
     }
     component(plugin, handler) {
         return this.components.get(`${plugin}/${handler}`);
@@ -69,14 +79,24 @@ class PluginRegistry {
     }
 }
 exports.PluginRegistry = PluginRegistry;
-/** The subcommand of an entry already looked up, or null when the entry has subcommands and none matches. */
-function resolveEntry(entry, subcommand) {
+/** The subcommand (and optional group) of an entry already looked up, or null when none matches. */
+function resolveEntry(entry, subcommand, group = null) {
     const name = entry.command.name;
     const subs = entry.command.subcommands ?? [];
-    if (!subs.length)
-        return { plugin: entry.plugin, command: entry.command, subcommand: null, path: name };
+    const groups = entry.command.subcommandGroups ?? [];
+    if (!subs.length && !groups.length)
+        return { plugin: entry.plugin, command: entry.command, group: null, subcommand: null, path: name };
+    if (group) {
+        const foundGroup = groups.find((g) => g.name === group);
+        if (!foundGroup)
+            return null;
+        const sub = foundGroup.subcommands.find((s) => s.name === subcommand);
+        if (!sub)
+            return null;
+        return { plugin: entry.plugin, command: entry.command, group: foundGroup, subcommand: sub, path: `${name} ${foundGroup.name} ${sub.name}` };
+    }
     const sub = subs.find((s) => s.name === subcommand);
     if (!sub)
         return null;
-    return { plugin: entry.plugin, command: entry.command, subcommand: sub, path: `${name} ${sub.name}` };
+    return { plugin: entry.plugin, command: entry.command, group: null, subcommand: sub, path: `${name} ${sub.name}` };
 }

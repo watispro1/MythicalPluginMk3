@@ -1,6 +1,7 @@
 /** The context objects handed to plugin handlers and hooks. */
-import type { ChatInputCommandInteraction, Client } from "discord.js";
+import type { ChatInputCommandInteraction, Client, ContextMenuCommandInteraction } from "discord.js";
 import type { CooldownTracker } from "../cooldowns";
+import type { ServiceKey } from "../services";
 import type { ComponentInteraction, EventContext, FrameworkLogger, LifecycleContext, Plugin, PremiumAccess } from "../types";
 import type { GatePass } from "./gates";
 import type { ResolvedOptions } from "./options";
@@ -15,10 +16,12 @@ export interface ContextRuntime {
     pluginEnabledIn(plugin: string, guildId: string | null): Promise<boolean>;
     /** The plugin's scoped logger. */
     pluginLogger(plugin: string): FrameworkLogger;
+    service<T = unknown>(key: ServiceKey<T> | string): T | undefined;
+    requireService<T = unknown>(key: ServiceKey<T> | string): T;
     readonly scopes: Scopes;
 }
-/** The fields commands and components share. */
-export declare function interactionContext(rt: ContextRuntime, plugin: Plugin, interaction: ComponentInteraction | ChatInputCommandInteraction, pass: GatePass): {
+/** The fields commands, context menus and components share. */
+export declare function interactionContext(rt: ContextRuntime, plugin: Plugin, interaction: ComponentInteraction | ChatInputCommandInteraction | ContextMenuCommandInteraction, pass: GatePass): {
     plugin: string;
     guildId: string | null;
     userId: string;
@@ -31,6 +34,8 @@ export declare function interactionContext(rt: ContextRuntime, plugin: Plugin, i
     customId: (handler: string, ...args: string[]) => string;
     replyPrivately: (content: string) => Promise<boolean>;
     useCooldown: (key: string, ms: number) => number | null;
+    service: <T = unknown>(key: ServiceKey<T> | string) => T | undefined;
+    requireService: <T = unknown>(key: ServiceKey<T> | string) => T;
 };
 export declare function lifecycleContext(rt: ContextRuntime, plugin: Plugin): LifecycleContext;
 export declare function eventContext(rt: ContextRuntime, plugin: Plugin, client: Client): EventContext;

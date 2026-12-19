@@ -1,6 +1,7 @@
+import type { ChatInputCommandInteraction, ContextMenuCommandInteraction } from "discord.js";
 import type { ConfigStore } from "../storage/types.mjs";
 import type { LevelRules } from "../permissions.mjs";
-import type { Branding, FrameworkLogger, PremiumHooks } from "../types.mjs";
+import type { Branding, ComponentInteraction, FrameworkLogger, PremiumHooks } from "../types.mjs";
 /** Every member-facing sentence the framework sends, so a fork can reword or translate them. */
 export interface Messages {
     guildOnly(): string;
@@ -14,8 +15,27 @@ export interface Messages {
     failed(errorId: string): string;
     /** The plugin is turned off: everywhere ("bot") or in this server ("guild"). */
     pluginDisabled(label: string, scope: "bot" | "guild"): string;
+    /** The bot lacks one or more Discord permissions declared in botPermissions. */
+    missingBotPermissions(permissions: readonly string[]): string;
 }
 export declare const DEFAULT_MESSAGES: Messages;
+export type MiddlewareKind = "command" | "contextMenu" | "component";
+export interface MiddlewareContext {
+    readonly kind: MiddlewareKind;
+    readonly plugin: string;
+    /** "ping", "config channel set", "user:User Info", or "greet/again". */
+    readonly path: string;
+    readonly guildId: string | null;
+    readonly userId: string;
+    readonly level: number;
+    readonly interaction: ChatInputCommandInteraction | ContextMenuCommandInteraction | ComponentInteraction;
+    readonly replyPrivately: (content: string) => Promise<boolean>;
+}
+/**
+ * Wraps command, context-menu and component handlers after gates pass.
+ * Call `await next()` to continue; return without calling it to stop the run.
+ */
+export type Middleware = (ctx: MiddlewareContext, next: () => Promise<void>) => Promise<void> | void;
 export interface ConfigOverrideInput {
     readonly guildId: string;
     readonly plugin: string;
@@ -73,6 +93,8 @@ export interface FrameworkOptions {
      * onUnload runs. Default 10 seconds.
      */
     readonly drainTimeoutMs?: number;
+    /** Onion middleware wrapping commands, context menus and components after gates pass. */
+    readonly middleware?: readonly Middleware[];
 }
 export interface ResolvedOptions {
     readonly branding: Branding;
@@ -95,6 +117,7 @@ export interface ResolvedOptions {
     }) => void) | null;
     readonly newErrorId: () => string;
     readonly drainTimeoutMs: number;
+    readonly middleware: readonly Middleware[];
 }
 export declare function prefixFromName(name: string): string;
 /** Checks options and fills defaults. Throws one DefinitionError listing every bad option. */

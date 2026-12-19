@@ -144,8 +144,9 @@ test("generated test files type-check, and the CommonJS ones pass against the bu
   const dir = mkdtempSync(join(tmpdir(), "mpm3-gen-"));
   try {
     mkdirSync(join(dir, "node_modules"));
-    symlinkSync(root, join(dir, "node_modules", "mythicalpluginmk3"), "dir");
-    symlinkSync(join(root, "node_modules", "discord.js"), join(dir, "node_modules", "discord.js"), "dir");
+    const linkType = process.platform === "win32" ? "junction" : "dir";
+    symlinkSync(root, join(dir, "node_modules", "mythicalpluginmk3"), linkType);
+    symlinkSync(join(root, "node_modules", "discord.js"), join(dir, "node_modules", "discord.js"), linkType);
     const files: string[] = [];
     for (const level of ["everyone", "moderator", "admin", "owner", "developer"]) {
       const o = { ...full("cjs"), name: `kit-${level}`, level, timer: level !== "admin" };
