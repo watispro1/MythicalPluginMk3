@@ -4,6 +4,7 @@ exports.isPlugin = isPlugin;
 exports.definePlugin = definePlugin;
 exports.defineCommand = defineCommand;
 exports.defineComponent = defineComponent;
+exports.defineContextMenu = defineContextMenu;
 const meta_1 = require("./meta");
 const PLUGIN = Symbol.for(`${meta_1.FRAMEWORK_NAME}/plugin`);
 function isPlugin(value) {
@@ -18,5 +19,8 @@ function defineCommand(definition) {
     return definition;
 }
 function defineComponent(definition) {
+    return definition;
+}
+function defineContextMenu(definition) {
     return definition;
 }

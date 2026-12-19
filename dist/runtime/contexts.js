@@ -18,7 +18,7 @@ function useCooldown(rt, plugin, key, ms) {
         throw new TypeError("useCooldown needs a duration in milliseconds, 0 or more");
     return rt.cooldowns.reserve(`${plugin.name}#${key}`, ms);
 }
-/** The fields commands and components share. */
+/** The fields commands, context menus and components share. */
 function interactionContext(rt, plugin, interaction, pass) {
     return {
         plugin: plugin.name,
@@ -33,6 +33,9 @@ function interactionContext(rt, plugin, interaction, pass) {
         customId: (handler, ...args) => rt.customId(plugin.name, handler, ...args),
         replyPrivately: (content) => (0, reply_1.safeReply)(interaction, content),
         useCooldown: (key, ms) => useCooldown(rt, plugin, key, ms),
+        service: (key) => rt.service(key),
+        requireService: (key) => rt.requireService(key),
+        emitEvent: (key, payload) => rt.emitEvent(key, payload),
     };
 }
 function lifecycleContext(rt, plugin) {
@@ -48,6 +51,10 @@ function lifecycleContext(rt, plugin) {
         onCleanup: (fn) => rt.scopes.addCleanup(plugin, fn),
         setTimeout: (fn, ms) => rt.scopes.addTimer(plugin, fn, ms, false),
         setInterval: (fn, ms) => rt.scopes.addTimer(plugin, fn, ms, true),
+        service: (key) => rt.service(key),
+        requireService: (key) => rt.requireService(key),
+        emitEvent: (key, payload) => rt.emitEvent(key, payload),
+        onEvent: (key, handler) => rt.onPluginEvent(plugin, key, handler),
     };
 }
 function eventContext(rt, plugin, client) {

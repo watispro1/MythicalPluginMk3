@@ -8,6 +8,7 @@ export const {
   mockAutocomplete,
   mockButton,
   mockCommand,
+  mockContextMenu,
   mockModal,
   mockSelect,
   recordingLogger,

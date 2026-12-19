@@ -15,10 +15,10 @@
  * through `unknown` if a handler needs more of discord.js.
  */
 import { EventEmitter } from "node:events";
-import type { AutocompleteInteraction, ButtonInteraction, ChatInputCommandInteraction, Client, ClientEvents, ModalSubmitInteraction, StringSelectMenuInteraction } from "discord.js";
+import { type AutocompleteInteraction, type ButtonInteraction, type ChatInputCommandInteraction, type Client, type ClientEvents, type ContextMenuCommandInteraction, type ModalSubmitInteraction, type StringSelectMenuInteraction } from "discord.js";
 import { type Framework } from "./runtime/framework";
 import type { FrameworkOptions } from "./runtime/options";
-import type { FrameworkLogger } from "./types";
+import type { ContextMenuKind, FrameworkLogger } from "./types";
 /** Made-up but well-formed ids the mocks use by default. */
 export declare const TEST_IDS: Readonly<{
     guild: "100000000000000001";
@@ -44,6 +44,8 @@ export interface MockInteractionOptions {
     readonly channelId?: string | null;
     /** The member's guild-wide permission bits, e.g. PermissionFlagsBits.ManageGuild. */
     readonly permissions?: bigint;
+    /** The bot's permission bits in this guild/channel, for testing botPermissions. */
+    readonly appPermissions?: bigint;
     readonly roleIds?: readonly string[];
     /** Who owns the guild (default: somebody else). */
     readonly guildOwnerId?: string;
@@ -62,14 +64,19 @@ export interface MockState {
     ephemeral: boolean | null;
 }
 export type MockCommandInteraction = ChatInputCommandInteraction & MockState;
+export type MockContextMenuInteraction = ContextMenuCommandInteraction & MockState;
 export type MockButtonInteraction = ButtonInteraction & MockState;
 export type MockSelectInteraction = StringSelectMenuInteraction & MockState;
 export type MockModalInteraction = ModalSubmitInteraction & MockState;
 export type MockAutocompleteInteraction = AutocompleteInteraction & MockState & {
     readonly choices: unknown[][];
 };
-/** A slash command interaction. */
+/** A slash command interaction. Accepts "ping", "tags add", or "config channel set". */
 export declare function mockCommand(commandName: string, o?: MockInteractionOptions): MockCommandInteraction;
+/** A user or message context menu interaction. */
+export declare function mockContextMenu(kind: ContextMenuKind, commandName: string, o?: MockInteractionOptions & {
+    readonly targetId?: string;
+}): MockContextMenuInteraction;
 /** A button press on a customId. */
 export declare function mockButton(customId: string, o?: MockInteractionOptions): MockButtonInteraction;
 /** A string select menu choice. */
@@ -129,6 +136,12 @@ export interface TestHarness {
     /** Every line logged by the framework and the plugins. */
     readonly logs: LogLine[];
     command(name: string, o?: MockInteractionOptions): Promise<InteractionResult<MockCommandInteraction>>;
+    userMenu(name: string, o?: MockInteractionOptions & {
+        readonly targetId?: string;
+    }): Promise<InteractionResult<MockContextMenuInteraction>>;
+    messageMenu(name: string, o?: MockInteractionOptions & {
+        readonly targetId?: string;
+    }): Promise<InteractionResult<MockContextMenuInteraction>>;
     /** Press a button; `customId` usually comes from framework.customId(plugin, handler, ...args). */
     press(customId: string, o?: MockInteractionOptions): Promise<InteractionResult<MockButtonInteraction>>;
     select(customId: string, values: readonly string[], o?: MockInteractionOptions): Promise<InteractionResult<MockSelectInteraction>>;

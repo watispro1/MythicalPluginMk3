@@ -5,6 +5,71 @@ Notable changes to MythicalPluginMk3, newest first. The format follows
 [semver](https://semver.org). Before 1.0.0 a minor release may change the API;
 the changelog says when it does.
 
+## 0.6.0 (2026-12-18)
+
+Typed inter-plugin services and event bus, subcommand groups, user and message
+context menus, automatic bot-permission checks, composable middleware, runtime
+telemetry metrics, Discord native localizations, UI confirmation/pagination
+helpers, a zero-dependency JSON file config store, and smart command sync +
+diffing. Nothing from 0.5.0 was removed.
+
+### Added
+- **Typed inter-plugin services.** Plugins can expose a service via
+  `provides(ctx)` (run right after `onLoad`, refreshed automatically on
+  `reloadPlugin`, and cleared on unload). Export a typed handle with
+  `defineServiceKey<T>(plugin)` and read it from any lifecycle, event, command,
+  context-menu or component context via `ctx.service(key)` /
+  `ctx.requireService(key)` (or `framework.service(key)` /
+  `framework.requireService(key)`). Adds `ERROR_CODES.serviceUnavailable`.
+- **Typed inter-plugin event bus.** Define typed event keys with
+  `defineEventKey<T>(name)`, emit with `ctx.emitEvent(key, payload)` /
+  `framework.emitEvent(key, payload)`, and subscribe with
+  `ctx.onEvent(key, handler)` / `framework.onEvent(key, handler)`. Plugin
+  subscriptions are removed automatically on unload/reload, paused while a
+  plugin is disabled, and errors are isolated to `onError`.
+- **Subcommand groups.** `CommandDefinition.subcommandGroups` supports full
+  three-level Discord slash commands (`/config channel set`) with gate
+  inheritance (`subcommand -> group -> command`), validation, registration,
+  autocomplete, `declaredLevel`, and shorthand `"config channel set"` in
+  `mythicalpluginmk3/testing`.
+- **User & message context menus.** Plugins can declare `contextMenus` (with
+  `defineContextMenu`), built via `buildContextMenu` / `contextMenuPayloads` /
+  `framework.contextMenuPayloads()` / `framework.allCommandPayloads()`, routed
+  automatically by `attach(client, { interactions: true })`, `runContextMenu`,
+  and `handleContextMenu`, and testable via `h.userMenu()` / `h.messageMenu()`
+  and `mockContextMenu`. `registerCommands` now enforces Discord's
+  `MAX_USER_CONTEXT_MENUS` (5) and `MAX_MESSAGE_CONTEXT_MENUS` (5) limits.
+- **Bot permission enforcement.** `botPermissions` on commands, subcommands,
+  subcommand groups and context menus are now checked automatically against
+  `interaction.appPermissions` in guilds, replying with the new
+  `messages.missingBotPermissions(permissions)` message instead of failing at
+  the Discord API.
+- **Composable middleware.** `createFramework({ middleware: [...] })` wraps
+  commands, context menus and components in onion order after gates pass, for
+  telemetry, timing, maintenance mode, blacklists or audit logging.
+- **Runtime telemetry metrics.** `framework.metrics()` tracks per-handler
+  invocation counts, error counts, and average/max latency in milliseconds;
+  `formatMetrics(metrics)` formats a readable summary and
+  `framework.resetMetrics()` clears counters.
+- **Native Discord localizations.** `nameLocalizations` and
+  `descriptionLocalizations` on commands, subcommands, subcommand groups and
+  context menus are forwarded into Discord registration payloads.
+- **UI confirmation & pagination helpers.** `confirmButtons()`,
+  `paginateItems()`, and `paginationButtons()` in the ergonomics module build
+  ready-to-send Discord button rows with auto-disabled bounds.
+- **JSON file storage adapter.** `JsonFileConfigStore(filePath)` persists
+  per-guild config to disk with zero external dependencies, serialized writes,
+  and atomic temp-file renames.
+- **Smart command sync & diffing.** `diffCommands(previous, next)` returns
+  `{ added, removed, changed, unchanged }` across slash commands and context
+  menus, and `syncCommands(rest, applicationId, payloads, target, options)`
+  hashes, diffs, and skips Discord REST registration when nothing changed.
+
+### Fixed
+- Windows test compatibility: `test/package-types.test.ts` and
+  `test/docs-site.test.ts` now use NTFS directory junctions (`"junction"`) on
+  Windows instead of symlinks that require elevated privileges.
+
 ## 0.5.0 (2026-12-12)
 
 Hot reload, scoped resources, dependency version ranges, plugin health, a test

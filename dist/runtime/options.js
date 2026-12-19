@@ -17,6 +17,7 @@ exports.DEFAULT_MESSAGES = {
     staleComponent: () => "That button or menu is from an older version and no longer works. Run the command again to get a fresh one.",
     failed: (errorId) => `Something went wrong. Error ID: ${errorId}`,
     pluginDisabled: (label, scope) => (scope === "guild" ? `${label} is turned off in this server.` : `${label} is turned off right now.`),
+    missingBotPermissions: (permissions) => `I need the following permission${permissions.length === 1 ? "" : "s"} to run that: ${permissions.join(", ")}.`,
 };
 const SILENT = { debug: () => undefined, info: () => undefined, warn: () => undefined, error: () => undefined };
 const ERROR_ID_ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
@@ -98,6 +99,10 @@ function resolveOptions(options) {
         if (list !== undefined && (!Array.isArray(list) || list.some((v) => typeof v !== "string")))
             issues.push({ path: key, message: "must be a list of names" });
     }
+    const mwList = options.middleware;
+    if (mwList !== undefined && (!Array.isArray(mwList) || mwList.some((fn) => typeof fn !== "function"))) {
+        issues.push({ path: "middleware", message: "must be a list of functions" });
+    }
     if (issues.length)
         throw new errors_1.DefinitionError("Framework options are invalid", issues);
     return {
@@ -118,5 +123,6 @@ function resolveOptions(options) {
         onError: options.onError ?? null,
         newErrorId: options.newErrorId ?? defaultErrorId,
         drainTimeoutMs: options.drainTimeoutMs ?? 10_000,
+        middleware: Object.freeze([...(options.middleware ?? [])]),
     };
 }

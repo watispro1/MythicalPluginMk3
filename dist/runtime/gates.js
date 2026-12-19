@@ -9,6 +9,7 @@ exports.passGates = passGates;
  * then cooldown. The first failing check answers the member privately and
  * stops the run.
  */
+const discord_js_1 = require("discord.js");
 const cooldowns_1 = require("../cooldowns");
 const permissions_1 = require("../permissions");
 const schema_1 = require("../config/schema");
@@ -53,6 +54,17 @@ async function levelAllows(rt, interaction, path, declared) {
     const level = (0, permissions_1.memberLevel)((0, member_1.snapshotMember)(interaction), overrides, rt.options.levelRules, rt.options.botOwnerIds);
     return level >= (0, permissions_1.requiredLevel)(path, declared, overrides);
 }
+function missingBotPermissions(interaction, required) {
+    if (!required?.length)
+        return [];
+    const raw = interaction.appPermissions;
+    if (raw === undefined || raw === null)
+        return [];
+    const bitfield = typeof raw === "bigint" ? raw : typeof raw === "object" && typeof raw.bitfield === "bigint" ? raw.bitfield : null;
+    if (bitfield === null)
+        return [];
+    return new discord_js_1.PermissionsBitField(bitfield).missing(required);
+}
 async function passGates(rt, input) {
     const { interaction, plugin } = input;
     const messages = rt.options.messages;
@@ -96,6 +108,13 @@ async function passGates(rt, input) {
     if (input.ownerId !== undefined && input.ownerId !== null && input.ownerId !== interaction.user.id) {
         await (0, reply_1.safeReply)(interaction, messages.notYours(input.label));
         return null;
+    }
+    if (guildId) {
+        const missing = missingBotPermissions(interaction, input.botPermissions);
+        if (missing.length) {
+            await (0, reply_1.safeReply)(interaction, messages.missingBotPermissions(missing));
+            return null;
+        }
     }
     const cooldown = (0, cooldowns_1.normalizeCooldown)(input.cooldown, rt.options.defaultCooldownMs);
     const key = (0, cooldowns_1.cooldownKey)(input.path, cooldown.scope, { userId: interaction.user.id, guildId, channelId: interaction.channelId });

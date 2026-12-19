@@ -11,8 +11,9 @@ import type { Client } from "discord.js";
 import { FrameworkError, LifecycleError } from "../errors";
 import { recordLifecycleFailure, type LifecycleFailureRecord } from "../diagnostics";
 import { withDependents } from "../dependencies";
+import { PluginEventBus } from "../events";
 import { PluginRegistry } from "../registry";
-import { buildCommand, commandPayloadHash } from "../registration";
+import { buildCommand, buildContextMenu, commandPayloadHash } from "../registration";
 import { isPlugin, type Plugin } from "../types";
 import { eventContext, lifecycleContext, type ContextRuntime } from "./contexts";
 import { runStage } from "./lifecycle";
@@ -43,12 +44,14 @@ export class PluginHost {
   registry: PluginRegistry;
   readonly disabled: Set<string>;
   readonly scopes: Scopes;
+  readonly eventBus = new PluginEventBus();
   readonly lifecycleFailures: LifecycleFailureRecord[] = [];
   client: Client | null = null;
   attached = false;
   readyClient: Client | null = null;
   private loadCalled = false;
   private readonly status = new Map<string, PluginStatus>();
+  private readonly services = new Map<string, unknown>();
   private queue: Promise<unknown> = Promise.resolve();
   private readonly inside = new AsyncLocalStorage<true>();
 
@@ -68,9 +71,20 @@ export class PluginHost {
     return this.status.get(name) ?? "registered";
   }
 
+  /** Service exposed by `name` via provides(), or undefined when not loaded, disabled or unset. */
+  serviceOf(name: string): unknown {
+    if (this.disabled.has(name) || this.statusOf(name) !== "loaded") return undefined;
+    return this.services.get(name);
+  }
+
   /** Whether a plugin's listeners belong on the client now. */
   isActive(name: string): boolean {
     return this.attached && !this.disabled.has(name) && this.statusOf(name) !== "failed";
+  }
+
+  /** Whether a plugin's inter-plugin event subscriptions should receive events. */
+  canReceiveEvents(name: string): boolean {
+    return !this.disabled.has(name) && this.statusOf(name) !== "failed" && this.statusOf(name) !== "unloaded";
   }
 
   /** Runs lifecycle operations one at a time; an operation started from inside one runs at once. */
@@ -171,6 +185,8 @@ export class PluginHost {
       this.registry = new PluginRegistry(this.registry.plugins.filter((p) => p !== plugin), { reservedCommands: this.rt.options.reservedCommands });
       this.disabled.delete(plugin.name);
       this.status.delete(plugin.name);
+      this.services.delete(plugin.name);
+      this.eventBus.removePlugin(plugin.name);
       this.scopes.forget(plugin.name);
       this.rt.cooldowns.clear(`${plugin.name}#`);
       if (failures.length) this.fail("unloadPlugin", failures);
@@ -217,7 +233,10 @@ export class PluginHost {
   }
 
   private payloadHash(): string {
-    return commandPayloadHash(this.registry.allCommands().map((e) => buildCommand(e.command).toJSON()));
+    return commandPayloadHash([
+      ...this.registry.allCommands().map((e) => buildCommand(e.command).toJSON()),
+      ...this.registry.allContextMenus().map((e) => buildContextMenu(e.contextMenu).toJSON()),
+    ]);
   }
 
   /** onLoad for the given plugins, dependencies first; records each one's status. */
@@ -225,7 +244,13 @@ export class PluginHost {
     for (const p of plugins) this.status.set(p.name, "registered");
     try {
       await runStage(plugins, "onLoad", async (p) => {
-        await p.definition.onLoad?.(lifecycleContext(this.rt, p));
+        const ctx = lifecycleContext(this.rt, p);
+        await p.definition.onLoad?.(ctx);
+        if (p.definition.provides) {
+          const provided = await p.definition.provides(ctx);
+          if (provided !== undefined) this.services.set(p.name, provided);
+          else this.services.delete(p.name);
+        }
         this.status.set(p.name, "loaded");
       }, { skipDependents: true, alreadyFailed: this.failedNames() });
     } finally {
@@ -233,6 +258,8 @@ export class PluginHost {
         if (this.statusOf(p.name) === "loaded") this.attachOne(p);
         else {
           this.status.set(p.name, "failed");
+          this.services.delete(p.name);
+          this.eventBus.removePlugin(p.name);
           this.detachOne(p.name);
           await this.scopes.dispose(p);
         }
@@ -257,6 +284,8 @@ export class PluginHost {
         await p.definition.onUnload?.(lifecycleContext(this.rt, p));
       } finally {
         this.status.set(p.name, "unloaded");
+        this.services.delete(p.name);
+        this.eventBus.removePlugin(p.name);
         await this.scopes.dispose(p);
       }
     }, { skipDependents: false });

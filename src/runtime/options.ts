@@ -1,7 +1,8 @@
+import type { ChatInputCommandInteraction, ContextMenuCommandInteraction } from "discord.js";
 import type { ConfigStore } from "../storage/types";
 import type { LevelRules } from "../permissions";
 import { DEFAULT_LEVEL_RULES, describeLevel } from "../permissions";
-import type { Branding, FrameworkLogger, PremiumHooks } from "../types";
+import type { Branding, ComponentInteraction, FrameworkLogger, PremiumHooks } from "../types";
 import { DefinitionError, type Issue } from "../errors";
 import { isValidPrefix } from "../customId";
 import { randomBytes } from "node:crypto";
@@ -19,6 +20,8 @@ export interface Messages {
   failed(errorId: string): string;
   /** The plugin is turned off: everywhere ("bot") or in this server ("guild"). */
   pluginDisabled(label: string, scope: "bot" | "guild"): string;
+  /** The bot lacks one or more Discord permissions declared in botPermissions. */
+  missingBotPermissions(permissions: readonly string[]): string;
 }
 
 export const DEFAULT_MESSAGES: Messages = {
@@ -31,7 +34,28 @@ export const DEFAULT_MESSAGES: Messages = {
   staleComponent: () => "That button or menu is from an older version and no longer works. Run the command again to get a fresh one.",
   failed: (errorId) => `Something went wrong. Error ID: ${errorId}`,
   pluginDisabled: (label, scope) => (scope === "guild" ? `${label} is turned off in this server.` : `${label} is turned off right now.`),
+  missingBotPermissions: (permissions) => `I need the following permission${permissions.length === 1 ? "" : "s"} to run that: ${permissions.join(", ")}.`,
 };
+
+export type MiddlewareKind = "command" | "contextMenu" | "component";
+
+export interface MiddlewareContext {
+  readonly kind: MiddlewareKind;
+  readonly plugin: string;
+  /** "ping", "config channel set", "user:User Info", or "greet/again". */
+  readonly path: string;
+  readonly guildId: string | null;
+  readonly userId: string;
+  readonly level: number;
+  readonly interaction: ChatInputCommandInteraction | ContextMenuCommandInteraction | ComponentInteraction;
+  readonly replyPrivately: (content: string) => Promise<boolean>;
+}
+
+/**
+ * Wraps command, context-menu and component handlers after gates pass.
+ * Call `await next()` to continue; return without calling it to stop the run.
+ */
+export type Middleware = (ctx: MiddlewareContext, next: () => Promise<void>) => Promise<void> | void;
 
 export interface ConfigOverrideInput {
   readonly guildId: string;
@@ -91,6 +115,8 @@ export interface FrameworkOptions {
    * onUnload runs. Default 10 seconds.
    */
   readonly drainTimeoutMs?: number;
+  /** Onion middleware wrapping commands, context menus and components after gates pass. */
+  readonly middleware?: readonly Middleware[];
 }
 
 export interface ResolvedOptions {
@@ -111,6 +137,7 @@ export interface ResolvedOptions {
   readonly onError: ((error: unknown, info: { errorId: string; where: string }) => void) | null;
   readonly newErrorId: () => string;
   readonly drainTimeoutMs: number;
+  readonly middleware: readonly Middleware[];
 }
 
 const SILENT: FrameworkLogger = { debug: () => undefined, info: () => undefined, warn: () => undefined, error: () => undefined };
@@ -182,6 +209,10 @@ export function resolveOptions(options: FrameworkOptions): ResolvedOptions {
     const list: unknown = options[key];
     if (list !== undefined && (!Array.isArray(list) || list.some((v) => typeof v !== "string"))) issues.push({ path: key, message: "must be a list of names" });
   }
+  const mwList: unknown = options.middleware;
+  if (mwList !== undefined && (!Array.isArray(mwList) || mwList.some((fn) => typeof fn !== "function"))) {
+    issues.push({ path: "middleware", message: "must be a list of functions" });
+  }
   if (issues.length) throw new DefinitionError("Framework options are invalid", issues);
 
   return {
@@ -202,5 +233,6 @@ export function resolveOptions(options: FrameworkOptions): ResolvedOptions {
     onError: options.onError ?? null,
     newErrorId: options.newErrorId ?? defaultErrorId,
     drainTimeoutMs: options.drainTimeoutMs ?? 10_000,
+    middleware: Object.freeze([...(options.middleware ?? [])]),
   };
 }

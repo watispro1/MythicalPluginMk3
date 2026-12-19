@@ -22,6 +22,7 @@ export declare const ERROR_CODES: {
     readonly invalidCustomId: "invalid_custom_id";
     readonly customIdTooLong: "custom_id_too_long";
     readonly tooManyCommands: "too_many_commands";
+    readonly serviceUnavailable: "service_unavailable";
 };
 export type FrameworkErrorCode = (typeof ERROR_CODES)[keyof typeof ERROR_CODES];
 /** Base class for every error the framework throws on purpose. */

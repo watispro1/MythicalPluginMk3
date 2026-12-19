@@ -4,6 +4,7 @@
  * then cooldown. The first failing check answers the member privately and
  * stops the run.
  */
+import { type PermissionResolvable } from "discord.js";
 import { type CooldownInput, type CooldownTracker } from "../cooldowns";
 import { type Level } from "../permissions";
 import { type ConfigSchema } from "../config/schema";
@@ -33,6 +34,8 @@ export interface GateInput {
     readonly guildOnly?: boolean;
     /** The only user allowed to use it, when set. */
     readonly ownerId?: string | null;
+    /** Bot permissions required to run (checked against interaction.appPermissions when present). */
+    readonly botPermissions?: readonly PermissionResolvable[];
 }
 export interface GatePass {
     readonly config: ResolvedConfig<ConfigSchema>;

@@ -54,6 +54,25 @@ function checkSubcommand(issues, path, sub, seen) {
         issues.push({ path: where, message: "options must be a function of the subcommand builder" });
     checkGates(issues, where, sub);
 }
+function checkSubcommandGroup(issues, path, group, seenTop) {
+    const where = `${path} > group ${String(group.name)}`;
+    if (typeof group.name !== "string" || !exports.COMMAND_NAME.test(group.name))
+        issues.push({ path: where, message: "name must be 1-32 lowercase letters, digits, - or _" });
+    else if (seenTop.has(group.name))
+        issues.push({ path: where, message: "duplicate subcommand or group name" });
+    else
+        seenTop.add(group.name);
+    checkDescription(issues, where, group.description);
+    checkGates(issues, where, group);
+    const subs = Array.isArray(group.subcommands) ? group.subcommands : [];
+    if (!subs.length)
+        issues.push({ path: where, message: "must have at least one subcommand" });
+    if (subs.length > MAX_SUBCOMMANDS)
+        issues.push({ path: where, message: `has ${subs.length} subcommands; Discord allows ${MAX_SUBCOMMANDS}` });
+    const seen = new Set();
+    for (const sub of subs)
+        checkSubcommand(issues, where, sub, seen);
+}
 function checkCommand(issues, path, command) {
     const where = `${path} > command ${String(command.name)}`;
     if (typeof command.name !== "string" || !exports.COMMAND_NAME.test(command.name))
@@ -61,13 +80,16 @@ function checkCommand(issues, path, command) {
     checkDescription(issues, where, command.description);
     checkGates(issues, where, command);
     const subs = command.subcommands ?? [];
-    if (subs.length && command.run)
-        issues.push({ path: where, message: "set either run or subcommands, not both" });
-    if (!subs.length && typeof command.run !== "function")
+    const groups = command.subcommandGroups ?? [];
+    const hasChildren = subs.length > 0 || groups.length > 0;
+    if (hasChildren && command.run)
+        issues.push({ path: where, message: "set either run or subcommands/subcommandGroups, not both" });
+    if (!hasChildren && typeof command.run !== "function")
         issues.push({ path: where, message: "needs a run function or at least one subcommand" });
-    if (subs.length > MAX_SUBCOMMANDS)
-        issues.push({ path: where, message: `has ${subs.length} subcommands; Discord allows ${MAX_SUBCOMMANDS}` });
-    if (subs.length && command.options)
+    if (subs.length + groups.length > MAX_SUBCOMMANDS) {
+        issues.push({ path: where, message: `has ${subs.length + groups.length} subcommands/groups; Discord allows ${MAX_SUBCOMMANDS}` });
+    }
+    if (hasChildren && command.options)
         issues.push({ path: where, message: "options belong on each subcommand when a command has subcommands" });
     if (command.options !== undefined && typeof command.options !== "function")
         issues.push({ path: where, message: "options must be a function of the command builder" });
@@ -78,6 +100,22 @@ function checkCommand(issues, path, command) {
     const seen = new Set();
     for (const sub of subs)
         checkSubcommand(issues, where, sub, seen);
+    for (const group of groups)
+        checkSubcommandGroup(issues, where, group, seen);
+}
+function checkContextMenu(issues, path, menu) {
+    const where = `${path} > contextMenu ${String(menu.name)}`;
+    if (typeof menu.name !== "string" || menu.name.trim().length < 1 || menu.name.length > 32) {
+        issues.push({ path: where, message: "name must be 1-32 characters" });
+    }
+    if (menu.kind !== "user" && menu.kind !== "message") {
+        issues.push({ path: where, message: 'kind must be "user" or "message"' });
+    }
+    if (typeof menu.run !== "function")
+        issues.push({ path: where, message: "run must be a function" });
+    if (menu.guildOnly !== undefined && typeof menu.guildOnly !== "boolean")
+        issues.push({ path: where, message: "guildOnly must be true or false" });
+    checkGates(issues, where, menu);
 }
 function checkComponent(issues, path, component, pluginName) {
     const where = `${path} > component ${String(component.name)}`;
@@ -124,6 +162,14 @@ function validatePlugin(plugin) {
             issues.push({ path: `${path} > command ${command.name}`, message: "duplicate command name" });
         commandNames.add(command.name);
     }
+    const menuKeys = new Set();
+    for (const menu of def.contextMenus ?? []) {
+        checkContextMenu(issues, path, menu);
+        const key = `${String(menu.kind)}:${String(menu.name)}`;
+        if (menuKeys.has(key))
+            issues.push({ path: `${path} > contextMenu ${String(menu.name)}`, message: `duplicate ${String(menu.kind)} context menu name` });
+        menuKeys.add(key);
+    }
     const componentNames = new Set();
     for (const component of def.components ?? []) {
         checkComponent(issues, path, component, def.name);
@@ -135,7 +181,7 @@ function validatePlugin(plugin) {
         if (typeof handler !== "function")
             issues.push({ path: `${path} > event ${event}`, message: "handler must be a function" });
     }
-    for (const hook of ["onLoad", "onReady", "onUnload", "onEnable", "onDisable", "onConfigChange", "onError", "validateConfig"]) {
+    for (const hook of ["provides", "onLoad", "onReady", "onUnload", "onEnable", "onDisable", "onConfigChange", "onError", "validateConfig"]) {
         if (def[hook] !== undefined && typeof def[hook] !== "function")
             issues.push({ path: `${path} > ${hook}`, message: "must be a function" });
     }
@@ -156,6 +202,7 @@ function validateRegistry(plugins, reservedCommands = []) {
     const issues = [];
     const pluginAt = new Map();
     const commandOwners = new Map();
+    const menuOwners = new Map();
     const reserved = new Set(reservedCommands);
     for (const [index, plugin] of plugins.entries()) {
         const first = pluginAt.get(plugin.name);
@@ -173,6 +220,15 @@ function validateRegistry(plugins, reservedCommands = []) {
                 commandOwners.set(command.name, plugin.name);
             if (reserved.has(command.name))
                 issues.push({ path: where, message: `/${command.name} is defined by plugin ${plugin.name} and by the host bot (reservedCommands)` });
+        }
+        for (const menu of plugin.definition.contextMenus ?? []) {
+            const where = `plugin ${plugin.name} > contextMenu ${menu.name}`;
+            const key = `${menu.kind}:${menu.name}`;
+            const owner = menuOwners.get(key);
+            if (owner)
+                issues.push({ path: where, message: `${menu.kind} context menu "${menu.name}" is defined by both plugin ${owner} and plugin ${plugin.name}` });
+            else
+                menuOwners.set(key, plugin.name);
         }
     }
     if (!issues.length)

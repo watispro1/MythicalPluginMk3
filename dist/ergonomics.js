@@ -4,6 +4,10 @@ exports.readModalFields = readModalFields;
 exports.defineModal = defineModal;
 exports.pagedSelectMenu = pagedSelectMenu;
 exports.replyAndFollowUp = replyAndFollowUp;
+exports.confirmButtons = confirmButtons;
+exports.paginateItems = paginateItems;
+exports.paginationButtons = paginationButtons;
+const discord_js_1 = require("discord.js");
 const types_1 = require("./types");
 const reply_1 = require("./reply");
 const autocomplete_1 = require("./autocomplete");
@@ -75,4 +79,56 @@ async function replyAndFollowUp(interaction, initial, followUp) {
     if (!followUp)
         return true;
     return (0, reply_1.safeReply)(interaction, followUp);
+}
+/** Build an ActionRow with Confirm and Cancel buttons wired to versioned customIds. */
+function confirmButtons(confirmCustomId, cancelCustomId, options = {}) {
+    const disabled = options.disabled ?? false;
+    return new discord_js_1.ActionRowBuilder().addComponents(new discord_js_1.ButtonBuilder()
+        .setCustomId(confirmCustomId)
+        .setLabel((0, autocomplete_1.truncateText)(options.confirmLabel ?? "Confirm", 80))
+        .setStyle(options.confirmStyle ?? discord_js_1.ButtonStyle.Danger)
+        .setDisabled(disabled), new discord_js_1.ButtonBuilder()
+        .setCustomId(cancelCustomId)
+        .setLabel((0, autocomplete_1.truncateText)(options.cancelLabel ?? "Cancel", 80))
+        .setStyle(discord_js_1.ButtonStyle.Secondary)
+        .setDisabled(disabled));
+}
+/** Slice any list into clamped, 0-based pages. */
+function paginateItems(items, page = 0, pageSize = 10) {
+    const size = Number.isFinite(pageSize) ? Math.max(1, Math.floor(pageSize)) : 10;
+    const totalPages = Math.max(1, Math.ceil(items.length / size));
+    const safePage = Number.isFinite(page) ? Math.max(0, Math.min(totalPages - 1, Math.floor(page))) : 0;
+    return {
+        page: safePage,
+        totalPages,
+        totalItems: items.length,
+        hasPrev: safePage > 0,
+        hasNext: safePage < totalPages - 1,
+        items: items.slice(safePage * size, (safePage + 1) * size),
+    };
+}
+/** Build an ActionRow with Previous / Page indicator / Next buttons, auto-disabled at the ends. */
+function paginationButtons(prevCustomId, nextCustomId, page, totalPages, options = {}) {
+    const safeTotal = Math.max(1, Math.floor(totalPages));
+    const safePage = Math.max(0, Math.min(safeTotal - 1, Math.floor(page)));
+    const buttons = [
+        new discord_js_1.ButtonBuilder()
+            .setCustomId(prevCustomId)
+            .setLabel((0, autocomplete_1.truncateText)(options.prevLabel ?? "Previous", 80))
+            .setStyle(discord_js_1.ButtonStyle.Secondary)
+            .setDisabled(safePage <= 0),
+    ];
+    if (options.pageIndicatorCustomId) {
+        buttons.push(new discord_js_1.ButtonBuilder()
+            .setCustomId(options.pageIndicatorCustomId)
+            .setLabel(`${safePage + 1} / ${safeTotal}`)
+            .setStyle(discord_js_1.ButtonStyle.Secondary)
+            .setDisabled(true));
+    }
+    buttons.push(new discord_js_1.ButtonBuilder()
+        .setCustomId(nextCustomId)
+        .setLabel((0, autocomplete_1.truncateText)(options.nextLabel ?? "Next", 80))
+        .setStyle(discord_js_1.ButtonStyle.Secondary)
+        .setDisabled(safePage >= safeTotal - 1));
+    return new discord_js_1.ActionRowBuilder().addComponents(...buttons);
 }
