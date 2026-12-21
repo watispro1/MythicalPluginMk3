@@ -22,6 +22,9 @@
   ],
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
+  "bin": {
+    "mythical": "dist/cli.js"
+  },
   "typesVersions": {
     "*": {
       "testing": [
