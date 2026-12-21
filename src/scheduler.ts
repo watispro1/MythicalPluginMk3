@@ -27,13 +27,20 @@ export interface SchedulerOptions {
   readonly allowOverlap?: boolean;
   /** Injectable clock for tests. */
   readonly now?: () => number;
+  /** Injectable timer functions for tests; default global setTimeout/clearTimeout. */
+  readonly timers?: SchedulerTimers;
+}
+
+export interface SchedulerTimers {
+  setTimeout(fn: () => void, ms: number): unknown;
+  clearTimeout(handle: unknown): void;
 }
 
 export type JobHandler = (payload: unknown) => Promise<void> | void;
 
 interface ActiveJob {
   record: ScheduledJobRecord;
-  timer: ReturnType<typeof setTimeout> | null;
+  timer: unknown;
   running: boolean;
 }
 
@@ -68,12 +75,17 @@ export class Scheduler {
   private readonly store?: SchedulerStore;
   private readonly allowOverlap: boolean;
   private readonly now: () => number;
+  private readonly timers: SchedulerTimers;
 
   constructor(options: SchedulerOptions = {}) {
     this.logger = options.logger;
     this.store = options.store;
     this.allowOverlap = options.allowOverlap ?? true;
     this.now = options.now ?? Date.now;
+    this.timers = options.timers ?? {
+      setTimeout: (fn, ms) => setTimeout(fn, ms),
+      clearTimeout: (handle) => clearTimeout(handle as ReturnType<typeof setTimeout>),
+    };
   }
 
   /** Schedule a one-shot job after `delayMs` milliseconds. Replaces any existing job with the same id. */
@@ -218,19 +230,19 @@ export class Scheduler {
   private arm(job: ActiveJob, fire: () => void): void {
     const wait = Math.max(0, job.record.runAt - this.now());
     const step = Math.min(wait, MAX_TIMER_DELAY_MS);
-    const timer = setTimeout(() => {
+    const timer = this.timers.setTimeout(() => {
       if (this.jobs.get(job.record.id) !== job) return;
       if (job.record.runAt - this.now() > 0 && wait > MAX_TIMER_DELAY_MS) this.arm(job, fire);
       else fire();
     }, step);
-    timer.unref?.();
+    (timer as { unref?: () => void } | null)?.unref?.();
     job.timer = timer;
   }
 
   private clearTimer(id: string): boolean {
     const active = this.jobs.get(id);
     if (!active) return false;
-    if (active.timer) clearTimeout(active.timer);
+    if (active.timer !== null) this.timers.clearTimeout(active.timer);
     this.jobs.delete(id);
     return true;
   }

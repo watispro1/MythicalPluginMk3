@@ -4,7 +4,9 @@ import cjs from "./testing.js";
 export const {
   MockClient,
   TEST_IDS,
+  createTestClock,
   createTestHarness,
+  customIdInReply,
   mockAutocomplete,
   mockButton,
   mockCommand,
@@ -12,4 +14,5 @@ export const {
   mockModal,
   mockSelect,
   recordingLogger,
+  snapshotPayloads,
 } = cjs;

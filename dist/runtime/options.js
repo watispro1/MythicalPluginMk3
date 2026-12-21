@@ -73,7 +73,7 @@ function resolveOptions(options) {
         issues.push({ path: "botOwnerIds", message: "must be Discord user ids" });
     if (options.overrideConfig !== undefined && typeof options.overrideConfig !== "function")
         issues.push({ path: "overrideConfig", message: "must be a function" });
-    for (const key of ["onError", "newErrorId"]) {
+    for (const key of ["onError", "newErrorId", "now"]) {
         if (options[key] !== undefined && typeof options[key] !== "function")
             issues.push({ path: key, message: "must be a function" });
     }
@@ -124,5 +124,6 @@ function resolveOptions(options) {
         newErrorId: options.newErrorId ?? defaultErrorId,
         drainTimeoutMs: options.drainTimeoutMs ?? 10_000,
         middleware: Object.freeze([...(options.middleware ?? [])]),
+        now: options.now ?? (() => Date.now()),
     };
 }

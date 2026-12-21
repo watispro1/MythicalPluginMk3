@@ -233,7 +233,7 @@ export class Framework implements GateRuntime {
 
   /** Everything stored for a guild (plugin configs, permission overrides, plugin switches), as saved. */
   async exportGuildData(guildId: string): Promise<GuildDataExport> {
-    return exportGuildData(this, guildId);
+    return exportGuildData(this, guildId, this.options.now);
   }
 
   /** Run a slash command this framework owns. Returns false if unowned; rethrows handler errors after releasing cooldown. */

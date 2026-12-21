@@ -27,7 +27,7 @@ export { buildCommand, buildContextMenu, commandPayloads, contextMenuPayloads, c
 export { Framework, createFramework } from "./runtime/framework.mjs";
 export { exportGuildData, type GuildDataExport } from "./runtime/guildData.mjs";
 export { buildDiagnostics, groupCommandsByCategory, type FrameworkDiagnostics, type LifecycleFailureRecord } from "./diagnostics.mjs";
-export { Scheduler, createScheduler, MAX_TIMER_DELAY_MS, type JobHandler, type ScheduledJobKind, type ScheduledJobRecord, type SchedulerOptions, type SchedulerStore } from "./scheduler.mjs";
+export { Scheduler, createScheduler, MAX_TIMER_DELAY_MS, type JobHandler, type ScheduledJobKind, type ScheduledJobRecord, type SchedulerOptions, type SchedulerStore, type SchedulerTimers } from "./scheduler.mjs";
 export { attachGuildLifecycle, type GuildLifecycleHooks } from "./guildLifecycle.mjs";
 export { defineModal, readModalFields, pagedSelectMenu, replyAndFollowUp, confirmButtons, paginateItems, paginationButtons, type ConfirmButtonsOptions, type ModalDefinition, type ModalFieldRule, type PageResult, type PagedSelectResult, type PaginationButtonsOptions, type SelectOptionItem, } from "./ergonomics.mjs";
 export { createConcurrencyLimiter, createTokenBucket, type ConcurrencyLimiter, type TokenBucket } from "./rateLimit.mjs";

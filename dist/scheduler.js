@@ -32,11 +32,16 @@ class Scheduler {
     store;
     allowOverlap;
     now;
+    timers;
     constructor(options = {}) {
         this.logger = options.logger;
         this.store = options.store;
         this.allowOverlap = options.allowOverlap ?? true;
         this.now = options.now ?? Date.now;
+        this.timers = options.timers ?? {
+            setTimeout: (fn, ms) => setTimeout(fn, ms),
+            clearTimeout: (handle) => clearTimeout(handle),
+        };
     }
     /** Schedule a one-shot job after `delayMs` milliseconds. Replaces any existing job with the same id. */
     async scheduleOnce(id, delayMs, handler, payload) {
@@ -180,7 +185,7 @@ class Scheduler {
     arm(job, fire) {
         const wait = Math.max(0, job.record.runAt - this.now());
         const step = Math.min(wait, exports.MAX_TIMER_DELAY_MS);
-        const timer = setTimeout(() => {
+        const timer = this.timers.setTimeout(() => {
             if (this.jobs.get(job.record.id) !== job)
                 return;
             if (job.record.runAt - this.now() > 0 && wait > exports.MAX_TIMER_DELAY_MS)
@@ -188,15 +193,15 @@ class Scheduler {
             else
                 fire();
         }, step);
-        timer.unref?.();
+        timer?.unref?.();
         job.timer = timer;
     }
     clearTimer(id) {
         const active = this.jobs.get(id);
         if (!active)
             return false;
-        if (active.timer)
-            clearTimeout(active.timer);
+        if (active.timer !== null)
+            this.timers.clearTimeout(active.timer);
         this.jobs.delete(id);
         return true;
     }

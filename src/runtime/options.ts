@@ -117,6 +117,8 @@ export interface FrameworkOptions {
   readonly drainTimeoutMs?: number;
   /** Onion middleware wrapping commands, context menus and components after gates pass. */
   readonly middleware?: readonly Middleware[];
+  /** Injectable clock in milliseconds since the epoch; default Date.now(). */
+  readonly now?: () => number;
 }
 
 export interface ResolvedOptions {
@@ -138,6 +140,7 @@ export interface ResolvedOptions {
   readonly newErrorId: () => string;
   readonly drainTimeoutMs: number;
   readonly middleware: readonly Middleware[];
+  readonly now: () => number;
 }
 
 const SILENT: FrameworkLogger = { debug: () => undefined, info: () => undefined, warn: () => undefined, error: () => undefined };
@@ -188,7 +191,7 @@ export function resolveOptions(options: FrameworkOptions): ResolvedOptions {
   if (!Number.isInteger(cooldown) || cooldown < 0) issues.push({ path: "defaultCooldownMs", message: "must be a whole number, 0 or more" });
   if (options.botOwnerIds?.some((id) => !/^\d{17,20}$/.test(id))) issues.push({ path: "botOwnerIds", message: "must be Discord user ids" });
   if (options.overrideConfig !== undefined && typeof options.overrideConfig !== "function") issues.push({ path: "overrideConfig", message: "must be a function" });
-  for (const key of ["onError", "newErrorId"] as const) {
+  for (const key of ["onError", "newErrorId", "now"] as const) {
     if (options[key] !== undefined && typeof options[key] !== "function") issues.push({ path: key, message: "must be a function" });
   }
   const ttl = options.configCacheTtlMs;
@@ -234,5 +237,6 @@ export function resolveOptions(options: FrameworkOptions): ResolvedOptions {
     newErrorId: options.newErrorId ?? defaultErrorId,
     drainTimeoutMs: options.drainTimeoutMs ?? 10_000,
     middleware: Object.freeze([...(options.middleware ?? [])]),
+    now: options.now ?? (() => Date.now()),
   };
 }
