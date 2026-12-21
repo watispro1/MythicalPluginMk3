@@ -50,7 +50,7 @@ function pluginsFromModule(mod) {
         throw new Error("no plugins exported (export plugins, a default plugin, or a config object with a plugins array)");
     return { plugins, reservedCommands: [] };
 }
-const TS_HINT = "TypeScript files need Node 22.18 or newer (or pass a .js, .mjs or .cjs file).";
+const TS_HINT = "This Node version cannot load TypeScript files; use Node 22.18 or newer, or pass a .js, .mjs or .cjs file.";
 async function loadModule(file, cwd) {
     const abs = (0, node_path_1.resolve)(cwd, file);
     if (!(0, node_fs_1.existsSync)(abs))
@@ -60,9 +60,9 @@ async function loadModule(file, cwd) {
     }
     catch (error) {
         const message = error instanceof Error ? error.message : String(error);
-        if ((0, node_path_1.extname)(abs) === ".ts")
-            throw new Error(`could not load ${file}: ${message}\n${TS_HINT}`, { cause: error });
-        throw new Error(`could not load ${file}: ${message}`, { cause: error });
+        const code = error?.code;
+        const hint = (0, node_path_1.extname)(abs) === ".ts" && code === "ERR_UNKNOWN_FILE_EXTENSION" ? `\n${TS_HINT}` : "";
+        throw new Error(`could not load ${file}: ${message}${hint}`, { cause: error });
     }
 }
 /** The default config names, in the order they are tried. */

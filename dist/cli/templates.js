@@ -60,6 +60,7 @@ function botScaffold(options) {
             strict: true,
             noUncheckedIndexedAccess: true,
             skipLibCheck: true,
+            rewriteRelativeImportExtensions: true,
             rootDir: "src",
             outDir: "dist",
         },

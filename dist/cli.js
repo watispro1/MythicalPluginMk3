@@ -62,7 +62,8 @@ function runInit(positionals, values, io) {
     const botName = typeof values["name"] === "string" && values["name"].trim() ? values["name"].trim() : folderName || "bot";
     const files = (0, templates_1.botScaffold)({ botName, packageName: (0, templates_1.packageNameFrom)(folderName || botName) });
     writeFiles(dir, files, force);
-    io.out(`Created ${files.length} files in ${dir}.\nNext: cd ${rawDir} && npm install\n`);
+    const next = dir === (0, node_path_1.resolve)(io.cwd) ? "Next: npm install" : `Next: cd ${rawDir} && npm install`;
+    io.out(`Created ${files.length} files in ${dir}.\n${next}\n`);
     return 0;
 }
 function runCreatePlugin(positionals, values, io) {

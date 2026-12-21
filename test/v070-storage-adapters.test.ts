@@ -125,33 +125,33 @@ test("Redis store uses the default prefix and refuses bad prefixes and ids", asy
   await assert.rejects(store.save(GUILD, "info", { big: BigInt(1) }), /JSON-serializable/);
 });
 
-function fakePostgres(): PostgresClient & { rows: Map<string, Record<string, unknown>>; calls: string[] } {
-  const rows = new Map<string, Record<string, unknown>>();
-  const calls: string[] = [];
+/** A small pg-like fake: rows hold the raw JSON text, as a text column would. */
+function fakePostgres(): PostgresClient & { rows: Map<string, unknown>; sql: string[] } {
+  const rows = new Map<string, unknown>();
+  const sql: string[] = [];
   const keyOf = (guildId: unknown, plugin: unknown): string => `${String(guildId)}:${String(plugin)}`;
   return {
     rows,
-    calls,
+    sql,
     query(text, params = []) {
-      calls.push(text.trim().split(/\s+/).slice(0, 3).join(" "));
+      sql.push(text);
       const result = (value: PostgresQueryResult): PromiseLike<PostgresQueryResult> => Promise.resolve(value);
       if (text.startsWith("CREATE TABLE")) return result({ rows: [] });
       if (text.startsWith("SELECT config")) {
-        const row = rows.get(keyOf(params[0], params[1]));
-        return result({ rows: row ? [row] : [] });
+        const key = keyOf(params[0], params[1]);
+        return result({ rows: rows.has(key) ? [{ config: rows.get(key) }] : [] });
       }
       if (text.startsWith("INSERT INTO")) {
-        rows.set(keyOf(params[0], params[1]), { config: { decoded: params[2] } });
+        rows.set(keyOf(params[0], params[1]), params[2]);
         return result({ rows: [] });
       }
       if (text.startsWith("DELETE FROM")) {
         let count = 0;
-        for (const [key, row] of rows) {
+        for (const key of [...rows.keys()]) {
           const [guildId, plugin] = key.split(":");
           if (guildId === String(params[0]) && (params.length === 1 || plugin === String(params[1]))) {
             rows.delete(key);
             count += 1;
-            void row;
           }
         }
         return result({ rows: [], rowCount: count });
@@ -161,43 +161,8 @@ function fakePostgres(): PostgresClient & { rows: Map<string, Record<string, unk
   };
 }
 
-/** A thin pg-like fake whose rows come back as JSONB objects, as pg returns them. */
-function pgLikeClient(): PostgresClient & { table: Map<string, unknown>; sql: string[] } {
-  const table = new Map<string, unknown>();
-  const sql: string[] = [];
-  return {
-    table,
-    sql,
-    query(text, params = []) {
-      sql.push(text);
-      const keyOf = (guildId: unknown, plugin: unknown): string => `${String(guildId)}:${String(plugin)}`;
-      if (text.startsWith("CREATE TABLE")) return Promise.resolve({ rows: [] });
-      if (text.startsWith("SELECT config")) {
-        const has = table.has(keyOf(params[0], params[1]));
-        return Promise.resolve({ rows: has ? [{ config: table.get(keyOf(params[0], params[1])) }] : [] });
-      }
-      if (text.startsWith("INSERT INTO")) {
-        table.set(keyOf(params[0], params[1]), JSON.parse(String(params[2])) as unknown);
-        return Promise.resolve({ rows: [] });
-      }
-      if (text.startsWith("DELETE FROM")) {
-        let count = 0;
-        for (const key of [...table.keys()]) {
-          const [guildId, plugin] = key.split(":");
-          if (guildId === String(params[0]) && (params.length === 1 || plugin === String(params[1]))) {
-            table.delete(key);
-            count += 1;
-          }
-        }
-        return Promise.resolve({ rows: [], rowCount: count });
-      }
-      return Promise.reject(new Error(`unexpected SQL: ${text}`));
-    },
-  };
-}
-
 test("Postgres store saves JSONB, loads copies and removes one plugin or a guild", async () => {
-  const client = pgLikeClient();
+  const client = fakePostgres();
   await ensurePostgresSchema(client);
   assert.ok(client.sql[0]?.startsWith("CREATE TABLE IF NOT EXISTS mythical_config"));
   const store = new PostgresConfigStore(client);
@@ -207,6 +172,7 @@ test("Postgres store saves JSONB, loads copies and removes one plugin or a guild
   values.nested.a = 2;
   await store.save(GUILD, "shop", { limit: 5 });
   await store.save(OTHER_GUILD, "info", { enabled: true });
+  assert.equal(JSON.parse(String(client.rows.get(`${GUILD}:info`))).nested.a, 1);
   assert.deepEqual(await store.load(GUILD, "info"), { enabled: true, nested: { a: 1 } });
   assert.ok(client.sql.some((text) => text.includes("$3::jsonb") && text.includes("ON CONFLICT (guild_id, plugin)")));
   assert.equal(await store.remove(GUILD, "info"), 1);
@@ -215,13 +181,15 @@ test("Postgres store saves JSONB, loads copies and removes one plugin or a guild
   assert.deepEqual(await store.load(OTHER_GUILD, "info"), { enabled: true });
 });
 
-test("Postgres store handles corrupt rows, plain-object values and identifier checks", async () => {
+test("Postgres store handles JSONB objects, corrupt rows and identifier checks", async () => {
   const client = fakePostgres();
   const store = new PostgresConfigStore(client, { table: "bot_config" });
   assert.equal(await store.load(GUILD, "info"), null);
-  client.rows.set(`${GUILD}:info`, { config: JSON.stringify({ a: 1 }) });
+  client.rows.set(`${GUILD}:info`, { a: 1 });
   assert.deepEqual(await store.load(GUILD, "info"), { a: 1 });
-  client.rows.set(`${GUILD}:list`, { config: [1, 2] });
+  client.rows.set(`${GUILD}:bad`, "{not json");
+  assert.equal(await store.load(GUILD, "bad"), null);
+  client.rows.set(`${GUILD}:list`, [1, 2]);
   assert.equal(await store.load(GUILD, "list"), null);
   await assert.rejects(store.save(GUILD, "info", { big: BigInt(1) }), /JSON-serializable/);
   await assert.rejects(ensurePostgresSchema(client, { table: "t; DROP TABLE x" }), /plain SQL identifier/);

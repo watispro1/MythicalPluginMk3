@@ -1,7 +1,5 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.checkPluginTemplate = checkPluginTemplate;
-exports.pluginFileExtension = pluginFileExtension;
 exports.pluginFileName = pluginFileName;
 exports.pluginTestFileName = pluginTestFileName;
 exports.generatePluginSource = generatePluginSource;
@@ -74,7 +72,7 @@ function generatePluginTestSource(options) {
     const id = camelCase(options.name);
     const testing = JSON.stringify(`${meta_1.FRAMEWORK_NAME}/testing`);
     const reply = JSON.stringify(`${options.name} is ready.`);
-    const modulePath = JSON.stringify(language === "ts" ? `./${options.name}` : `./${pluginFileName(options.name, language)}`);
+    const modulePath = JSON.stringify(`./${pluginFileName(options.name, language)}`);
     const lines = [];
     if (language === "cjs") {
         lines.push('const { test } = require("node:test");', 'const assert = require("node:assert/strict");', `const { createTestHarness } = require(${testing});`, `const { ${id}Plugin } = require(${modulePath});`);

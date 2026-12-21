@@ -67,7 +67,8 @@ function runInit(positionals: readonly string[], values: Record<string, unknown>
   const botName = typeof values["name"] === "string" && values["name"].trim() ? values["name"].trim() : folderName || "bot";
   const files = botScaffold({ botName, packageName: packageNameFrom(folderName || botName) });
   writeFiles(dir, files, force);
-  io.out(`Created ${files.length} files in ${dir}.\nNext: cd ${rawDir} && npm install\n`);
+  const next = dir === resolve(io.cwd) ? "Next: npm install" : `Next: cd ${rawDir} && npm install`;
+  io.out(`Created ${files.length} files in ${dir}.\n${next}\n`);
   return 0;
 }
 

@@ -59,12 +59,16 @@ export function customIdInReply(source: ReplySource | RecordedReply, query: Cust
   return picked.customId;
 }
 
+function compareText(a: string, b: string): number {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
 function normalize(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(normalize);
   if (value && typeof value === "object") {
     const entries = Object.entries(value as Record<string, unknown>)
       .filter(([, v]) => v !== undefined)
-      .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+      .sort(([a], [b]) => compareText(a, b));
     const out: Record<string, unknown> = {};
     for (const [k, v] of entries) out[k] = normalize(v);
     return out;
@@ -85,7 +89,7 @@ function payloadKey(payload: unknown): string {
  */
 export function snapshotPayloads(payloads: readonly unknown[]): unknown[] {
   const normalized = payloads.map((p) => normalize(p) as Record<string, unknown>);
-  normalized.sort((a, b) => payloadKey(a).localeCompare(payloadKey(b)));
+  normalized.sort((a, b) => compareText(payloadKey(a), payloadKey(b)));
   return normalized;
 }
 

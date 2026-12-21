@@ -17,7 +17,8 @@ SQLite, Redis and Postgres config store adapters, and new guides. Nothing from
   `mythical init [dir]` scaffolds a TypeScript bot (package.json, tsconfig,
   `.env.example`, `.gitignore`, `src/index.ts`, one example plugin);
   `mythical create-plugin <name>` writes a TypeScript, ESM or CommonJS plugin
-  (plus `--test`); `mythical validate [files...]` loads a
+  (plus a `node:test` file with `--test`, which runs with `node --test`);
+  `mythical validate [files...]` loads a
   `mythical.config.ts/.js/.mjs/.cjs` or plugin files and reports every problem
   from `validatePlugin` and `validateRegistry` without a client or network.
   Bad names, existing files and non-empty folders fail loudly before anything
@@ -48,7 +49,8 @@ SQLite, Redis and Postgres config store adapters, and new guides. Nothing from
   table names, and copy values in and out.
 - **Docs.** New guides: `docs/services-and-events.md`, `docs/cli.md` and
   `docs/observability.md`, plus README sections for the CLI, harness additions,
-  storage adapters and observability export.
+  storage adapters and observability export. The API reference now covers the
+  `/observability` and `/storage/*` subpath exports too.
 
 ### Changed
 - `FrameworkOptions` accepts `now?: () => number` for tests; `SchedulerOptions`

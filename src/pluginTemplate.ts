@@ -27,7 +27,7 @@ function camelCase(name: string): string {
 }
 
 /** Problems with the options, as readable sentences. Empty when they are fine. */
-export function checkPluginTemplate(options: PluginTemplateOptions): string[] {
+function checkPluginTemplate(options: PluginTemplateOptions): string[] {
   const issues: string[] = [];
   if (!PLUGIN_NAME.test(options.name)) {
     issues.push("Plugin name: start with a letter, then up to 31 lowercase letters, digits or dashes.");
@@ -39,7 +39,7 @@ export function checkPluginTemplate(options: PluginTemplateOptions): string[] {
   return issues;
 }
 
-export function pluginFileExtension(language: PluginTemplateLanguage = "ts"): string {
+function pluginFileExtension(language: PluginTemplateLanguage = "ts"): string {
   return language === "ts" ? "ts" : language === "esm" ? "mjs" : "js";
 }
 
@@ -98,7 +98,7 @@ export function generatePluginTestSource(options: PluginTemplateOptions): string
   const id = camelCase(options.name);
   const testing = JSON.stringify(`${FRAMEWORK_NAME}/testing`);
   const reply = JSON.stringify(`${options.name} is ready.`);
-  const modulePath = JSON.stringify(language === "ts" ? `./${options.name}` : `./${pluginFileName(options.name, language)}`);
+  const modulePath = JSON.stringify(`./${pluginFileName(options.name, language)}`);
   const lines: string[] = [];
   if (language === "cjs") {
     lines.push(

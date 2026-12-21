@@ -42,6 +42,15 @@ export function recordingLogger(): { readonly lines: LogLine[]; readonly logger:
   return { lines, logger: { debug: at("debug"), info: at("info"), warn: at("warn"), error: at("error") } };
 }
 
+/** Sends every line to both loggers, so h.logs keeps working with a custom logger. */
+function teeLogger(first: FrameworkLogger, second: FrameworkLogger): FrameworkLogger {
+  const at = (level: LogLine["level"]) => (message: string, ...args: unknown[]): void => {
+    first[level](message, ...args);
+    second[level](message, ...args);
+  };
+  return { debug: at("debug"), info: at("info"), warn: at("warn"), error: at("error") };
+}
+
 /** What running one interaction through the harness produced. */
 export interface InteractionResult<I = unknown> {
   /** Whether the framework owned it (false: not one of its commands or customIds). */
@@ -109,10 +118,15 @@ export async function createTestHarness(options: TestHarnessOptions): Promise<Te
   const { lines, logger } = recordingLogger();
   const client = new MockClient();
   const store = options.store ?? new MemoryConfigStore();
-  const clock = options.clock ?? createTestClock();
-  const { start = true, clock: clockOption, ...rest } = options;
-  void clockOption;
-  const framework = createFramework({ branding: { name: "Test Bot" }, logger, ...rest, now: options.now ?? (() => clock.now()), store });
+  const { start = true, clock: clockOption, logger: customLogger, ...rest } = options;
+  const clock = clockOption ?? createTestClock();
+  const framework = createFramework({
+    branding: { name: "Test Bot" },
+    logger: customLogger ? teeLogger(customLogger, logger) : logger,
+    ...rest,
+    now: options.now ?? (() => clock.now()),
+    store,
+  });
   framework.attach(client.asClient());
   if (start) {
     await framework.load();

@@ -82,7 +82,7 @@ test("mythical init creates a bot project that type-checks", () => {
     const checkDir = join(root, "node_modules", ".cache", `mpm3-cli-init-${process.pid}`);
     rmSync(checkDir, { recursive: true, force: true });
     mkdirSync(join(checkDir, "plugins"), { recursive: true });
-    writeFileSync(join(checkDir, "index.ts"), index.replace("./plugins/example", "./plugins/example"));
+    writeFileSync(join(checkDir, "index.ts"), index);
     writeFileSync(join(checkDir, "plugins", "example.ts"), readFileSync(join(botDir, "src/plugins/example.ts"), "utf8"));
     const errors = typeCheck([relative(checkDir, join(checkDir, "index.ts")), relative(checkDir, join(checkDir, "plugins", "example.ts"))], checkDir, { module: "CommonJS" });
     rmSync(checkDir, { recursive: true, force: true });
@@ -96,6 +96,17 @@ test("mythical init creates a bot project that type-checks", () => {
     const forced = runCli(["init", "my-bot", "--force"], dir);
     assert.equal(forced.status, 0, forced.stderr);
     assert.ok(existsSync(join(botDir, "extra.txt")));
+
+    // init in the current folder does not tell the user to cd into ".".
+    const empty = tempDir("mpm3-cli-init-dot-");
+    try {
+      const here = runCli(["init"], empty);
+      assert.equal(here.status, 0, here.stderr);
+      assert.match(here.stdout, /Next: npm install/);
+      assert.ok(existsSync(join(empty, "package.json")));
+    } finally {
+      rmSync(empty, { recursive: true, force: true });
+    }
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -126,6 +137,13 @@ test("mythical create-plugin writes TypeScript, ESM and CommonJS plugins that va
       assert.match(check.stdout, /Valid: 1 plugin/);
     }
 
+    // The generated TypeScript test actually runs with node --test.
+    const env = { ...process.env };
+    delete env["NODE_TEST_CONTEXT"];
+    const ran = spawnSync(process.execPath, ["--test", "plugins/greet-user.test.ts"], { cwd: dir, encoding: "utf8", env });
+    assert.equal(ran.status, 0, `${ran.stdout}\n${ran.stderr}`);
+    assert.match(ran.stdout, /pass 1/);
+
     // Existing files are never overwritten.
     const clash = runCli(["create-plugin", "greet-user", "--dir", "plugins"], dir);
     assert.equal(clash.status, 1);
@@ -142,7 +160,7 @@ test("mythical create-plugin writes TypeScript, ESM and CommonJS plugins that va
     mkdirSync(checkDir, { recursive: true });
     writeFileSync(join(checkDir, "greet-user.ts"), readFileSync(tsFile, "utf8"));
     writeFileSync(join(checkDir, "greet-user.test.ts"), readFileSync(tsTest, "utf8"));
-    const errors = typeCheck(["./greet-user.ts", "./greet-user.test.ts"], checkDir, { module: "CommonJS" });
+    const errors = typeCheck(["./greet-user.ts", "./greet-user.test.ts"], checkDir, { module: "CommonJS", rewriteRelativeImportExtensions: true });
     rmSync(checkDir, { recursive: true, force: true });
     assert.deepEqual(errors, []);
   } finally {

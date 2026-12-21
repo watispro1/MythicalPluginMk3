@@ -65,6 +65,7 @@ export function botScaffold(options: BotScaffoldOptions): GeneratedFile[] {
       strict: true,
       noUncheckedIndexedAccess: true,
       skipLibCheck: true,
+      rewriteRelativeImportExtensions: true,
       rootDir: "src",
       outDir: "dist",
     },

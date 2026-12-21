@@ -38,6 +38,10 @@ function metricName(prefix: string, name: string): string {
   return `${prefix}_${name}`;
 }
 
+function compareText(a: string, b: string): number {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
 /**
  * Render framework.metrics() as Prometheus text exposition format 0.0.4:
  * counters for runs and errors plus average and max handler duration gauges.
@@ -59,7 +63,7 @@ export function metricsToPrometheus(metrics: FrameworkMetrics, options: Promethe
     `${metricName(prefix, "errors_total")} ${metrics.totalErrors}\n`,
   );
 
-  const handlers = [...metrics.handlers].sort((a, b) => a.kind.localeCompare(b.kind) || a.plugin.localeCompare(b.plugin) || a.path.localeCompare(b.path));
+  const handlers = [...metrics.handlers].sort((a, b) => compareText(a.kind, b.kind) || compareText(a.plugin, b.plugin) || compareText(a.path, b.path));
   const labels = (plugin: string, kind: string, path: string): string =>
     `{kind="${escapeLabel(kind)}",plugin="${escapeLabel(plugin)}",path="${escapeLabel(path)}"}`;
   const families: Array<{ name: string; help: string; type: "counter" | "gauge"; value: (h: FrameworkMetrics["handlers"][number]) => number }> = [

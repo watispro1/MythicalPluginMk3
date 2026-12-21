@@ -432,7 +432,7 @@ interface ConfigStore {
   node:sqlite, ioredis, pg and Mongoose, caching across several processes, and
   writing an adapter for another database.
 
-Both stores reject guild ids that aren't snowflakes and plugin keys that
+All stores reject guild ids that aren't snowflakes and plugin keys that
 aren't plugin names before anything reaches the database. Reads are cached
 for `configCacheTtlMs` (60 seconds by default) and a write clears the cache
 for that key at once.

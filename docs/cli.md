@@ -51,7 +51,10 @@ npx mythical create-plugin economy --dir src/plugins --test
 - Default output is TypeScript (`economy.ts`). Use `--esm` for `.mjs` or
   `--cjs` (or `--js`) for CommonJS `.js`.
 - `--test` also writes a `node:test` file that runs the command through
-  `createTestHarness`.
+  `createTestHarness`. Run it with `node --test` (for example
+  `node --test src/plugins/economy.test.ts` on Node 22.18 or newer). The test
+  imports the plugin with its `.ts` extension; the generated `tsconfig.json`
+  sets `rewriteRelativeImportExtensions` so `tsc` accepts that too.
 - The name must follow the framework's plugin name rule: start with a letter,
   then up to 31 lowercase letters, digits or dashes. Bad names fail with the
   same rule the framework uses at startup.
@@ -93,18 +96,18 @@ export const greetPlugin = definePlugin({ /* ... */ });
 
 The checker catches everything the framework checks at startup: bad names and
 descriptions, duplicate commands and custom menus across plugins, commands
-that clash with the host's `reservedCommands`, dependency ranges, missing,
-circular or disabled dependencies, bad cooldown and level values, component
-versions, and so on.
+that clash with the host's `reservedCommands`, dependency ranges, missing or
+circular dependencies, bad cooldown and level values, component versions, and
+so on.
 
 ### TypeScript files
 
 Plugin and config files written in TypeScript are loaded with Node's built-in
 type stripping. This needs **Node 22.18 or newer** (Node 24 works). Use plain
 erasable TypeScript: no enums, namespaces, parameter properties or path
-aliases. If the file cannot be loaded, the CLI prints the Node error and this
-hint. JavaScript files (`.js`, `.mjs`, `.cjs`) work on any supported Node
-version.
+aliases. When Node cannot load `.ts` files at all, the CLI adds this hint to
+the Node error. JavaScript files (`.js`, `.mjs`, `.cjs`) work on any supported
+Node version.
 
 ## Exit codes and output
 

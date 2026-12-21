@@ -49,7 +49,7 @@ export function pluginsFromModule(mod: Record<string, unknown>): LoadedPlugins {
   return { plugins, reservedCommands: [] };
 }
 
-const TS_HINT = "TypeScript files need Node 22.18 or newer (or pass a .js, .mjs or .cjs file).";
+const TS_HINT = "This Node version cannot load TypeScript files; use Node 22.18 or newer, or pass a .js, .mjs or .cjs file.";
 
 export async function loadModule(file: string, cwd: string): Promise<Record<string, unknown>> {
   const abs = resolve(cwd, file);
@@ -58,8 +58,9 @@ export async function loadModule(file: string, cwd: string): Promise<Record<stri
     return await importModule(pathToFileURL(abs).href);
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    if (extname(abs) === ".ts") throw new Error(`could not load ${file}: ${message}\n${TS_HINT}`, { cause: error });
-    throw new Error(`could not load ${file}: ${message}`, { cause: error });
+    const code = (error as NodeJS.ErrnoException | null)?.code;
+    const hint = extname(abs) === ".ts" && code === "ERR_UNKNOWN_FILE_EXTENSION" ? `\n${TS_HINT}` : "";
+    throw new Error(`could not load ${file}: ${message}${hint}`, { cause: error });
   }
 }
 

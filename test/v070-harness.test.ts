@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle } from "discord.js";
 import { DefinitionError, createFramework, createScheduler, definePlugin, MemoryConfigStore } from "../src";
 import { TEST_IDS, createTestClock, createTestHarness, customIdInReply, snapshotPayloads } from "../src/testing";
+import type { FrameworkLogger } from "../src";
 
 test("the harness clock drives cooldowns and guild data timestamps", async () => {
   const start = 1_700_000_000_000;
@@ -151,6 +152,29 @@ test("a session shares member defaults and can press a button from the last repl
 
     // The session did not change the default member of the harness itself.
     assert.equal((await h.command("confirm")).interaction.user.id, TEST_IDS.user);
+  } finally {
+    await h.dispose();
+  }
+});
+
+test("a custom logger passed to the harness still records h.logs", async () => {
+  const seen: string[] = [];
+  const custom: FrameworkLogger = {
+    debug: () => undefined,
+    info: (message) => void seen.push(`info:${message}`),
+    warn: () => undefined,
+    error: () => undefined,
+  };
+  const noisy = definePlugin({
+    name: "noisy",
+    onLoad(ctx) {
+      ctx.log.info("loaded");
+    },
+  });
+  const h = await createTestHarness({ plugins: [noisy], logger: custom });
+  try {
+    assert.ok(seen.includes("info:[noisy] loaded"));
+    assert.ok(h.logs.some((line) => line.level === "info" && line.message === "[noisy] loaded"));
   } finally {
     await h.dispose();
   }

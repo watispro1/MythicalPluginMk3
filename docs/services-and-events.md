@@ -73,9 +73,11 @@ export const shopPlugin = definePlugin({
   your plugin calls the service in `onLoad` or needs its version range.
 - **Reload:** `reloadPlugin("economy", next)` refreshes the service value and
   reloads dependents after it. A dependent's `onLoad` sees the new value.
-- **Disable and unload:** turning the provider off bot-wide or unloading it
-  clears the service, so dependents must be disabled or unloaded first (the
-  framework refuses otherwise with `plugin_in_use` or `dependency_disabled`).
+- **Disable and unload:** while the provider is turned off bot-wide, its
+  service is unavailable (`ctx.service` returns `undefined`); enabling the
+  provider again brings it back. Unloading the provider clears the service.
+  Dependents must be disabled or unloaded first (the framework refuses
+  otherwise with `plugin_in_use` or `dependency_disabled`).
 - **Running handlers:** a handler that already started keeps its local
   reference; a new interaction after a reload sees the new service.
 

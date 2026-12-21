@@ -26,6 +26,9 @@ function escapeLabel(value) {
 function metricName(prefix, name) {
     return `${prefix}_${name}`;
 }
+function compareText(a, b) {
+    return a < b ? -1 : a > b ? 1 : 0;
+}
 /**
  * Render framework.metrics() as Prometheus text exposition format 0.0.4:
  * counters for runs and errors plus average and max handler duration gauges.
@@ -41,7 +44,7 @@ function metricsToPrometheus(metrics, options = {}) {
         return `# HELP ${full} ${help}\n# TYPE ${full} ${type}\n`;
     };
     lines.push(header("runs_total", "Total handler runs recorded.", "counter"), `${metricName(prefix, "runs_total")} ${metrics.totalRuns}\n`, header("errors_total", "Total handler errors recorded.", "counter"), `${metricName(prefix, "errors_total")} ${metrics.totalErrors}\n`);
-    const handlers = [...metrics.handlers].sort((a, b) => a.kind.localeCompare(b.kind) || a.plugin.localeCompare(b.plugin) || a.path.localeCompare(b.path));
+    const handlers = [...metrics.handlers].sort((a, b) => compareText(a.kind, b.kind) || compareText(a.plugin, b.plugin) || compareText(a.path, b.path));
     const labels = (plugin, kind, path) => `{kind="${escapeLabel(kind)}",plugin="${escapeLabel(plugin)}",path="${escapeLabel(path)}"}`;
     const families = [
         { name: "handler_runs_total", help: "Handler runs by plugin, kind and path.", type: "counter", value: (h) => h.runs },

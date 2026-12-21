@@ -19,14 +19,27 @@ function recordingLogger() {
     const at = (level) => (message, ...args) => void lines.push({ level, message: String(message), args });
     return { lines, logger: { debug: at("debug"), info: at("info"), warn: at("warn"), error: at("error") } };
 }
+/** Sends every line to both loggers, so h.logs keeps working with a custom logger. */
+function teeLogger(first, second) {
+    const at = (level) => (message, ...args) => {
+        first[level](message, ...args);
+        second[level](message, ...args);
+    };
+    return { debug: at("debug"), info: at("info"), warn: at("warn"), error: at("error") };
+}
 async function createTestHarness(options) {
     const { lines, logger } = recordingLogger();
     const client = new mocks_1.MockClient();
     const store = options.store ?? new memory_1.MemoryConfigStore();
-    const clock = options.clock ?? (0, clock_1.createTestClock)();
-    const { start = true, clock: clockOption, ...rest } = options;
-    void clockOption;
-    const framework = (0, framework_1.createFramework)({ branding: { name: "Test Bot" }, logger, ...rest, now: options.now ?? (() => clock.now()), store });
+    const { start = true, clock: clockOption, logger: customLogger, ...rest } = options;
+    const clock = clockOption ?? (0, clock_1.createTestClock)();
+    const framework = (0, framework_1.createFramework)({
+        branding: { name: "Test Bot" },
+        logger: customLogger ? teeLogger(customLogger, logger) : logger,
+        ...rest,
+        now: options.now ?? (() => clock.now()),
+        store,
+    });
     framework.attach(client.asClient());
     if (start) {
         await framework.load();
