@@ -31,7 +31,7 @@
   <meta name="twitter:description" content="Install MythicalPluginMk3, then learn its plugins, contexts, config, permissions, components, command registration, helpers, guides and changelog." />
   <meta name="twitter:image" content="https://watispro1.github.io/MythicalPluginMk3/og.png" />
   <meta name="twitter:image:alt" content="MythicalPluginMk3: a typed plugin framework for discord.js v14" />
-  <script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Docs","description":"Install MythicalPluginMk3, then learn its plugins, contexts, config, permissions, components, command registration, helpers, guides and changelog.","url":"https://watispro1.github.io/MythicalPluginMk3/docs.html","dateModified":"2026-12-18","proficiencyLevel":"Beginner","about":{"@type":"SoftwareSourceCode","name":"MythicalPluginMk3","codeRepository":"https://github.com/watispro1/MythicalPluginMk3"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"MythicalPluginMk3","item":"https://watispro1.github.io/MythicalPluginMk3/"},{"@type":"ListItem","position":2,"name":"Docs","item":"https://watispro1.github.io/MythicalPluginMk3/docs.html"}]}]</script>
+  <script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Docs","description":"Install MythicalPluginMk3, then learn its plugins, contexts, config, permissions, components, command registration, helpers, guides and changelog.","url":"https://watispro1.github.io/MythicalPluginMk3/docs.html","dateModified":"2026-12-21","proficiencyLevel":"Beginner","about":{"@type":"SoftwareSourceCode","name":"MythicalPluginMk3","codeRepository":"https://github.com/watispro1/MythicalPluginMk3"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"MythicalPluginMk3","item":"https://watispro1.github.io/MythicalPluginMk3/"},{"@type":"ListItem","position":2,"name":"Docs","item":"https://watispro1.github.io/MythicalPluginMk3/docs.html"}]}]</script>
   <!-- docs:head:end --></head>
 <body data-page="docs">
 <!-- docs:header:start -->
@@ -41,7 +41,7 @@
     <a class="brand" href="./" aria-label="MythicalPluginMk3 home">
       <img src="favicon.svg" alt="" width="28" height="28" />
       <span class="brand-name">MythicalPluginMk3</span>
-      <span class="badge">v0.6.0</span>
+      <span class="badge">v0.7.0</span>
     </a>
     <nav class="mainnav" id="mainnav" aria-label="Main">
       <a href="docs.html" data-nav="docs">Docs</a>
@@ -158,7 +158,7 @@
           <p>or in <code>package.json</code>:</p>
           <!-- docs:pkgjson:start --><pre data-lang="json"><code class="language-json">"dependencies": {
   "discord.js": "^14.28.1",
-  "mythicalpluginmk3": "^0.6.0"
+  "mythicalpluginmk3": "^0.7.0"
 }</code></pre><!-- docs:pkgjson:end -->
           <p class="muted">Node.js 22 or newer, and <code>discord.js</code> ^14.20.0 as a peer dependency. New here? The <a href="./#quickstart">quick start</a> builds a working bot in one file.</p>
         </section>
@@ -290,6 +290,7 @@ const shop = definePlugin({ name: &quot;shop&quot;, dependsOn: [&quot;economy@^1
 //   plugins: [{ name, version, status, enabled, listeners, timers, running, errors, lastError }] }
 console.log(formatHealth(health)); // a few readable lines for an owner-only /status command</code></pre>
 <p>A plugin's <code>onError(ctx, error, { where })</code> hook hears about failures of its commands, components, events, scoped listeners, timers and cleanups (the framework still logs them and answers the member). <code>framework.idle()</code> resolves when no plugin handler is running.</p>
+<p>To expose health and metrics to a container probe or Prometheus, use the <code>mythicalpluginmk3/observability</code> subpath: <code>metricsToPrometheus()</code>, <code>createObservabilityHandler()</code> and <code>createObservabilityServer()</code>. See <a href="https://github.com/watispro1/MythicalPluginMk3/blob/main/docs/observability.md">the observability guide</a>.</p>
 </section>
 <section class="doc-section" id="testing">
 <h2>Testing your plugins</h2>
@@ -307,6 +308,8 @@ test(&quot;/hello greets&quot;, async () =&gt; {
   await h.dispose();
 });</code></pre>
 <p><code>h.emit(event, ...args)</code> emits a client event and resolves once every plugin handler for it finished. The harness also has <code>press(customId)</code>, <code>select(customId, values)</code>, <code>submitModal(customId, fields)</code> and <code>autocomplete(name, typed)</code>, plus <code>h.framework</code>, <code>h.client</code> and <code>h.logs</code>. Any framework option can be passed (<code>premium</code>, <code>botOwnerIds</code>, <code>messages</code>, ...). The mocks (<code>mockCommand</code>, <code>mockButton</code>, <code>mockSelect</code>, <code>mockModal</code>, <code>mockAutocomplete</code>, <code>MockClient</code>) and <code>recordingLogger</code> are exported for tests that don't need a framework.</p>
+<ul><li><strong>Virtual time.</strong> The harness has a clock: <code>h.now()</code> and <code>await h.advance(ms)</code>. Cooldowns use it automatically. Pass it to a scheduler with <code>createScheduler({ now: h.clock.now, timers: h.clock })</code> and advanced time fires due jobs. A framework option <code>now</code> can be set directly for other tests.</li><li><strong>Sessions.</strong> <code>h.session({ userId, guildId, permissions })</code> returns an object whose interactions share those defaults. <code>session.pressFromReply({ label: &quot;Yes&quot; })</code> presses a button from the last reply, found with <code>customIdInReply()</code>.</li><li><strong>Payload snapshots.</strong> <code>h.payloads()</code> and <code>snapshotPayloads()</code> return sorted, key-stable copies of the command and context-menu registration payloads.</li></ul>
+<p>See <a href="https://github.com/watispro1/MythicalPluginMk3/blob/main/docs/services-and-events.md">the services and event bus guide</a> for service and event patterns, and <a href="https://github.com/watispro1/MythicalPluginMk3/blob/main/docs/cli.md">the CLI guide</a> for flags and <code>mythical validate</code>.</p>
 </section>
 <!-- docs:readme:end -->
 
@@ -401,7 +404,83 @@ console.log(snap, byCategory, ERROR_CODES);</code></pre>
         <section class="doc-section" id="guides">
           <h2>Guides</h2>
 <!-- docs:guides:start --><p class="muted">The guides in <a href="https://github.com/watispro1/MythicalPluginMk3/tree/main/docs"><code>docs/</code></a>, rendered here. Each one also opens on GitHub.</p>
-<div class="chips"><a class="chip" href="#guide-plugins">Dependencies, switches and config hooks</a><a class="chip" href="#guide-storage">Storage</a></div>
+<div class="chips"><a class="chip" href="#guide-cli">CLI</a><a class="chip" href="#guide-observability">Observability export</a><a class="chip" href="#guide-plugins">Dependencies, switches and config hooks</a><a class="chip" href="#guide-services-and-events">Services and the event bus</a><a class="chip" href="#guide-storage">Storage</a></div>
+<article class="guide" id="guide-cli"><header class="guide-head"><h3>CLI</h3><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/docs/cli.md">docs/cli.md</a></header>
+<p>The package ships a zero-dependency command line tool, <code>mythical</code>. It scaffolds a TypeScript bot, adds a plugin, and checks plugin definitions without starting a Discord client.</p>
+<pre data-lang="bash"><code class="language-bash">npx mythical init my-bot
+cd my-bot
+npm install</code></pre>
+<p>Or install it once in a project:</p>
+<pre data-lang="bash"><code class="language-bash">npm install --save-dev mythicalpluginmk3
+npx mythical --help</code></pre>
+<h3 id="cli-mythical-init-dir"><code>mythical init [dir]</code></h3>
+<p>Creates a small TypeScript bot in <code>dir</code> (default: the current folder):</p>
+<pre data-lang="text"><code class="language-text">package.json     dependencies on discord.js and mythicalpluginmk3
+tsconfig.json    strict TypeScript, output in dist/
+.env.example     DISCORD_TOKEN, OWNER_ID, DEV_GUILD_ID
+.gitignore       node_modules/, dist/, .env
+src/index.ts     client start-up, framework attach, command registration, shutdown
+src/plugins/example.ts</code></pre>
+<ul><li><code>--name &lt;bot name&gt;</code> sets the branding name and customId prefix. The default is the folder name. Nothing is hard-coded to a particular bot.</li><li>A folder that is not empty is refused with an error before any file is written. Pass <code>--force</code> to write the scaffold into it. Other files in the folder are kept.</li><li>The generated <code>package.json</code> depends on the same framework version as the CLI that created it.</li></ul>
+<h3 id="cli-mythical-create-plugin"><code>mythical create-plugin &lt;name&gt;</code></h3>
+<p>Writes a plugin file in <code>src/plugins</code> by default:</p>
+<pre data-lang="bash"><code class="language-bash">npx mythical create-plugin economy --dir src/plugins --test</code></pre>
+<ul><li>Default output is TypeScript (<code>economy.ts</code>). Use <code>--esm</code> for <code>.mjs</code> or <code>--cjs</code> (or <code>--js</code>) for CommonJS <code>.js</code>.</li><li><code>--test</code> also writes a <code>node:test</code> file that runs the command through <code>createTestHarness</code>.</li><li>The name must follow the framework's plugin name rule: start with a letter, then up to 31 lowercase letters, digits or dashes. Bad names fail with the same rule the framework uses at startup.</li><li>Existing files are never overwritten; the command fails and names the file.</li><li>Use <code>--dir &lt;folder&gt;</code> to write somewhere else.</li></ul>
+<h3 id="cli-mythical-validate-files"><code>mythical validate [files...]</code></h3>
+<p>Checks plugin definitions with <code>validatePlugin</code> and <code>validateRegistry</code>, without a Discord client, login or network. It reports every problem in one run and exits with code 1 when anything is wrong:</p>
+<pre data-lang="bash"><code class="language-bash">npx mythical validate
+npx mythical validate src/plugins/economy.ts src/plugins/shop.ts
+npx mythical validate --config mythical.config.ts</code></pre>
+<p>With no files, it looks in the current folder for <code>mythical.config.ts</code>, <code>mythical.config.js</code>, <code>mythical.config.mjs</code> or <code>mythical.config.cjs</code> (first one found). Two module shapes work:</p>
+<pre data-lang="ts"><code class="language-ts">// mythical.config.ts: a config object with plugins and optional reserved names
+import { greetPlugin } from &quot;./src/plugins/greet&quot;;
+import { shopPlugin } from &quot;./src/plugins/shop&quot;;
+
+export const plugins = [greetPlugin, shopPlugin];
+export const reservedCommands = [&quot;help&quot;];</code></pre>
+<p>or a module that exports plugins directly (named exports, a default export, or an array of plugins):</p>
+<pre data-lang="ts"><code class="language-ts">// src/plugins/greet.ts
+export const greetPlugin = definePlugin({ /* ... */ });</code></pre>
+<p>The checker catches everything the framework checks at startup: bad names and descriptions, duplicate commands and custom menus across plugins, commands that clash with the host's <code>reservedCommands</code>, dependency ranges, missing, circular or disabled dependencies, bad cooldown and level values, component versions, and so on.</p>
+<h4 id="cli-typescript-files">TypeScript files</h4>
+<p>Plugin and config files written in TypeScript are loaded with Node's built-in type stripping. This needs <strong>Node 22.18 or newer</strong> (Node 24 works). Use plain erasable TypeScript: no enums, namespaces, parameter properties or path aliases. If the file cannot be loaded, the CLI prints the Node error and this hint. JavaScript files (<code>.js</code>, <code>.mjs</code>, <code>.cjs</code>) work on any supported Node version.</p>
+<h3 id="cli-exit-codes-and-output">Exit codes and output</h3>
+<ul><li><code>0</code>: the command worked, or the plugins are valid.</li><li><code>1</code>: bad arguments, a refused write, a module that failed to load, or validation problems. Errors go to stderr and list every problem.</li></ul>
+<p><code>mythical --help</code> prints usage, <code>mythical --version</code> prints the framework version. The commands are flag-driven and never prompt, so they work the same in scripts, CI and a terminal.</p>
+</article>
+<article class="guide" id="guide-observability"><header class="guide-head"><h3>Observability export</h3><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/docs/observability.md">docs/observability.md</a></header>
+<p>The framework keeps health and metrics in memory:</p>
+<ul><li><code>framework.health()</code>: per-plugin status, listeners, running handlers, errors and an overall <code>ok</code>.</li><li><code>framework.metrics()</code>: per-handler runs, errors, average and max latency.</li><li><code>formatHealth()</code> and <code>formatMetrics()</code>: readable text for an owner-only <code>/status</code> command.</li></ul>
+<p>Hosts that run an HTTP server, a container health probe or a Prometheus scraper can export the same data with the <code>mythicalpluginmk3/observability</code> subpath. It uses only <code>node:http</code> and has no runtime dependencies.</p>
+<h3 id="observability-prometheus-text">Prometheus text</h3>
+<p><code>metricsToPrometheus(metrics, { prefix })</code> turns <code>framework.metrics()</code> into Prometheus text exposition format 0.0.4. The prefix defaults to <code>mythical</code>.</p>
+<pre data-lang="ts"><code class="language-ts">import { metricsToPrometheus } from &quot;mythicalpluginmk3/observability&quot;;
+
+const text = metricsToPrometheus(framework.metrics());</code></pre>
+<p>Metric names with the default prefix:</p>
+<div class="table-wrap"><table><thead><tr><th scope="col">Metric</th><th scope="col">Type</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>mythical_runs_total</code></td><td>counter</td><td>All handler runs.</td></tr><tr><td><code>mythical_errors_total</code></td><td>counter</td><td>All handler errors.</td></tr><tr><td><code>mythical_handler_runs_total</code></td><td>counter</td><td>Runs by <code>kind</code>, <code>plugin</code> and <code>path</code>.</td></tr><tr><td><code>mythical_handler_errors_total</code></td><td>counter</td><td>Errors by <code>kind</code>, <code>plugin</code> and <code>path</code>.</td></tr><tr><td><code>mythical_handler_duration_ms_avg</code></td><td>gauge</td><td>Average duration in milliseconds.</td></tr><tr><td><code>mythical_handler_duration_ms_max</code></td><td>gauge</td><td>Maximum duration in milliseconds.</td></tr></tbody></table></div>
+<p>Label values are escaped for quotes, backslashes and newlines. Handlers are sorted by kind, plugin and path so output does not jump between scrapes. A bad prefix throws <code>TypeError</code>; valid prefixes use letters, digits, <code>_</code> or <code>:</code> and start with a letter, <code>_</code> or <code>:</code>.</p>
+<h3 id="observability-http-endpoints">HTTP endpoints</h3>
+<p><code>createObservabilityHandler({ framework, healthPath, metricsPath })</code> returns a Node <code>http</code> request listener:</p>
+<ul><li><code>GET /health</code> returns <code>framework.health()</code> as JSON. Status is <code>200</code> when <code>health().ok</code> is true and <code>503</code> when a plugin failed to load, so it works as a readiness probe.</li><li><code>GET /metrics</code> returns Prometheus text. With <code>Accept: application/json</code> or <code>?format=json</code> it returns <code>framework.metrics()</code> as JSON instead.</li><li>Unknown paths return <code>404</code>. Any method other than <code>GET</code> returns <code>405</code> with <code>Allow: GET</code>.</li><li>If <code>health()</code> or <code>metrics()</code> throws, the response is <code>500</code> with a JSON error instead of crashing the server.</li></ul>
+<p>Paths default to <code>/health</code> and <code>/metrics</code> and must start with <code>/</code>. They must be different.</p>
+<pre data-lang="ts"><code class="language-ts">import { createServer } from &quot;node:http&quot;;
+import { createObservabilityHandler } from &quot;mythicalpluginmk3/observability&quot;;
+
+const server = createServer(createObservabilityHandler({ framework }));</code></pre>
+<h3 id="observability-starting-the-server">Starting the server</h3>
+<p><code>createObservabilityServer({ framework, host, port, healthPath, metricsPath })</code> creates and starts an HTTP server and returns it:</p>
+<pre data-lang="ts"><code class="language-ts">import { createObservabilityServer } from &quot;mythicalpluginmk3/observability&quot;;
+
+const obs = await createObservabilityServer({ framework, host: &quot;127.0.0.1&quot;, port: 3000 });
+console.log(`Health: ${obs.url}/health`);
+// Later, on shutdown:
+await obs.close();</code></pre>
+<ul><li><code>host</code> defaults to <code>127.0.0.1</code> and <code>port</code> defaults to <code>0</code> (a free port chosen by the system). Use <code>obs.port</code> and <code>obs.url</code> for the real values.</li><li><code>close()</code> stops listening and waits for open connections to close.</li><li>The framework never starts a server by itself. Call this from your bot's start-up code and close it during shutdown, next to <code>framework.unload()</code>.</li></ul>
+<p>There is no built-in authentication or CORS. Keep the default localhost bind and put a reverse proxy in front when the endpoints must be reachable from another machine. Only expose them to a network that should see plugin names and error messages.</p>
+<h3 id="observability-testing">Testing</h3>
+<p>The test harness works with the helpers directly. For example, start a server on port 0, <code>fetch</code> it, and call <code>close()</code> in a <code>finally</code> block. The observability types are exported for both CommonJS and ES modules, like the rest of the package.</p>
+</article>
 <article class="guide" id="guide-plugins"><header class="guide-head"><h3>Dependencies, switches and config hooks</h3><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/docs/plugins.md">docs/plugins.md</a></header>
 <p>Everything here arrived in 0.2.0; the last section covers what 0.4.0 added for cooldowns.</p>
 <h3 id="plugins-dependencies">Dependencies</h3>
@@ -476,6 +555,92 @@ framework.cooldowns.clear(&quot;economy#&quot;);   // every useCooldown key of t
 framework.cooldowns.clear();             // all of them</code></pre>
 <p>Declared cooldowns use keys like <code>ping:user:&lt;id&gt;</code>, <code>ping:guild:&lt;id&gt;</code> or <code>greet/again:user:&lt;id&gt;</code>; <code>useCooldown</code> keys are <code>&lt;plugin&gt;#&lt;your key&gt;</code>. <code>framework.diagnostics().activeCooldowns</code> reports how many are tracked.</p>
 </article>
+<article class="guide" id="guide-services-and-events"><header class="guide-head"><h3>Services and the event bus</h3><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/docs/services-and-events.md">docs/services-and-events.md</a></header>
+<p>Two plugins can work together in two ways. A <strong>service</strong> is a typed value one plugin exposes and another plugin calls. The <strong>event bus</strong> is a typed notification one plugin sends and any other plugin can listen to. Both keep handlers close to plain objects and both follow plugin load, reload, disable and unload.</p>
+<h3 id="services-and-events-services-one-plugin-provides-others-call">Services: one plugin provides, others call</h3>
+<p>Declare a typed key with <code>defineServiceKey&lt;T&gt;(providerName)</code>. Export the key from the provider plugin file so dependents import it:</p>
+<pre data-lang="ts"><code class="language-ts">// plugins/economy.ts
+import { definePlugin, defineServiceKey } from &quot;mythicalpluginmk3&quot;;
+
+export interface EconomyService {
+  balance(userId: string): number;
+  add(userId: string, amount: number): void;
+}
+
+export const ECONOMY = defineServiceKey&lt;EconomyService&gt;(&quot;economy&quot;);
+
+export const economyPlugin = definePlugin({
+  name: &quot;economy&quot;,
+  version: &quot;1.0.0&quot;,
+  provides() {
+    const balances = new Map&lt;string, number&gt;();
+    return {
+      balance: (userId) =&gt; balances.get(userId) ?? 0,
+      add: (userId, amount) =&gt; void balances.set(userId, (balances.get(userId) ?? 0) + amount),
+    } satisfies EconomyService;
+  },
+});</code></pre>
+<p>Another plugin declares the dependency, then reads it with <code>ctx.requireService</code> or the optional <code>ctx.service</code>:</p>
+<pre data-lang="ts"><code class="language-ts">// plugins/shop.ts
+import { definePlugin } from &quot;mythicalpluginmk3&quot;;
+import { ECONOMY } from &quot;./economy&quot;;
+
+export const shopPlugin = definePlugin({
+  name: &quot;shop&quot;,
+  dependsOn: [&quot;economy@^1.0.0&quot;],
+  commands: [
+    {
+      name: &quot;balance&quot;,
+      description: &quot;Show your balance&quot;,
+      async run(ctx) {
+        const economy = ctx.requireService(ECONOMY);
+        await ctx.interaction.reply(`You have ${economy.balance(ctx.userId)} coins.`);
+      },
+    },
+  ],
+});</code></pre>
+<ul><li><code>ctx.service(key)</code> returns the value or <code>undefined</code> when the provider is not loaded, is disabled, or <code>provides()</code> returned nothing.</li><li><code>ctx.requireService(key)</code> does the same but throws <code>FrameworkError(&quot;service_unavailable&quot;)</code> when it is missing. Use it when the plugin cannot do its job without the service.</li><li>Host code can call <code>framework.service(key)</code> and <code>framework.requireService(key)</code>, for example from an owner command.</li><li><code>provides(ctx)</code> runs right after the provider's <code>onLoad</code>. It can be async.</li><li><code>dependsOn</code> makes load order safe: the provider loads first. Use it when your plugin calls the service in <code>onLoad</code> or needs its version range.</li><li><strong>Reload:</strong> <code>reloadPlugin(&quot;economy&quot;, next)</code> refreshes the service value and reloads dependents after it. A dependent's <code>onLoad</code> sees the new value.</li><li><strong>Disable and unload:</strong> turning the provider off bot-wide or unloading it clears the service, so dependents must be disabled or unloaded first (the framework refuses otherwise with <code>plugin_in_use</code> or <code>dependency_disabled</code>).</li><li><strong>Running handlers:</strong> a handler that already started keeps its local reference; a new interaction after a reload sees the new service.</li></ul>
+<p>Prefer a service when the consumer needs return values, stateful methods, or a strict startup requirement. The key carries the TypeScript type; runtime lookup uses the provider's plugin name, so keep the name stable.</p>
+<h3 id="services-and-events-events-one-plugin-emits-any-plugin-listens">Events: one plugin emits, any plugin listens</h3>
+<p>Define a typed event key with <code>defineEventKey&lt;Payload&gt;(name)</code>. Emit it with <code>ctx.emitEvent(key, payload)</code> and subscribe with <code>ctx.onEvent(key, handler)</code>:</p>
+<pre data-lang="ts"><code class="language-ts">// plugins/economy.ts
+import { defineEventKey, definePlugin } from &quot;mythicalpluginmk3&quot;;
+
+export interface BalanceChanged {
+  readonly userId: string;
+  readonly guildId: string;
+  readonly delta: number;
+}
+
+export const BALANCE_CHANGED = defineEventKey&lt;BalanceChanged&gt;(&quot;economy:balance-changed&quot;);
+
+// ... inside the provider's add() logic:
+await ctx.emitEvent(BALANCE_CHANGED, { userId, guildId, delta: amount });
+
+// plugins/audit.ts
+import { definePlugin } from &quot;mythicalpluginmk3&quot;;
+import { BALANCE_CHANGED } from &quot;./economy&quot;;
+
+export const auditPlugin = definePlugin({
+  name: &quot;audit&quot;,
+  onLoad(ctx) {
+    ctx.onEvent(BALANCE_CHANGED, async (event) =&gt; {
+      await ctx.config(event.guildId); // handlers are async and typed
+    });
+  },
+});</code></pre>
+<ul><li><code>ctx.emitEvent()</code> returns the number of handlers that ran. Handlers run one after another, in subscription order.</li><li><code>ctx.onEvent()</code> returns an unsubscribe function. Subscriptions made through a plugin's context are removed automatically on unload and reload.</li><li>While a plugin is disabled bot-wide, its subscriptions are paused: events are skipped for it. After it is enabled again, they receive events again.</li><li>A throwing handler is isolated. The error goes to the plugin's <code>onError</code> hook and the framework logs it; other handlers still run and <code>emitEvent</code> still finishes. Use <code>ctx.log</code> in the handler to add context.</li><li>Host code can use <code>framework.emitEvent(key, payload)</code> and <code>framework.onEvent(key, handler)</code> (returns an unsubscribe function; errors are logged).</li><li>Event names are plain strings behind the key. A plugin that only listens does not need <code>dependsOn</code>, because an event sent before it loads is simply not delivered. If a listener must exist before any event, use <code>dependsOn</code> or a service instead.</li></ul>
+<p>Use events for side effects that should not block the sender (logging, notifications, cache refreshes). Do not use them to ask another plugin a question; that is a service call.</p>
+<h3 id="services-and-events-testing-both">Testing both</h3>
+<p>The test harness runs the real framework, so services and events work as they do in production:</p>
+<pre data-lang="ts"><code class="language-ts">const h = await createTestHarness({ plugins: [economyPlugin, auditPlugin] });
+const res = await h.command(&quot;balance&quot;);
+assert.equal(res.lastReply, &quot;You have 0 coins.&quot;);
+// Reloading the provider refreshes the service and reloads dependents.
+await h.framework.reloadPlugin(&quot;economy&quot;, economyPlugin);
+await h.dispose();</code></pre>
+<p>For an event test, emit from the framework and wait for handlers with <code>h.framework.emitEvent(KEY, payload)</code> or call the plugin command that emits. <code>h.advance(ms)</code> moves the virtual clock when timers or cooldowns are involved.</p>
+</article>
 <article class="guide" id="guide-storage"><header class="guide-head"><h3>Storage</h3><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/docs/storage.md">docs/storage.md</a></header>
 <h3 id="storage-mongodb-with-mongoose">MongoDB with Mongoose</h3>
 <p><code>MongoConfigStore</code> keeps one document per guild and plugin, <code>{ guildId, plugin, values, updatedAt }</code>, unique on <code>{ guildId, plugin }</code>. It takes a small collection interface rather than a driver, so wrap a Mongoose model and make <code>findOne</code> return a plain object:</p>
@@ -516,7 +681,13 @@ else if (result.migrated) await save(result.values);</code></pre>
         <section class="doc-section" id="changelog">
           <h2>Changelog</h2>
           <p class="muted">From <a href="https://github.com/watispro1/MythicalPluginMk3/blob/main/CHANGELOG.md"><code>CHANGELOG.md</code></a>. Before 1.0 a minor release may change the API; the changelog says when it does.</p>
-<!-- docs:changelog:start --><details class="release" id="v0-6-0" open><summary><span class="rel-v">0.6.0</span><time datetime="2026-12-18">2026-12-18</time><span class="tag-new">latest</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/releases/tag/v0.6.0">release</a></summary>
+<!-- docs:changelog:start --><details class="release" id="v0-7-0" open><summary><span class="rel-v">0.7.0</span><time datetime="2026-12-21">2026-12-21</time><span class="tag-new">latest</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/releases/tag/v0.7.0">release</a></summary>
+<div class="release-body"><p>An official CLI, a richer test harness with a virtual clock and interaction sessions, metrics and health export helpers in a new observability subpath, and new guides. Nothing from 0.6.0 was removed, and there are still no runtime dependencies.</p>
+<h4 id="v070-added">Added</h4>
+<ul><li><strong>CLI (<code>mythical</code>).</strong> The package now has a <code>bin</code> entry (<code>dist/cli.js</code>): <code>mythical init [dir]</code> scaffolds a TypeScript bot (package.json, tsconfig, <code>.env.example</code>, <code>.gitignore</code>, <code>src/index.ts</code>, one example plugin); <code>mythical create-plugin &lt;name&gt;</code> writes a TypeScript, ESM or CommonJS plugin (plus <code>--test</code>); <code>mythical validate [files...]</code> loads a <code>mythical.config.ts/.js/.mjs/.cjs</code> or plugin files and reports every problem from <code>validatePlugin</code> and <code>validateRegistry</code> without a client or network. Bad names, existing files and non-empty folders fail loudly before anything is written. Zero runtime dependencies; flags only.</li><li><strong>Test harness virtual clock.</strong> <code>createTestClock()</code> provides <code>now()</code>, <code>advance(ms)</code>, <code>setTimeout</code>/<code>clearTimeout</code> and <code>pending</code>. The harness exposes <code>h.clock</code>, <code>h.now()</code> and <code>await h.advance(ms)</code>. Framework option <code>now</code> (default <code>Date.now</code>) drives cooldowns and guild data export timestamps; <code>SchedulerOptions.timers</code> accepts injected timer functions.</li><li><strong>Interaction sessions.</strong> <code>h.session(defaults)</code> runs command, menu, button, select and modal steps with shared user/guild/permission defaults, tracks <code>session.last</code>, and adds <code>session.pressFromReply()</code> with the new <code>customIdInReply()</code> helper.</li><li><strong>Payload snapshots.</strong> <code>h.payloads()</code> and <code>snapshotPayloads()</code> return sorted, key-stable copies of command and context-menu registration payloads.</li><li><strong>Observability subpath (<code>mythicalpluginmk3/observability</code>).</strong> <code>metricsToPrometheus(metrics, { prefix })</code> renders Prometheus text 0.0.4; <code>createObservabilityHandler({ framework })</code> serves <code>GET /health</code> (200/503 JSON), <code>GET /metrics</code> (Prometheus text or JSON), 404 and 405; <code>createObservabilityServer()</code> starts a localhost-bound <code>node:http</code> server with <code>close()</code>. Uses only <code>node:http</code>; no auto-start and no built-in auth.</li><li><strong>Docs.</strong> New guides: <code>docs/services-and-events.md</code>, <code>docs/cli.md</code> and <code>docs/observability.md</code>, plus README sections for the CLI, harness additions and observability export.</li></ul>
+<h4 id="v070-changed">Changed</h4>
+<ul><li><code>FrameworkOptions</code> accepts <code>now?: () =&gt; number</code> for tests; <code>SchedulerOptions</code> accepts <code>timers?: SchedulerTimers</code>. Defaults keep the previous behaviour.</li></ul></div></details>
+<details class="release" id="v0-6-0"><summary><span class="rel-v">0.6.0</span><time datetime="2026-12-18">2026-12-18</time><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/releases/tag/v0.6.0">release</a></summary>
 <div class="release-body"><p>Typed inter-plugin services and event bus, subcommand groups, user and message context menus, automatic bot-permission checks, composable middleware, runtime telemetry metrics, Discord native localizations, UI confirmation/pagination helpers, a zero-dependency JSON file config store, and smart command sync + diffing. Nothing from 0.5.0 was removed.</p>
 <h4 id="v060-added">Added</h4>
 <ul><li><strong>Typed inter-plugin services.</strong> Plugins can expose a service via <code>provides(ctx)</code> (run right after <code>onLoad</code>, refreshed automatically on <code>reloadPlugin</code>, and cleared on unload). Export a typed handle with <code>defineServiceKey&lt;T&gt;(plugin)</code> and read it from any lifecycle, event, command, context-menu or component context via <code>ctx.service(key)</code> / <code>ctx.requireService(key)</code> (or <code>framework.service(key)</code> / <code>framework.requireService(key)</code>). Adds <code>ERROR_CODES.serviceUnavailable</code>.</li><li><strong>Typed inter-plugin event bus.</strong> Define typed event keys with <code>defineEventKey&lt;T&gt;(name)</code>, emit with <code>ctx.emitEvent(key, payload)</code> / <code>framework.emitEvent(key, payload)</code>, and subscribe with <code>ctx.onEvent(key, handler)</code> / <code>framework.onEvent(key, handler)</code>. Plugin subscriptions are removed automatically on unload/reload, paused while a plugin is disabled, and errors are isolated to <code>onError</code>.</li><li><strong>Subcommand groups.</strong> <code>CommandDefinition.subcommandGroups</code> supports full three-level Discord slash commands (<code>/config channel set</code>) with gate inheritance (<code>subcommand -&gt; group -&gt; command</code>), validation, registration, autocomplete, <code>declaredLevel</code>, and shorthand <code>&quot;config channel set&quot;</code> in <code>mythicalpluginmk3/testing</code>.</li><li><strong>User &amp; message context menus.</strong> Plugins can declare <code>contextMenus</code> (with <code>defineContextMenu</code>), built via <code>buildContextMenu</code> / <code>contextMenuPayloads</code> / <code>framework.contextMenuPayloads()</code> / <code>framework.allCommandPayloads()</code>, routed automatically by <code>attach(client, { interactions: true })</code>, <code>runContextMenu</code>, and <code>handleContextMenu</code>, and testable via <code>h.userMenu()</code> / <code>h.messageMenu()</code> and <code>mockContextMenu</code>. <code>registerCommands</code> now enforces Discord's <code>MAX_USER_CONTEXT_MENUS</code> (5) and <code>MAX_MESSAGE_CONTEXT_MENUS</code> (5) limits.</li><li><strong>Bot permission enforcement.</strong> <code>botPermissions</code> on commands, subcommands, subcommand groups and context menus are now checked automatically against <code>interaction.appPermissions</code> in guilds, replying with the new <code>messages.missingBotPermissions(permissions)</code> message instead of failing at the Discord API.</li><li><strong>Composable middleware.</strong> <code>createFramework({ middleware: [...] })</code> wraps commands, context menus and components in onion order after gates pass, for telemetry, timing, maintenance mode, blacklists or audit logging.</li><li><strong>Runtime telemetry metrics.</strong> <code>framework.metrics()</code> tracks per-handler invocation counts, error counts, and average/max latency in milliseconds; <code>formatMetrics(metrics)</code> formats a readable summary and <code>framework.resetMetrics()</code> clears counters.</li><li><strong>Native Discord localizations.</strong> <code>nameLocalizations</code> and <code>descriptionLocalizations</code> on commands, subcommands, subcommand groups and context menus are forwarded into Discord registration payloads.</li><li><strong>UI confirmation &amp; pagination helpers.</strong> <code>confirmButtons()</code>, <code>paginateItems()</code>, and <code>paginationButtons()</code> in the ergonomics module build ready-to-send Discord button rows with auto-disabled bounds.</li><li><strong>JSON file storage adapter.</strong> <code>JsonFileConfigStore(filePath)</code> persists per-guild config to disk with zero external dependencies, serialized writes, and atomic temp-file renames.</li><li><strong>Smart command sync &amp; diffing.</strong> <code>diffCommands(previous, next)</code> returns <code>{ added, removed, changed, unchanged }</code> across slash commands and context menus, and <code>syncCommands(rest, applicationId, payloads, target, options)</code> hashes, diffs, and skips Discord REST registration when nothing changed.</li></ul>
@@ -587,7 +758,7 @@ else if (result.migrated) await save(result.values);</code></pre>
       <div><h2>Build</h2><ul><li><a href="generator.html">Plugin generator</a></li><li><a href="https://github.com/watispro1/MythicalPluginMk3/tree/main/examples">Example bots</a></li><li><a href="./#showcase">Showcase</a></li><li><a href="changelog.html">Changelog</a></li></ul></div>
       <div><h2>Project</h2><ul><li><a href="https://github.com/watispro1/MythicalPluginMk3">GitHub</a></li><li><a href="https://www.npmjs.com/package/mythicalpluginmk3">npm</a></li><li><a href="https://github.com/watispro1/MythicalPluginMk3/releases">Releases</a></li><li><a href="https://github.com/watispro1/MythicalPluginMk3/issues">Issues</a></li><li><a href="https://github.com/watispro1/MythicalPluginMk3/blob/main/CONTRIBUTING.md">Contributing</a></li></ul></div>
     </div>
-    <p class="foot-legal">MythicalPluginMk3 v0.6.0 · MIT licensed · Not affiliated with Discord or discord.js. This site sets no cookies and loads nothing from third parties except the live version and download counts from npm.</p>
+    <p class="foot-legal">MythicalPluginMk3 v0.7.0 · MIT licensed · Not affiliated with Discord or discord.js. This site sets no cookies and loads nothing from third parties except the live version and download counts from npm.</p>
   </div>
 </footer>
 <!-- docs:footer:end -->
