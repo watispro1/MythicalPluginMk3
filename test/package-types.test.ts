@@ -19,6 +19,7 @@ const CONSUMER = `
 import { Client, GatewayIntentBits, type ClientEvents } from "discord.js";
 import { createFramework, definePlugin, field, MemoryConfigStore, satisfies, type Framework, type FrameworkHealth } from "${pkg.name}";
 import { createTestHarness, mockCommand, type TestHarness } from "${pkg.name}/testing";
+import { createObservabilityHandler, createObservabilityServer, metricsToPrometheus, type ObservabilityServer } from "${pkg.name}/observability";
 
 const greet = definePlugin({
   name: "greet",
@@ -43,7 +44,14 @@ async function harness(): Promise<TestHarness> {
   mockCommand("hello");
   return h;
 }
-export { ok, event, harness };
+async function observe(): Promise<ObservabilityServer> {
+  const text: string = metricsToPrometheus(framework.metrics());
+  createObservabilityHandler({ framework });
+  const server = await createObservabilityServer({ framework, host: "127.0.0.1", port: 0 });
+  void text;
+  return server;
+}
+export { ok, event, harness, observe };
 `;
 
 function typeCheck(dir: string, file: string): string[] {
@@ -103,17 +111,20 @@ test("import and require load the same package instance, testing subpath include
       `import * as esm from "${pkg.name}";
 import { createRequire } from "node:module";
 import { createTestHarness } from "${pkg.name}/testing";
+import { metricsToPrometheus } from "${pkg.name}/observability";
 const cjs = createRequire(import.meta.url)("${pkg.name}");
 if (esm.createFramework !== cjs.createFramework || esm.Framework !== cjs.Framework) throw new Error("two instances");
+const obsCjs = createRequire(import.meta.url)("${pkg.name}/observability");
+if (metricsToPrometheus !== obsCjs.metricsToPrometheus) throw new Error("two observability instances");
 const plugin = esm.definePlugin({ name: "ping", commands: [{ name: "ping", description: "Pong", run: async (ctx) => void (await ctx.interaction.reply("pong")) }] });
 const h = await createTestHarness({ plugins: [plugin] });
 const res = await h.command("ping");
 await h.dispose();
-console.log(JSON.stringify({ version: esm.FRAMEWORK_VERSION, reply: res.lastReply, names: Object.keys(esm).length === Object.keys(cjs).filter((k) => k !== "__esModule").length }));
+console.log(JSON.stringify({ version: esm.FRAMEWORK_VERSION, reply: res.lastReply, names: Object.keys(esm).length === Object.keys(cjs).filter((k) => k !== "__esModule").length, metrics: metricsToPrometheus({ totalRuns: 0, totalErrors: 0, handlers: [] }).includes("runs_total 0") }));
 `,
     );
-    const out = JSON.parse(execFileSync(process.execPath, [join(dir, "run.mjs")], { cwd: dir, encoding: "utf8" })) as { version: string; reply: string; names: boolean };
-    assert.deepEqual(out, { version: pkg.version, reply: "pong", names: true });
+    const out = JSON.parse(execFileSync(process.execPath, [join(dir, "run.mjs")], { cwd: dir, encoding: "utf8" })) as { version: string; reply: string; names: boolean; metrics: boolean };
+    assert.deepEqual(out, { version: pkg.version, reply: "pong", names: true, metrics: true });
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

@@ -29,6 +29,9 @@
     "*": {
       "testing": [
         "dist/testing.d.ts"
+      ],
+      "observability": [
+        "dist/observability.d.ts"
       ]
     }
   },
@@ -51,6 +54,16 @@
       "require": {
         "types": "./dist/testing.d.ts",
         "default": "./dist/testing.js"
+      }
+    },
+    "./observability": {
+      "import": {
+        "types": "./dist/observability.d.mts",
+        "default": "./dist/observability.mjs"
+      },
+      "require": {
+        "types": "./dist/observability.d.ts",
+        "default": "./dist/observability.js"
       }
     },
     "./package.json": "./package.json"
