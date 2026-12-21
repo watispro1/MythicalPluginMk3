@@ -32,6 +32,15 @@
       ],
       "observability": [
         "dist/observability.d.ts"
+      ],
+      "storage/postgres": [
+        "dist/storage/postgres.d.ts"
+      ],
+      "storage/redis": [
+        "dist/storage/redis.d.ts"
+      ],
+      "storage/sqlite": [
+        "dist/storage/sqlite.d.ts"
       ]
     }
   },
@@ -64,6 +73,36 @@
       "require": {
         "types": "./dist/observability.d.ts",
         "default": "./dist/observability.js"
+      }
+    },
+    "./storage/postgres": {
+      "import": {
+        "types": "./dist/storage/postgres.d.mts",
+        "default": "./dist/storage/postgres.mjs"
+      },
+      "require": {
+        "types": "./dist/storage/postgres.d.ts",
+        "default": "./dist/storage/postgres.js"
+      }
+    },
+    "./storage/redis": {
+      "import": {
+        "types": "./dist/storage/redis.d.mts",
+        "default": "./dist/storage/redis.mjs"
+      },
+      "require": {
+        "types": "./dist/storage/redis.d.ts",
+        "default": "./dist/storage/redis.js"
+      }
+    },
+    "./storage/sqlite": {
+      "import": {
+        "types": "./dist/storage/sqlite.d.mts",
+        "default": "./dist/storage/sqlite.mjs"
+      },
+      "require": {
+        "types": "./dist/storage/sqlite.d.ts",
+        "default": "./dist/storage/sqlite.js"
       }
     },
     "./package.json": "./package.json"

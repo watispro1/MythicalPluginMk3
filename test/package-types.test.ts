@@ -20,6 +20,9 @@ import { Client, GatewayIntentBits, type ClientEvents } from "discord.js";
 import { createFramework, definePlugin, field, MemoryConfigStore, satisfies, type Framework, type FrameworkHealth } from "${pkg.name}";
 import { createTestHarness, mockCommand, type TestHarness } from "${pkg.name}/testing";
 import { createObservabilityHandler, createObservabilityServer, metricsToPrometheus, type ObservabilityServer } from "${pkg.name}/observability";
+import { PostgresConfigStore, ensurePostgresSchema, type PostgresClient } from "${pkg.name}/storage/postgres";
+import { RedisConfigStore, type RedisHashClient } from "${pkg.name}/storage/redis";
+import { SqliteConfigStore, type SqliteDatabase } from "${pkg.name}/storage/sqlite";
 
 const greet = definePlugin({
   name: "greet",
@@ -51,7 +54,13 @@ async function observe(): Promise<ObservabilityServer> {
   void text;
   return server;
 }
-export { ok, event, harness, observe };
+async function stores(sqlite: SqliteDatabase, redis: RedisHashClient, pg: PostgresClient): Promise<void> {
+  new SqliteConfigStore(sqlite);
+  new RedisConfigStore(redis);
+  await ensurePostgresSchema(pg);
+  new PostgresConfigStore(pg, { table: "bot_config" });
+}
+export { ok, event, harness, observe, stores };
 `;
 
 function typeCheck(dir: string, file: string): string[] {
@@ -112,10 +121,22 @@ test("import and require load the same package instance, testing subpath include
 import { createRequire } from "node:module";
 import { createTestHarness } from "${pkg.name}/testing";
 import { metricsToPrometheus } from "${pkg.name}/observability";
+import { PostgresConfigStore, ensurePostgresSchema } from "${pkg.name}/storage/postgres";
+import { RedisConfigStore } from "${pkg.name}/storage/redis";
+import { SqliteConfigStore } from "${pkg.name}/storage/sqlite";
 const cjs = createRequire(import.meta.url)("${pkg.name}");
 if (esm.createFramework !== cjs.createFramework || esm.Framework !== cjs.Framework) throw new Error("two instances");
 const obsCjs = createRequire(import.meta.url)("${pkg.name}/observability");
 if (metricsToPrometheus !== obsCjs.metricsToPrometheus) throw new Error("two observability instances");
+for (const sub of ["storage/postgres", "storage/redis", "storage/sqlite"]) {
+  const esmSub = await import("${pkg.name}/" + sub);
+  const cjsSub = createRequire(import.meta.url)("${pkg.name}/" + sub);
+  for (const name of Object.keys(cjsSub)) {
+    if (esmSub[name] !== cjsSub[name]) throw new Error("two instances of " + sub + ":" + name);
+  }
+  if (Object.keys(esmSub).length !== Object.keys(cjsSub).length) throw new Error("export mismatch in " + sub);
+}
+void SqliteConfigStore; void RedisConfigStore; void PostgresConfigStore; void ensurePostgresSchema;
 const plugin = esm.definePlugin({ name: "ping", commands: [{ name: "ping", description: "Pong", run: async (ctx) => void (await ctx.interaction.reply("pong")) }] });
 const h = await createTestHarness({ plugins: [plugin] });
 const res = await h.command("ping");

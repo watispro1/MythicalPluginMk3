@@ -44,7 +44,8 @@ What it gives a bot:
 - **Checked definitions.** Every problem in every plugin is reported in one
   error at startup. Nothing is skipped with a warning.
 - **Per-guild config** with a typed schema and defaults, read through a storage
-  adapter (JSON file, MongoDB and in-memory included) with a short cache.
+  adapter (JSON file, in-memory, MongoDB, SQLite, Redis and Postgres included)
+  with a short cache.
 - **Permission levels & bot permissions** worked out from Discord permissions,
   with per-guild overrides by user, role and command, automatic `botPermissions`
   enforcement, and composable onion `middleware`.
@@ -420,9 +421,16 @@ interface ConfigStore {
 ```
 
 - `MemoryConfigStore` keeps everything in a Map (tests, single-process bots).
-- `MongoConfigStore` keeps one document per guild and plugin. See
-  [docs/storage.md](./docs/storage.md) for using it with Mongoose, caching
-  across several processes, and writing an adapter for another database.
+- `JsonFileConfigStore` keeps config in one JSON file (single-process bots).
+- `MongoConfigStore` keeps one document per guild and plugin.
+- Database adapters live in subpaths and take an injected client, so no driver
+  is bundled: `SqliteConfigStore` in `mythicalpluginmk3/storage/sqlite`,
+  `RedisConfigStore` in `mythicalpluginmk3/storage/redis`, and
+  `PostgresConfigStore` + `ensurePostgresSchema` in
+  `mythicalpluginmk3/storage/postgres`. See
+  [docs/storage.md](./docs/storage.md) for examples with better-sqlite3,
+  node:sqlite, ioredis, pg and Mongoose, caching across several processes, and
+  writing an adapter for another database.
 
 Both stores reject guild ids that aren't snowflakes and plugin keys that
 aren't plugin names before anything reaches the database. Reads are cached

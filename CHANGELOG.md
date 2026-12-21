@@ -9,8 +9,8 @@ the changelog says when it does.
 
 An official CLI, a richer test harness with a virtual clock and interaction
 sessions, metrics and health export helpers in a new observability subpath,
-and new guides. Nothing from 0.6.0 was removed, and there are still no runtime
-dependencies.
+SQLite, Redis and Postgres config store adapters, and new guides. Nothing from
+0.6.0 was removed, and there are still no runtime dependencies.
 
 ### Added
 - **CLI (`mythical`).** The package now has a `bin` entry (`dist/cli.js`):
@@ -39,9 +39,16 @@ dependencies.
   JSON), `GET /metrics` (Prometheus text or JSON), 404 and 405;
   `createObservabilityServer()` starts a localhost-bound `node:http` server with
   `close()`. Uses only `node:http`; no auto-start and no built-in auth.
+- **Storage adapters (`mythicalpluginmk3/storage/*`).** Three zero-dependency
+  `ConfigStore` implementations that take an injected client:
+  `SqliteConfigStore` (`/storage/sqlite`, works with better-sqlite3 and
+  node:sqlite), `RedisConfigStore` (`/storage/redis`, one hash per guild) and
+  `PostgresConfigStore` with `ensurePostgresSchema` (`/storage/postgres`,
+  values in JSONB). All reject bad guild ids, plugin keys and non-identifier
+  table names, and copy values in and out.
 - **Docs.** New guides: `docs/services-and-events.md`, `docs/cli.md` and
-  `docs/observability.md`, plus README sections for the CLI, harness additions
-  and observability export.
+  `docs/observability.md`, plus README sections for the CLI, harness additions,
+  storage adapters and observability export.
 
 ### Changed
 - `FrameworkOptions` accepts `now?: () => number` for tests; `SchedulerOptions`

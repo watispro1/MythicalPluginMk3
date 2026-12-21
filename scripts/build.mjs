@@ -6,7 +6,7 @@
 //     then resolves to discord.js's own ESM types (index.d.mts), the same ones
 //     the bot's code sees, so a Client passed to framework.attach() is the
 //     same type on both sides.
-//   - an .mjs wrapper per entry point (index, testing) that re-exports the
+//   - an .mjs wrapper per entry point (ENTRIES below) that re-exports the
 //     CommonJS build by name, so ESM and CommonJS share one module instance.
 //
 //   node scripts/build.mjs               build into dist/
@@ -18,7 +18,7 @@ import { dirname, join, relative } from "node:path";
 const root = join(import.meta.dirname, "..");
 const at = process.argv.indexOf("--out");
 const out = at === -1 ? join(root, "dist") : process.argv[at + 1];
-export const ENTRIES = ["index", "testing", "observability"];
+export const ENTRIES = ["index", "testing", "observability", "storage/postgres", "storage/redis", "storage/sqlite"];
 
 rmSync(out, { recursive: true, force: true });
 execFileSync(process.execPath, [join(root, "node_modules", "typescript", "bin", "tsc"), "-p", join(root, "tsconfig.json"), "--outDir", out], { stdio: "inherit" });
@@ -47,9 +47,10 @@ for (const entry of ENTRIES) {
   names.delete("__esModule");
   if (!names.size) throw new Error(`${entry}.js exports nothing`);
   const sorted = [...names].sort();
+  const base = entry.slice(entry.lastIndexOf("/") + 1);
   const body = [
     `// ES module entry: re-exports the CommonJS build so both share one instance.`,
-    `import cjs from "./${entry}.js";`,
+    `import cjs from "./${base}.js";`,
     ``,
     `export const {`,
     ...sorted.map((n) => `  ${n},`),

@@ -189,7 +189,7 @@
   load(guildId: string, plugin: string): Promise&lt;StoredConfig | null&gt;;
   save(guildId: string, plugin: string, values: StoredConfig): Promise&lt;void&gt;;
   remove(guildId: string, plugin?: string): Promise&lt;number&gt;;
-}</code></pre><div class="doc"><p>Where per-guild plugin config lives. The framework ships an in-memory store (tests, single-process bots) and a Mongo store; a fork can plug in anything that implements these three calls.</p></div></article>
+}</code></pre><div class="doc"><p>Where per-guild plugin config lives. The framework ships an in-memory store, a JSON file store, and Mongo, SQLite, Redis and Postgres stores that take an injected client; a fork can plug in anything that implements these three calls.</p></div></article>
 <article class="api-item" id="api-MongoConfigCollection" data-name="MongoConfigCollection" data-kind="interface" data-search="MongoConfigCollection interface Storage"><header><h4><a href="#api-MongoConfigCollection"><code>MongoConfigCollection</code></a></h4><span class="kind kind-interface">interface</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/src/storage/mongo.ts" aria-label="Source of MongoConfigCollection: src/storage/mongo.ts">src/storage/mongo.ts</a></header><pre class="sig"><code class="language-ts">interface MongoConfigCollection {
   findOne(filter: ConfigDocFilter): PromiseLike&lt;{
     values?: unknown;

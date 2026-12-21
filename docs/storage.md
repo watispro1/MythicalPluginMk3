@@ -2,6 +2,84 @@
 
 Back to the [README](../README.md).
 
+## Built-in store adapters
+
+All of these implement `ConfigStore`. Each one takes an injected client and
+bundles no driver, so the package keeps zero runtime dependencies and you use
+the driver you already have:
+
+| Store | Import | Client |
+| --- | --- | --- |
+| `MemoryConfigStore` | `mythicalpluginmk3` | none |
+| `JsonFileConfigStore` | `mythicalpluginmk3` | none, writes a JSON file |
+| `MongoConfigStore` | `mythicalpluginmk3` | collection with `findOne`, `updateOne`, `deleteMany` |
+| `SqliteConfigStore` | `mythicalpluginmk3/storage/sqlite` | better-sqlite3 or node:sqlite database |
+| `RedisConfigStore` | `mythicalpluginmk3/storage/redis` | hash client (`hGet`, `hSet`, `hDel`, `hLen`, `del`) |
+| `PostgresConfigStore` | `mythicalpluginmk3/storage/postgres` | `pg` Pool or Client (`query`) |
+
+## SQLite
+
+`SqliteConfigStore` keeps one row per guild and plugin in a table (default
+`mythical_config`, created when the store is built). It works with
+[better-sqlite3](https://www.npmjs.com/package/better-sqlite3) and with Node's
+built-in `node:sqlite` (`DatabaseSync`):
+
+```ts
+import { SqliteConfigStore } from "mythicalpluginmk3/storage/sqlite";
+import Database from "better-sqlite3";
+
+const db = new Database("bot.db");
+const store = new SqliteConfigStore(db);
+// or a custom table: new SqliteConfigStore(db, { table: "bot_config" })
+```
+
+```ts
+import { DatabaseSync } from "node:sqlite";
+import { SqliteConfigStore } from "mythicalpluginmk3/storage/sqlite";
+
+const store = new SqliteConfigStore(new DatabaseSync("bot.db"));
+```
+
+The table name must be a plain identifier (letters, digits and `_`). Values are
+stored as JSON text.
+
+## Redis
+
+`RedisConfigStore` keeps one hash per guild: key `<prefix>:<guildId>` (prefix
+default `mythical`), field `<plugin>`, value JSON. `ioredis` fits the client
+shape as is:
+
+```ts
+import Redis from "ioredis";
+import { RedisConfigStore } from "mythicalpluginmk3/storage/redis";
+
+const store = new RedisConfigStore(new Redis(process.env.REDIS_URL!), { prefix: "mybot" });
+```
+
+With node-redis v4, wrap `hSet` so it calls node-redis's object form:
+`hSet(key, { [field]: value })`. The other calls (`hGet`, `hDel`, `hLen`,
+`del`) already match. Removing a whole guild reads `hLen` and then deletes the
+hash.
+
+## PostgreSQL
+
+`PostgresConfigStore` keeps one row per guild and plugin, with values in a
+`JSONB` column. Create the table (default `mythical_config`) once at start-up
+with `ensurePostgresSchema`, passing the same client:
+
+```ts
+import { Pool } from "pg";
+import { PostgresConfigStore, ensurePostgresSchema } from "mythicalpluginmk3/storage/postgres";
+
+const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+await ensurePostgresSchema(pool);
+const store = new PostgresConfigStore(pool);
+```
+
+Both `ensurePostgresSchema` and the store refuse table names that are not
+plain identifiers, because the name becomes part of the SQL text. Guild ids and
+plugin keys are always sent as query parameters.
+
 ## MongoDB with Mongoose
 
 `MongoConfigStore` keeps one document per guild and plugin,
@@ -83,8 +161,9 @@ else if (result.migrated) await save(result.values);
 
 ## Writing your own adapter
 
-Anything that implements the three `ConfigStore` calls works: SQLite,
-Postgres, Redis, a JSON file. Call `assertStoreKey(guildId, plugin)` at the top
-of each method so bad ids never reach your database, and copy values in and
-out so callers can't mutate what is stored. `test/storage.test.ts` shows the
-behaviour the framework expects.
+Anything that implements the three `ConfigStore` calls works. The built-in
+SQLite, Redis and Postgres stores are small examples to copy. Call
+`assertStoreKey(guildId, plugin)` at the top of each method so bad ids never
+reach your database, copy values in and out so callers can't mutate what is
+stored, and never put guild ids, plugin keys or values into SQL or key text.
+`test/storage.test.ts` shows the behaviour the framework expects.
