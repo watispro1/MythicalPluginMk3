@@ -201,7 +201,7 @@ class Framework {
     }
     /** Everything stored for a guild (plugin configs, permission overrides, plugin switches), as saved. */
     async exportGuildData(guildId) {
-        return (0, guildData_1.exportGuildData)(this, guildId);
+        return (0, guildData_1.exportGuildData)(this, guildId, this.options.now);
     }
     /** Run a slash command this framework owns. Returns false if unowned; rethrows handler errors after releasing cooldown. */
     runCommand(interaction) { return (0, dispatch_1.dispatchCommand)(this.dispatcher(), interaction); }

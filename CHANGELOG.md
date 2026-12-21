@@ -5,6 +5,57 @@ Notable changes to MythicalPluginMk3, newest first. The format follows
 [semver](https://semver.org). Before 1.0.0 a minor release may change the API;
 the changelog says when it does.
 
+## 0.7.0 (2026-12-21)
+
+An official CLI, a richer test harness with a virtual clock and interaction
+sessions, metrics and health export helpers in a new observability subpath,
+SQLite, Redis and Postgres config store adapters, and new guides. Nothing from
+0.6.0 was removed, and there are still no runtime dependencies.
+
+### Added
+- **CLI (`mythical`).** The package now has a `bin` entry (`dist/cli.js`):
+  `mythical init [dir]` scaffolds a TypeScript bot (package.json, tsconfig,
+  `.env.example`, `.gitignore`, `src/index.ts`, one example plugin);
+  `mythical create-plugin <name>` writes a TypeScript, ESM or CommonJS plugin
+  (plus a `node:test` file with `--test`, which runs with `node --test`);
+  `mythical validate [files...]` loads a
+  `mythical.config.ts/.js/.mjs/.cjs` or plugin files and reports every problem
+  from `validatePlugin` and `validateRegistry` without a client or network.
+  Bad names, existing files and non-empty folders fail loudly before anything
+  is written. Zero runtime dependencies; flags only.
+- **Test harness virtual clock.** `createTestClock()` provides `now()`,
+  `advance(ms)`, `setTimeout`/`clearTimeout` and `pending`. The harness exposes
+  `h.clock`, `h.now()` and `await h.advance(ms)`. Framework option `now`
+  (default `Date.now`) drives cooldowns and guild data export timestamps;
+  `SchedulerOptions.timers` accepts injected timer functions.
+- **Interaction sessions.** `h.session(defaults)` runs command, menu, button,
+  select and modal steps with shared user/guild/permission defaults, tracks
+  `session.last`, and adds `session.pressFromReply()` with the new
+  `customIdInReply()` helper.
+- **Payload snapshots.** `h.payloads()` and `snapshotPayloads()` return sorted,
+  key-stable copies of command and context-menu registration payloads.
+- **Observability subpath (`mythicalpluginmk3/observability`).**
+  `metricsToPrometheus(metrics, { prefix })` renders Prometheus text 0.0.4;
+  `createObservabilityHandler({ framework })` serves `GET /health` (200/503
+  JSON), `GET /metrics` (Prometheus text or JSON), 404 and 405;
+  `createObservabilityServer()` starts a localhost-bound `node:http` server with
+  `close()`. Uses only `node:http`; no auto-start and no built-in auth.
+- **Storage adapters (`mythicalpluginmk3/storage/*`).** Three zero-dependency
+  `ConfigStore` implementations that take an injected client:
+  `SqliteConfigStore` (`/storage/sqlite`, works with better-sqlite3 and
+  node:sqlite), `RedisConfigStore` (`/storage/redis`, one hash per guild) and
+  `PostgresConfigStore` with `ensurePostgresSchema` (`/storage/postgres`,
+  values in JSONB). All reject bad guild ids, plugin keys and non-identifier
+  table names, and copy values in and out.
+- **Docs.** New guides: `docs/services-and-events.md`, `docs/cli.md` and
+  `docs/observability.md`, plus README sections for the CLI, harness additions,
+  storage adapters and observability export. The API reference now covers the
+  `/observability` and `/storage/*` subpath exports too.
+
+### Changed
+- `FrameworkOptions` accepts `now?: () => number` for tests; `SchedulerOptions`
+  accepts `timers?: SchedulerTimers`. Defaults keep the previous behaviour.
+
 ## 0.6.0 (2026-12-18)
 
 Typed inter-plugin services and event bus, subcommand groups, user and message

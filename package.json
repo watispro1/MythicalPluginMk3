@@ -1,6 +1,6 @@
 {
   "name": "mythicalpluginmk3",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "A plugin framework for discord.js bots: typed plugins with per-guild config, dependencies with version ranges, hot reload, permission levels, cooldowns, versioned component routing and a test harness.",
   "license": "MIT",
   "author": "Alteric Turner (https://github.com/watispro1)",
@@ -22,10 +22,25 @@
   ],
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
+  "bin": {
+    "mythical": "dist/cli.js"
+  },
   "typesVersions": {
     "*": {
       "testing": [
         "dist/testing.d.ts"
+      ],
+      "observability": [
+        "dist/observability.d.ts"
+      ],
+      "storage/postgres": [
+        "dist/storage/postgres.d.ts"
+      ],
+      "storage/redis": [
+        "dist/storage/redis.d.ts"
+      ],
+      "storage/sqlite": [
+        "dist/storage/sqlite.d.ts"
       ]
     }
   },
@@ -48,6 +63,46 @@
       "require": {
         "types": "./dist/testing.d.ts",
         "default": "./dist/testing.js"
+      }
+    },
+    "./observability": {
+      "import": {
+        "types": "./dist/observability.d.mts",
+        "default": "./dist/observability.mjs"
+      },
+      "require": {
+        "types": "./dist/observability.d.ts",
+        "default": "./dist/observability.js"
+      }
+    },
+    "./storage/postgres": {
+      "import": {
+        "types": "./dist/storage/postgres.d.mts",
+        "default": "./dist/storage/postgres.mjs"
+      },
+      "require": {
+        "types": "./dist/storage/postgres.d.ts",
+        "default": "./dist/storage/postgres.js"
+      }
+    },
+    "./storage/redis": {
+      "import": {
+        "types": "./dist/storage/redis.d.mts",
+        "default": "./dist/storage/redis.mjs"
+      },
+      "require": {
+        "types": "./dist/storage/redis.d.ts",
+        "default": "./dist/storage/redis.js"
+      }
+    },
+    "./storage/sqlite": {
+      "import": {
+        "types": "./dist/storage/sqlite.d.mts",
+        "default": "./dist/storage/sqlite.mjs"
+      },
+      "require": {
+        "types": "./dist/storage/sqlite.d.ts",
+        "default": "./dist/storage/sqlite.js"
       }
     },
     "./package.json": "./package.json"

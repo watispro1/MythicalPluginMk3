@@ -4,7 +4,7 @@
 // and writes docs/assets/search-index.js and docs/sitemap.xml.
 //
 //   head, header, footer   shared <head> tags, top bar and footer (every page)
-//   api                    API reference from src/index.ts and its doc comments (api.html)
+//   api                    API reference from every entry point and its doc comments (api.html)
 //   readme                 reference sections taken from README.md (docs.html)
 //   guides                 docs/*.md (docs.html)
 //   changelog              CHANGELOG.md (docs.html)
@@ -41,7 +41,7 @@ const PAGES = {
   "docs.html": { nav: "docs", url: "docs.html", title: "Docs · MythicalPluginMk3", short: "Docs",
     description: "Install MythicalPluginMk3, then learn its plugins, contexts, config, permissions, components, command registration, helpers, guides and changelog." },
   "api.html": { nav: "api", url: "api.html", title: "API reference · MythicalPluginMk3", short: "API reference",
-    description: "Every export of mythicalpluginmk3 with its signature and doc comment, generated from the source. Filter by name or kind." },
+    description: "Every export of mythicalpluginmk3 and its subpaths with its signature and doc comment, generated from the source. Filter by name or kind." },
   "generator.html": { nav: "generator", url: "generator.html", title: "Plugin starter generator · MythicalPluginMk3", short: "Plugin generator",
     description: "Pick a name, commands, cooldown, permission level and config fields, and get a ready MythicalPluginMk3 plugin file in TypeScript or JavaScript." },
   "faq.html": { nav: "faq", url: "faq.html", title: "FAQ & troubleshooting · MythicalPluginMk3", short: "FAQ",
@@ -147,19 +147,33 @@ const GROUPS = {
   "runtime/pluginState": "Plugins & registry", types: "Defining plugins",
   semver: "Plugins & registry", logger: "Framework", "runtime/health": "Diagnostics", "runtime/host": "Framework", "runtime/scope": "Diagnostics",
   testing: "Testing (mythicalpluginmk3/testing)",
+  observability: "Observability (mythicalpluginmk3/observability)",
+  "storage/sqlite": "Storage adapters (mythicalpluginmk3/storage/*)",
+  "storage/redis": "Storage adapters (mythicalpluginmk3/storage/*)",
+  "storage/postgres": "Storage adapters (mythicalpluginmk3/storage/*)",
 };
 
+// Entry points whose exports appear in the API reference, in this order.
+const API_ENTRIES = [
+  "src/index.ts",
+  "src/testing.ts",
+  "src/observability.ts",
+  "src/storage/sqlite.ts",
+  "src/storage/redis.ts",
+  "src/storage/postgres.ts",
+];
+
 function apiEntries() {
-  const program = ts.createProgram([join(root, "src/index.ts"), join(root, "src/testing.ts")], { strict: true, target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, skipLibCheck: true, types: [] });
+  const program = ts.createProgram(API_ENTRIES.map((file) => join(root, file)), { strict: true, target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, skipLibCheck: true, types: [] });
   const checker = program.getTypeChecker();
   const fmt = ts.TypeFormatFlags.NoTruncation;
   const printer = ts.createPrinter({ removeComments: true });
   const entries = [];
   const clip = (s, n = 600) => (s.length > n ? s.slice(0, n).replace(/\s+\S*$/, "") + " …" : s);
 
-  // The main entry's exports, then the /testing subpath's.
+  // Every entry point's exports, in API_ENTRIES order.
   const exported = [];
-  for (const file of ["src/index.ts", "src/testing.ts"]) {
+  for (const file of API_ENTRIES) {
     const sf = program.getSourceFile(join(root, file));
     for (const sym of checker.getExportsOfModule(checker.getSymbolAtLocation(sf))) exported.push({ file, sym });
   }
@@ -208,7 +222,7 @@ function apiEntries() {
         }
       }
       const doc = ts.displayPartsToString(sym.getDocumentationComment(checker)).replace(/\r\n/g, "\n").trim();
-      const group = entryFile === "src/testing.ts" ? GROUPS.testing : GROUPS[mod] ?? "Other";
+      const group = GROUPS[mod] ?? "Other";
       entries.push({ name, kind, sig, doc, group, file: relative(root, src.fileName).replace(/\\/g, "/") });
     }
   }

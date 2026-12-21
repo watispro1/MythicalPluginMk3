@@ -37,7 +37,7 @@ function premiumAccess(rt: ContextRuntime, guildId: string | null): PremiumAcces
 function useCooldown(rt: ContextRuntime, plugin: Plugin, key: string, ms: number): number | null {
   if (typeof key !== "string" || !key) throw new TypeError("useCooldown needs a non-empty key");
   if (!Number.isFinite(ms) || ms < 0) throw new TypeError("useCooldown needs a duration in milliseconds, 0 or more");
-  return rt.cooldowns.reserve(`${plugin.name}#${key}`, ms);
+  return rt.cooldowns.reserve(`${plugin.name}#${key}`, ms, rt.options.now());
 }
 
 /** The fields commands, context menus and components share. */

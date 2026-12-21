@@ -23,6 +23,12 @@ export interface SchedulerOptions {
     readonly allowOverlap?: boolean;
     /** Injectable clock for tests. */
     readonly now?: () => number;
+    /** Injectable timer functions for tests; default global setTimeout/clearTimeout. */
+    readonly timers?: SchedulerTimers;
+}
+export interface SchedulerTimers {
+    setTimeout(fn: () => void, ms: number): unknown;
+    clearTimeout(handle: unknown): void;
 }
 export type JobHandler = (payload: unknown) => Promise<void> | void;
 /** setTimeout can't wait longer than this (about 24.8 days); longer waits are split. */
@@ -46,6 +52,7 @@ export declare class Scheduler {
     private readonly store?;
     private readonly allowOverlap;
     private readonly now;
+    private readonly timers;
     constructor(options?: SchedulerOptions);
     /** Schedule a one-shot job after `delayMs` milliseconds. Replaces any existing job with the same id. */
     scheduleOnce(id: string, delayMs: number, handler: JobHandler, payload?: unknown): Promise<ScheduledJobRecord>;

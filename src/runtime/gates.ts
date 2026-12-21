@@ -154,7 +154,7 @@ export async function passGates(rt: GateRuntime, input: GateInput): Promise<Gate
 
   const cooldown = normalizeCooldown(input.cooldown, rt.options.defaultCooldownMs);
   const key = cooldownKey(input.path, cooldown.scope, { userId: interaction.user.id, guildId, channelId: interaction.channelId });
-  const wait = rt.cooldowns.reserve(key, cooldown.ms);
+  const wait = rt.cooldowns.reserve(key, cooldown.ms, rt.options.now());
   if (wait !== null) {
     await safeReply(interaction, messages.cooldown(input.label, wait));
     return null;

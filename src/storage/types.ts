@@ -2,9 +2,10 @@
 export type StoredConfig = Readonly<Record<string, unknown>>;
 
 /**
- * Where per-guild plugin config lives. The framework ships an in-memory store
- * (tests, single-process bots) and a Mongo store; a fork can plug in anything
- * that implements these three calls.
+ * Where per-guild plugin config lives. The framework ships an in-memory store,
+ * a JSON file store, and Mongo, SQLite, Redis and Postgres stores that take an
+ * injected client; a fork can plug in anything that implements these three
+ * calls.
  */
 export interface ConfigStore {
   /** The stored values, or null when the guild never saved config for this plugin. */

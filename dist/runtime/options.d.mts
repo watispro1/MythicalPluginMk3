@@ -95,6 +95,8 @@ export interface FrameworkOptions {
     readonly drainTimeoutMs?: number;
     /** Onion middleware wrapping commands, context menus and components after gates pass. */
     readonly middleware?: readonly Middleware[];
+    /** Injectable clock in milliseconds since the epoch; default Date.now(). */
+    readonly now?: () => number;
 }
 export interface ResolvedOptions {
     readonly branding: Branding;
@@ -118,6 +120,7 @@ export interface ResolvedOptions {
     readonly newErrorId: () => string;
     readonly drainTimeoutMs: number;
     readonly middleware: readonly Middleware[];
+    readonly now: () => number;
 }
 export declare function prefixFromName(name: string): string;
 /** Checks options and fills defaults. Throws one DefinitionError listing every bad option. */

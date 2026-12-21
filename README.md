@@ -31,14 +31,21 @@ What it gives a bot:
 - **Health & telemetry metrics:** per-plugin status, listeners, running
   handlers, errors, and per-handler run/error/latency metrics
   (`framework.metrics()` / `formatMetrics()`).
+- **A CLI** (`mythical init`, `create-plugin`, `validate`) that scaffolds a
+  TypeScript bot or plugin and checks definitions without a Discord client.
 - **A test harness** (`mythicalpluginmk3/testing`) that runs plugins through
-  the real framework with a mock client, no Discord needed.
+  the real framework with a mock client, a virtual clock, interaction sessions
+  and payload snapshots, no Discord needed.
+- **Observability export** (`mythicalpluginmk3/observability`): Prometheus
+  metrics text and opt-in HTTP health/metrics endpoints, with no runtime
+  dependencies.
 - **Switches:** turn a plugin off for the whole bot without a restart, or let
   a server turn it off for itself.
 - **Checked definitions.** Every problem in every plugin is reported in one
   error at startup. Nothing is skipped with a warning.
 - **Per-guild config** with a typed schema and defaults, read through a storage
-  adapter (JSON file, MongoDB and in-memory included) with a short cache.
+  adapter (JSON file, in-memory, MongoDB, SQLite, Redis and Postgres included)
+  with a short cache.
 - **Permission levels & bot permissions** worked out from Discord permissions,
   with per-guild overrides by user, role and command, automatic `botPermissions`
   enforcement, and composable onion `middleware`.
@@ -54,7 +61,7 @@ What it gives a bot:
 - **Fork-friendly settings:** the bot name, customId prefix, Premium checks,
   owner ids and every member-facing message are options.
 
-Status: 0.6.0. The API may still change before 1.0; the
+Status: 0.7.0. The API may still change before 1.0; the
 [changelog](./CHANGELOG.md) says when it does. MIT licensed.
 
 ## Install
@@ -68,7 +75,7 @@ or in `package.json`:
 ```json
 "dependencies": {
   "discord.js": "^14.28.1",
-  "mythicalpluginmk3": "^0.6.0"
+  "mythicalpluginmk3": "^0.7.0"
 }
 ```
 
@@ -79,6 +86,12 @@ TypeScript types for both: `require` and `import` work, and so does
 dependencies.
 
 ## Quick start
+
+Create a new bot project with the CLI, or add the package to an existing one:
+
+```bash
+npx mythical init my-bot
+```
 
 ```ts
 import { Client, Events, GatewayIntentBits, REST } from "discord.js";
@@ -303,6 +316,11 @@ commands, components, events, scoped listeners, timers and cleanups (the
 framework still logs them and answers the member). `framework.idle()` resolves
 when no plugin handler is running.
 
+To expose health and metrics to a container probe or Prometheus, use the
+`mythicalpluginmk3/observability` subpath: `metricsToPrometheus()`,
+`createObservabilityHandler()` and `createObservabilityServer()`. See
+[the observability guide](./docs/observability.md).
+
 ## Testing your plugins
 
 `mythicalpluginmk3/testing` runs plugins through the real framework with a
@@ -330,6 +348,20 @@ handler for it finished. The harness also has `press(customId)`, `select(customI
 (`premium`, `botOwnerIds`, `messages`, ...). The mocks (`mockCommand`,
 `mockButton`, `mockSelect`, `mockModal`, `mockAutocomplete`, `MockClient`)
 and `recordingLogger` are exported for tests that don't need a framework.
+
+- **Virtual time.** The harness has a clock: `h.now()` and `await h.advance(ms)`.
+  Cooldowns use it automatically. Pass it to a scheduler with
+  `createScheduler({ now: h.clock.now, timers: h.clock })` and advanced time
+  fires due jobs. A framework option `now` can be set directly for other tests.
+- **Sessions.** `h.session({ userId, guildId, permissions })` returns an object
+  whose interactions share those defaults. `session.pressFromReply({ label: "Yes" })`
+  presses a button from the last reply, found with `customIdInReply()`.
+- **Payload snapshots.** `h.payloads()` and `snapshotPayloads()` return sorted,
+  key-stable copies of the command and context-menu registration payloads.
+
+See [the services and event bus guide](./docs/services-and-events.md) for
+service and event patterns, and [the CLI guide](./docs/cli.md) for flags and
+`mythical validate`.
 
 ## Config
 
@@ -389,11 +421,18 @@ interface ConfigStore {
 ```
 
 - `MemoryConfigStore` keeps everything in a Map (tests, single-process bots).
-- `MongoConfigStore` keeps one document per guild and plugin. See
-  [docs/storage.md](./docs/storage.md) for using it with Mongoose, caching
-  across several processes, and writing an adapter for another database.
+- `JsonFileConfigStore` keeps config in one JSON file (single-process bots).
+- `MongoConfigStore` keeps one document per guild and plugin.
+- Database adapters live in subpaths and take an injected client, so no driver
+  is bundled: `SqliteConfigStore` in `mythicalpluginmk3/storage/sqlite`,
+  `RedisConfigStore` in `mythicalpluginmk3/storage/redis`, and
+  `PostgresConfigStore` + `ensurePostgresSchema` in
+  `mythicalpluginmk3/storage/postgres`. See
+  [docs/storage.md](./docs/storage.md) for examples with better-sqlite3,
+  node:sqlite, ioredis, pg and Mongoose, caching across several processes, and
+  writing an adapter for another database.
 
-Both stores reject guild ids that aren't snowflakes and plugin keys that
+All stores reject guild ids that aren't snowflakes and plugin keys that
 aren't plugin names before anything reaches the database. Reads are cached
 for `configCacheTtlMs` (60 seconds by default) and a write clears the cache
 for that key at once.
