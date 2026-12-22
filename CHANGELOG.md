@@ -5,6 +5,72 @@ Notable changes to MythicalPluginMk3, newest first. The format follows
 [semver](https://semver.org). Before 1.0.0 a minor release may change the API;
 the changelog says when it does.
 
+## 0.9.0 (2026-12-22)
+
+Pre-1.0 polish release: runtime drain fixes, ergonomic interaction contexts,
+typed component builders, declarative `defer`, pluggable distributed cooldowns,
+idiomatic Prometheus histograms and health gauges, CLI `diff` / `deploy`,
+cleaner subpath exports, and a completely rebuilt documentation website.
+
+### Breaking Changes
+- **Subpath exports cleaned up:**
+  - `MongoConfigStore` and `MongoConfigCollection` moved from `mythicalpluginmk3`
+    to `mythicalpluginmk3/storage/mongo` (matching `sqlite`, `redis`, `postgres`).
+  - UI & modal helpers (`defineModal`, `readModalFields`, `confirmButtons`,
+    `paginationButtons`, `pagedSelectMenu`, `paginateItems`) moved to
+    `mythicalpluginmk3/ui`.
+  - `Scheduler`, `createScheduler`, `MAX_TIMER_DELAY_MS`,
+    `createConcurrencyLimiter`, and `createTokenBucket` moved to
+    `mythicalpluginmk3/scheduler`.
+- **Removed filler exports:** `replyAndFollowUp`, `shardInfo`, `isPrimaryShard`,
+  and `ShardStatus` have been removed.
+- **`AutocompleteContext<S>`:** `autocomplete` handlers now take a single
+  `ctx: AutocompleteContext<S>` argument (`ctx.interaction`, `ctx.config`,
+  `ctx.log`, `ctx.service()`, `ctx.requireService()`, `ctx.premium`,
+  `ctx.commandPath`) instead of `(interaction, { config })`.
+- **Async `ctx.useCooldown()`:** `ctx.useCooldown(key, ms)` now returns
+  `Promise<number | null>` so distributed `CooldownStore` implementations work
+  consistently across gates and manual plugin cooldowns.
+- **Prometheus duration histograms:** `metricsToPrometheus()` now exports
+  `handler_duration_seconds` histograms (`_bucket`, `_sum`, `_count`) in seconds
+  instead of all-time `handler_duration_ms_avg` / `handler_duration_ms_max`
+  gauges.
+
+### Added
+- **`ctx.setConfig(patch)`** on `CommandContext`, `ContextMenuContext`, and
+  `ComponentContext` (throws `FrameworkError("guild_only")` in DMs).
+- **Per-subcommand `autocomplete`** on `SubcommandDefinition<S>`, plus
+  autocomplete error reporting (`plugin.onError`), metrics (`kind: "autocomplete"`),
+  and in-flight tracking.
+- **Typed component builders:** `defineButton<S>` (`ButtonContext<S>`) and
+  `defineSelectMenu<S>` (`SelectMenuContext<S>`) with runtime interaction-kind
+  guards, plus `guildOnly` and `botPermissions` gates on `ComponentDefinition<S>`.
+- **Declarative `defer`:** `defer: true | "ephemeral" | "update"` on commands,
+  subcommands, context menus, and components (automatically falls back to
+  ephemeral `deferReply` when `"update"` is used on non-button/select interactions).
+- **Richer & per-plugin middleware:** `MiddlewareContext` now exposes `config`,
+  `branding`, `log`, `service()`, and `requireService()`. Plugins may declare
+  their own `middleware` array running inside global middleware.
+- **Pluggable `CooldownStore` & `RedisCooldownStore`:** pass `cooldownStore` to
+  `createFramework()`. `RedisCooldownStore` (from `mythicalpluginmk3/storage/redis`)
+  uses atomic `SET ... PX ... NX` and `PTTL`.
+- **Prometheus health metrics:** `healthToPrometheus()` and optional `health`
+  option on `metricsToPrometheus()` (auto-included by `createObservabilityHandler`
+  on `GET /metrics`).
+- **CLI `diff` and `deploy`:** `mythical diff` and `mythical deploy` (`--global`,
+  `--guild`, `--app-id`, `--token`, `--dry-run`, `--force`), backed by
+  normalized `diffCommands()` and `ReadableCommandRest`.
+- **Rebuilt static documentation website** in `docs/` with a 3-column docs
+  layout, scroll-spy TOC, subpath-filterable API reference, instant search
+  palette, and updated starter generator.
+
+### Fixed
+- **In-flight interaction draining:** `framework.idle()`, `unload()`,
+  `unloadPlugin()`, and `reloadPlugin()` now wait for running slash commands,
+  context menus, components, and autocomplete handlers before tearing down.
+- **Metric cleanup:** `unloadPlugin()` now removes the unloaded plugin's entries
+  from `framework.metrics()`.
+
 ## 0.8.0 (2026-12-22)
 
 Write commands and handlers without a plugin, generate standalone handler files

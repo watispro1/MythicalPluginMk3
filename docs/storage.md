@@ -167,3 +167,29 @@ SQLite, Redis and Postgres stores are small examples to copy. Call
 reach your database, copy values in and out so callers can't mutate what is
 stored, and never put guild ids, plugin keys or values into SQL or key text.
 `test/storage.test.ts` shows the behaviour the framework expects.
+
+## MongoDB subpath & distributed Redis cooldowns (0.9.0+)
+
+Starting in `0.9.0`, `MongoConfigStore` lives at `mythicalpluginmk3/storage/mongo`
+alongside `sqlite`, `redis`, and `postgres`:
+
+```ts
+import { MongoConfigStore } from "mythicalpluginmk3/storage/mongo";
+```
+
+For multi-process or sharded bots, pass `RedisCooldownStore` from
+`mythicalpluginmk3/storage/redis` as `cooldownStore` to `createFramework()`:
+
+```ts
+import Redis from "ioredis";
+import { createFramework } from "mythicalpluginmk3";
+import { RedisConfigStore, RedisCooldownStore } from "mythicalpluginmk3/storage/redis";
+
+const redis = new Redis(process.env.REDIS_URL!);
+const framework = createFramework({
+  branding: { name: "MyBot" },
+  store: new RedisConfigStore(redis),
+  cooldownStore: new RedisCooldownStore(redis),
+  plugins: [...],
+});
+```

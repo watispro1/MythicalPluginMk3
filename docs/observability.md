@@ -97,3 +97,16 @@ The test harness works with the helpers directly. For example, start a server
 on port 0, `fetch` it, and call `close()` in a `finally` block. The observability
 types are exported for both CommonJS and ES modules, like the rest of the
 package.
+
+## Prometheus histograms and health gauges (0.9.0+)
+
+`metricsToPrometheus()` exports handler latencies as seconds-based Prometheus
+histograms (`<prefix>_handler_duration_seconds_bucket`, `_sum`, `_count`) so
+you can compute percentiles and rolling averages in PromQL with
+`histogram_quantile()` and `rate()`.
+
+Use `healthToPrometheus(framework.health())` — or pass `{ health: framework.health() }`
+to `metricsToPrometheus()` — to export framework and per-plugin health gauges
+(`<prefix>_up`, `<prefix>_plugin_up`, `<prefix>_plugin_running_handlers`,
+`<prefix>_plugin_errors_total`). `createObservabilityHandler()` includes health
+metrics automatically on `GET /metrics`.

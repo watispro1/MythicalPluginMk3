@@ -158,3 +158,26 @@ Node version.
 `mythical --help` prints usage, `mythical --version` prints the framework
 version. The commands are flag-driven and never prompt, so they work the same
 in scripts, CI and a terminal.
+
+## Diffing and deploying commands
+
+Compare your local commands and context menus against what Discord currently has
+registered without modifying anything:
+
+```bash
+mythical diff --guild "$DEV_GUILD_ID"
+mythical diff --global
+```
+
+Deploy commands to Discord (skips the `PUT` call when remote commands already
+match, unless `--force` is passed):
+
+```bash
+mythical deploy --guild "$DEV_GUILD_ID" --dry-run
+mythical deploy --guild "$DEV_GUILD_ID"
+mythical deploy --global --force
+```
+
+Flags: `--config <file>`, `--global`, `--guild <id>` (defaults to
+`DEV_GUILD_ID`), `--app-id <id>` (defaults to `DISCORD_APPLICATION_ID`),
+`--token <token>` (defaults to `DISCORD_TOKEN`), `--dry-run`, and `--force`.

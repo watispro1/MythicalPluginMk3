@@ -39,38 +39,41 @@ What it gives a bot:
   handlers, errors, and per-handler run/error/latency metrics
   (`framework.metrics()` / `formatMetrics()`).
 - **A CLI** (`mythical init`, `create-plugin`, `create-command`,
-  `create-component`, `create-context-menu`, `create-event`, `validate`) that
-  scaffolds a TypeScript bot, plugins and standalone handlers, and checks
-  definitions without a Discord client.
+  `create-component`, `create-context-menu`, `create-event`, `validate`,
+  `diff`, `deploy`) that scaffolds a TypeScript bot, plugins and standalone
+  handlers, checks definitions without a Discord client, and diffs or deploys
+  slash commands.
 - **A test harness** (`mythicalpluginmk3/testing`) that runs plugins through
   the real framework with a mock client, a virtual clock, interaction sessions
   and payload snapshots, no Discord needed.
 - **Observability export** (`mythicalpluginmk3/observability`): Prometheus
-  metrics text and opt-in HTTP health/metrics endpoints, with no runtime
-  dependencies.
+  duration histograms, plugin health gauges, and opt-in HTTP health/metrics
+  endpoints, with no runtime dependencies.
 - **Switches:** turn a plugin off for the whole bot without a restart, or let
   a server turn it off for itself.
 - **Checked definitions.** Every problem in every plugin is reported in one
   error at startup. Nothing is skipped with a warning.
 - **Per-guild config** with a typed schema and defaults, read through a storage
   adapter (JSON file, in-memory, MongoDB, SQLite, Redis and Postgres included)
-  with a short cache.
+  with a short cache, plus `ctx.setConfig(patch)` directly inside handlers.
 - **Permission levels & bot permissions** worked out from Discord permissions,
   with per-guild overrides by user, role and command, automatic `botPermissions`
-  enforcement, and composable onion `middleware`.
+  enforcement, declarative `defer`, and composable global + per-plugin onion
+  `middleware`.
 - **Cooldowns** per command, subcommand or component, per user, channel, guild
-  or globally.
-- **Versioned customIds** for buttons that keep working for months, with a
-  router that tells an old button from a broken one and always answers.
+  or globally, with pluggable `CooldownStore` (including `RedisCooldownStore`).
+- **Versioned customIds** for buttons that keep working for months, typed
+  `defineButton` / `defineSelectMenu` builders, and a router that tells an old
+  button from a broken one and always answers.
 - **Slash-command registration** (global or per guild) built from the plugins.
-- **Helpers for real bots:** a scheduler with persistence, guild join/leave
-  hooks with optional data purge, modal and paged-select helpers, rate
-  limiters, autocomplete helpers, config migrations, sharding info and
-  diagnostics.
+- **Subpath helpers for real bots:** UI builders (`mythicalpluginmk3/ui`),
+  persistent scheduler & rate limiters (`mythicalpluginmk3/scheduler`),
+  database adapters (`mythicalpluginmk3/storage/*`), guild lifecycle hooks,
+  autocomplete helpers, config migrations and diagnostics.
 - **Fork-friendly settings:** the bot name, customId prefix, Premium checks,
   owner ids and every member-facing message are options.
 
-Status: 0.8.0. The API may still change before 1.0; the
+Status: 0.9.0. The API may still change before 1.0; the
 [changelog](./CHANGELOG.md) says when it does. MIT licensed.
 
 ## Install
@@ -84,7 +87,7 @@ or in `package.json`:
 ```json
 "dependencies": {
   "discord.js": "^14.28.1",
-  "mythicalpluginmk3": "^0.8.0"
+  "mythicalpluginmk3": "^0.9.0"
 }
 ```
 
