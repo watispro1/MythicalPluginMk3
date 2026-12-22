@@ -2,7 +2,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle } from "discord.js";
-import { DefinitionError, createFramework, createScheduler, definePlugin, MemoryConfigStore } from "../src";
+import { DefinitionError, createFramework, definePlugin, MemoryConfigStore } from "../src";
+import { createScheduler } from "../src/scheduler";
 import { TEST_IDS, createTestClock, createTestHarness, customIdInReply, snapshotPayloads } from "../src/testing";
 import type { FrameworkLogger } from "../src";
 

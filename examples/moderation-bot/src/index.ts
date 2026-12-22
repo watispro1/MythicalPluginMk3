@@ -1,12 +1,12 @@
 import { Client, Events, GatewayIntentBits } from "discord.js";
 import {
   MemoryConfigStore,
-  createConcurrencyLimiter,
   createFramework,
   defineCommand,
   definePlugin,
   field,
 } from "mythicalpluginmk3";
+import { createConcurrencyLimiter } from "mythicalpluginmk3/scheduler";
 
 const modLimiter = createConcurrencyLimiter(2);
 

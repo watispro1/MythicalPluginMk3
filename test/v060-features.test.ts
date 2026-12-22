@@ -12,7 +12,6 @@ import {
   MAX_MESSAGE_CONTEXT_MENUS,
   MAX_USER_CONTEXT_MENUS,
   MemoryConfigStore,
-  confirmButtons,
   createFramework,
   defineContextMenu,
   defineEventKey,
@@ -20,11 +19,10 @@ import {
   defineServiceKey,
   diffCommands,
   formatMetrics,
-  paginateItems,
-  paginationButtons,
   registerCommands,
   syncCommands,
 } from "../src";
+import { confirmButtons, paginateItems, paginationButtons } from "../src/ui";
 import { TEST_IDS, createTestHarness } from "../src/testing";
 
 test("inter-plugin services: provides(), ctx.service(), requireService(), and hot reload refresh", async () => {

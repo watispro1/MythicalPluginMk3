@@ -3,11 +3,10 @@ import {
   MemoryConfigStore,
   attachGuildLifecycle,
   createFramework,
-  createScheduler,
   defineCommand,
   definePlugin,
-  isPrimaryShard,
 } from "mythicalpluginmk3";
+import { createScheduler } from "mythicalpluginmk3/scheduler";
 
 const scheduler = createScheduler();
 
@@ -41,7 +40,7 @@ export function createUtilitySchedulerBot() {
   framework.attach(client, { interactions: true });
   attachGuildLifecycle(client, framework, {
     onGuildJoin(guild) {
-      if (isPrimaryShard(client)) {
+      if (!client.shard || client.shard.ids.includes(0)) {
         framework.options.logger.info(`Joined guild ${guild.id}`);
       }
     },

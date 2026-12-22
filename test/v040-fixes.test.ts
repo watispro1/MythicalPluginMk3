@@ -9,28 +9,21 @@ import {
   DefinitionError,
   FrameworkError,
   LifecycleError,
-  MAX_TIMER_DELAY_MS,
   MemoryConfigStore,
   attachGuildLifecycle,
-  createConcurrencyLimiter,
   createFramework,
-  createScheduler,
-  createTokenBucket,
   defineCommand,
-  defineModal,
   definePlugin,
   field,
   filterChoices,
   memberChoices,
   migrateConfig,
-  pagedSelectMenu,
-  readModalFields,
   safeReply,
   truncateText,
   type Repliable,
-  type ScheduledJobRecord,
-  type SchedulerStore,
 } from "../src";
+import { defineModal, pagedSelectMenu, readModalFields } from "../src/ui";
+import { MAX_TIMER_DELAY_MS, createConcurrencyLimiter, createScheduler, createTokenBucket, type ScheduledJobRecord, type SchedulerStore } from "../src/scheduler";
 import { GUILD, fakeAutocomplete, fakeCommand, recordingLogger } from "./fakes";
 
 const flush = () => new Promise<void>((r) => setImmediate(r));

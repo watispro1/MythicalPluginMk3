@@ -1,6 +1,6 @@
 {
   "name": "mythicalpluginmk3",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "description": "A plugin framework for discord.js bots: typed plugins with per-guild config, dependencies with version ranges, hot reload, permission levels, cooldowns, versioned component routing and a test harness.",
   "license": "MIT",
   "author": "Alteric Turner (https://github.com/watispro1)",
@@ -27,11 +27,20 @@
   },
   "typesVersions": {
     "*": {
+      "ui": [
+        "dist/ui.d.ts"
+      ],
+      "scheduler": [
+        "dist/scheduler.d.ts"
+      ],
       "testing": [
         "dist/testing.d.ts"
       ],
       "observability": [
         "dist/observability.d.ts"
+      ],
+      "storage/mongo": [
+        "dist/storage/mongo.d.ts"
       ],
       "storage/postgres": [
         "dist/storage/postgres.d.ts"
@@ -55,6 +64,26 @@
         "default": "./dist/index.js"
       }
     },
+    "./ui": {
+      "import": {
+        "types": "./dist/ui.d.mts",
+        "default": "./dist/ui.mjs"
+      },
+      "require": {
+        "types": "./dist/ui.d.ts",
+        "default": "./dist/ui.js"
+      }
+    },
+    "./scheduler": {
+      "import": {
+        "types": "./dist/scheduler.d.mts",
+        "default": "./dist/scheduler.mjs"
+      },
+      "require": {
+        "types": "./dist/scheduler.d.ts",
+        "default": "./dist/scheduler.js"
+      }
+    },
     "./testing": {
       "import": {
         "types": "./dist/testing.d.mts",
@@ -73,6 +102,16 @@
       "require": {
         "types": "./dist/observability.d.ts",
         "default": "./dist/observability.js"
+      }
+    },
+    "./storage/mongo": {
+      "import": {
+        "types": "./dist/storage/mongo.d.mts",
+        "default": "./dist/storage/mongo.mjs"
+      },
+      "require": {
+        "types": "./dist/storage/mongo.d.ts",
+        "default": "./dist/storage/mongo.js"
       }
     },
     "./storage/postgres": {

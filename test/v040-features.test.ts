@@ -9,14 +9,10 @@ import {
   FRAMEWORK_VERSION,
   FrameworkError,
   MAX_SLASH_COMMANDS,
-  MAX_TIMER_DELAY_MS,
   MemoryConfigStore,
   attachGuildLifecycle,
   commandPayloadHash,
-  createConcurrencyLimiter,
   createFramework,
-  createScheduler,
-  createTokenBucket,
   defaultsOf,
   defineCommand,
   definePlugin,
@@ -25,6 +21,7 @@ import {
   registerCommands,
   truncateText,
 } from "../src";
+import { MAX_TIMER_DELAY_MS, createConcurrencyLimiter, createScheduler, createTokenBucket } from "../src/scheduler";
 import { GUILD, ROLE, fakeCommand, recordingLogger } from "./fakes";
 
 const flush = () => new Promise<void>((r) => setImmediate(r));

@@ -1,7 +1,7 @@
 /** 0.5.0 regression tests for fixes outside the plugin lifecycle. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { Scheduler, type ScheduledJobRecord, type SchedulerStore } from "../src";
+import { Scheduler, type ScheduledJobRecord, type SchedulerStore } from "../src/scheduler";
 
 test("cancel() wins over a schedule whose store save was still in flight", async () => {
   const saved = new Map<string, ScheduledJobRecord>();

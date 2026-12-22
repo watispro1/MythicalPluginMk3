@@ -7,24 +7,16 @@ import {
   MemoryConfigStore,
   attachGuildLifecycle,
   channelChoices,
-  createConcurrencyLimiter,
   createFramework,
-  createScheduler,
-  createTokenBucket,
   defineCommand,
-  defineModal,
   definePlugin,
   filterChoices,
-  isPrimaryShard,
   memberChoices,
   migrateConfig,
-  pagedSelectMenu,
-  readModalFields,
   roleChoices,
-  shardInfo,
-  type ScheduledJobRecord,
-  type SchedulerStore,
 } from "../src";
+import { defineModal, pagedSelectMenu, readModalFields } from "../src/ui";
+import { createConcurrencyLimiter, createScheduler, createTokenBucket, type ScheduledJobRecord, type SchedulerStore } from "../src/scheduler";
 
 function mockClient(): Client {
   return new EventEmitter() as unknown as Client;
@@ -145,10 +137,6 @@ test("autocomplete helpers, config migration, sharding, diagnostics, and categor
   assert.equal(migrated.fromVersion, 0);
   assert.equal(migrated.values._schemaVersion, 2);
   assert.equal(migrated.values.mode, "strict");
-
-  const client = mockClient();
-  assert.deepEqual(shardInfo(client), { sharded: false, shardIds: [0], count: 1, primary: true });
-  assert.equal(isPrimaryShard(client), true);
 
   assert.equal(ERROR_CODES.unknownCommand, "unknown_command");
   const mod = definePlugin({

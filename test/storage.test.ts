@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { ConfigService, ConfigValidationError, MemoryConfigStore, MongoConfigStore, field, type MongoConfigCollection } from "../src";
+import { ConfigService, ConfigValidationError, MemoryConfigStore, field } from "../src";
+import { MongoConfigStore, type MongoConfigCollection } from "../src/storage/mongo";
 import { GUILD } from "./fakes";
 
 const schema = { enabled: field.boolean(false), limit: field.number(3, { min: 1, max: 9 }) };

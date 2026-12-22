@@ -1,7 +1,6 @@
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, type ModalSubmitInteraction } from "discord.js";
 import { defineComponent, type ComponentContext, type ComponentDefinition } from "./types";
 import type { ConfigSchema } from "./config/schema";
-import { safeReply, type Repliable } from "./reply";
 import { truncateText } from "./autocomplete";
 
 export interface ModalFieldRule {
@@ -11,9 +10,14 @@ export interface ModalFieldRule {
   readonly maxLength?: number;
 }
 
+export interface ModalContext<S extends ConfigSchema = ConfigSchema> extends Omit<ComponentContext<S>, "interaction"> {
+  readonly interaction: ModalSubmitInteraction;
+  readonly values: Record<string, string>;
+}
+
 export interface ModalDefinition<S extends ConfigSchema = ConfigSchema> extends Omit<ComponentDefinition<S>, "run"> {
   readonly fields?: readonly ModalFieldRule[];
-  run(ctx: ComponentContext<S> & { readonly values: Record<string, string> }): Promise<void> | void;
+  run(ctx: ModalContext<S>): Promise<void> | void;
 }
 
 /** Read and validate modal text inputs against declarative field rules. */
@@ -43,7 +47,7 @@ export function readModalFields(
 }
 
 /** Define a versioned modal submit component with typed field extraction and validation. */
-export function defineModal<S extends ConfigSchema = ConfigSchema>(def: ModalDefinition<S>): ComponentDefinition<S> {
+export function defineModal<S extends ConfigSchema = Record<never, never>>(def: ModalDefinition<S>): ComponentDefinition<S> {
   const rules = def.fields ?? [];
   return defineComponent<S>({
     ...def,
@@ -60,7 +64,7 @@ export function defineModal<S extends ConfigSchema = ConfigSchema>(def: ModalDef
         await ctx.replyPrivately(parsed.errors.join("\n"));
         return;
       }
-      await def.run({ ...ctx, values: parsed.values });
+      await def.run({ ...ctx, interaction, values: parsed.values });
     },
   });
 }
@@ -88,18 +92,6 @@ export function pagedSelectMenu(options: readonly SelectOptionItem[], page = 0, 
     ...(o.description ? { description: truncateText(o.description, 100) } : {}),
   }));
   return { page: safePage, totalPages, options: slice };
-}
-
-/** Send an initial ephemeral reply and a follow-up message cleanly without throwing. */
-export async function replyAndFollowUp(
-  interaction: Repliable,
-  initial: string,
-  followUp?: string,
-): Promise<boolean> {
-  const first = await safeReply(interaction, initial);
-  if (!first) return false;
-  if (!followUp) return true;
-  return safeReply(interaction, followUp);
 }
 
 export interface ConfirmButtonsOptions {

@@ -18,7 +18,7 @@ import { dirname, join, relative } from "node:path";
 const root = join(import.meta.dirname, "..");
 const at = process.argv.indexOf("--out");
 const out = at === -1 ? join(root, "dist") : process.argv[at + 1];
-export const ENTRIES = ["index", "testing", "observability", "storage/postgres", "storage/redis", "storage/sqlite"];
+export const ENTRIES = ["index", "ui", "scheduler", "testing", "observability", "storage/mongo", "storage/postgres", "storage/redis", "storage/sqlite"];
 
 rmSync(out, { recursive: true, force: true });
 execFileSync(process.execPath, [join(root, "node_modules", "typescript", "bin", "tsc"), "-p", join(root, "tsconfig.json"), "--outDir", out], { stdio: "inherit" });
