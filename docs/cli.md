@@ -121,9 +121,11 @@ export const reservedCommands = ["help"];
 export const commands = [defineCommand({ name: "ping", description: "Pong", async run(ctx) { await ctx.replyPrivately("pong"); } })];
 ```
 
-A config module can also export `app` (from `defineApp`), `components`,
-`contextMenus` and `events`; standalone exports are collected into the app and
-checked next to the plugins. Or a module can export plugins and handlers
+A config module can also export `app` (from `defineApp`), `messageCommands`,
+`components`, `contextMenus` and `events`; standalone exports are collected
+into the app and checked next to the plugins. A file that exports one handler
+(a command, message command, component, context menu or events map) is checked
+as the app too. Or a module can export plugins and handlers
 directly (named exports, a default export, or an array of plugins):
 
 ```ts

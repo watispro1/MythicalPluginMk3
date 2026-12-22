@@ -28,7 +28,8 @@ export { CooldownTracker, cooldownKey, normalizeCooldown, type Cooldown, type Co
 export { encodeCustomId, parseCustomId, CUSTOM_ID_MAX, type ParsedCustomId } from "./customId";
 export { safeReply, type Repliable } from "./reply";
 export { validatePlugin, validateRegistry } from "./validate";
-export { PluginRegistry, type ContextMenuEntry, type RegistryOptions, type ResolvedCommand } from "./registry";
+export { PluginRegistry, type ContextMenuEntry, type MessageCommandEntry, type RegistryOptions, type ResolvedCommand, type ResolvedMessageCommand } from "./registry";
+export { parseMessageArgs, type ParsedMessageArgs } from "./messageArgs";
 export { orderPlugins, parseDependency, type DependencySpec, type PluginOrder } from "./dependencies";
 export { parseVersion, compareVersions, satisfies, isValidRange, type SemVer } from "./semver";
 export { createScopedLogger } from "./logger";
@@ -97,11 +98,13 @@ export {
   defineCommand,
   defineComponent,
   defineContextMenu,
+  defineMessageCommand,
   defineEvents,
   isPlugin,
   isCommandDefinition,
   isComponentDefinition,
   isContextMenuDefinition,
+  isMessageCommandDefinition,
   isEventsDefinition,
   type Branding,
   type CommandContext,
@@ -116,6 +119,8 @@ export {
   type EventContext,
   type FrameworkLogger,
   type LifecycleContext,
+  type MessageCommandContext,
+  type MessageCommandDefinition,
   type Meta,
   type Plugin,
   type PluginDefinition,

@@ -11,6 +11,7 @@ export const {
   mockButton,
   mockCommand,
   mockContextMenu,
+  mockMessage,
   mockModal,
   mockSelect,
   recordingLogger,

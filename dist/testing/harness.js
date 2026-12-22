@@ -70,6 +70,7 @@ async function createTestHarness(options) {
             await framework.idle();
         },
         command: (name, o) => run((0, mocks_1.mockCommand)(name, o), (i) => framework.runCommand(i)),
+        message: (content, o) => run((0, mocks_1.mockMessage)(content, o), (i) => framework.handleMessage(i)),
         userMenu: (name, o) => run((0, mocks_1.mockContextMenu)("user", name, o), (i) => framework.runContextMenu(i)),
         messageMenu: (name, o) => run((0, mocks_1.mockContextMenu)("message", name, o), (i) => framework.runContextMenu(i)),
         press: (customId, o) => run((0, mocks_1.mockButton)(customId, o), (i) => framework.runComponent(i)),
@@ -112,6 +113,7 @@ function createSession(harness, defaults) {
             return last;
         },
         command: (name, o) => track(harness.command(name, merge(o))),
+        message: (content, o) => track(harness.message(content, merge(o))),
         userMenu: (name, o) => track(harness.userMenu(name, merge(o))),
         messageMenu: (name, o) => track(harness.messageMenu(name, merge(o))),
         press: (customId, o) => track(harness.press(customId, merge(o))),

@@ -1,4 +1,4 @@
-import { type CommandDefinition, type ComponentDefinition, type ContextMenuDefinition, type Plugin, type PluginEvents } from "./types";
+import { type CommandDefinition, type ComponentDefinition, type ContextMenuDefinition, type MessageCommandDefinition, type Plugin, type PluginEvents } from "./types";
 import type { ConfigSchema } from "./config/schema";
 /** The plugin name the app uses when `app.name` is not set. */
 export declare const APP_NAME = "app";
@@ -8,6 +8,7 @@ export interface AppDefinition<S extends ConfigSchema = ConfigSchema> {
     /** Config for the app's handlers, typed into their contexts. */
     readonly config?: S;
     readonly commands?: readonly CommandDefinition<S>[];
+    readonly messageCommands?: readonly MessageCommandDefinition<S>[];
     readonly contextMenus?: readonly ContextMenuDefinition<S>[];
     readonly components?: readonly ComponentDefinition<S>[];
     readonly events?: PluginEvents<S>;

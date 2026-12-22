@@ -40,6 +40,33 @@ function useCooldown(rt: ContextRuntime, plugin: Plugin, key: string, ms: number
   return rt.cooldowns.reserve(`${plugin.name}#${key}`, ms, rt.options.now());
 }
 
+/** The fields commands, context menus, components and message commands share. */
+export function baseContext(
+  rt: ContextRuntime,
+  plugin: Plugin,
+  ids: { readonly guildId: string | null; readonly userId: string },
+  pass: GatePass,
+  replyPrivately: (content: string) => Promise<boolean>,
+) {
+  return {
+    plugin: plugin.name,
+    guildId: ids.guildId,
+    userId: ids.userId,
+    config: pass.config.values,
+    configIssues: pass.config.issues,
+    level: pass.level,
+    branding: rt.options.branding,
+    premium: premiumAccess(rt, ids.guildId),
+    log: rt.pluginLogger(plugin.name),
+    customId: (handler: string, ...args: string[]) => rt.customId(plugin.name, handler, ...args),
+    replyPrivately,
+    useCooldown: (key: string, ms: number) => useCooldown(rt, plugin, key, ms),
+    service: <T = unknown>(key: ServiceKey<T> | string) => rt.service(key),
+    requireService: <T = unknown>(key: ServiceKey<T> | string) => rt.requireService(key),
+    emitEvent: <T>(key: EventKey<T> | string, payload: T) => rt.emitEvent(key, payload),
+  };
+}
+
 /** The fields commands, context menus and components share. */
 export function interactionContext(
   rt: ContextRuntime,
@@ -47,23 +74,7 @@ export function interactionContext(
   interaction: ComponentInteraction | ChatInputCommandInteraction | ContextMenuCommandInteraction,
   pass: GatePass,
 ) {
-  return {
-    plugin: plugin.name,
-    guildId: interaction.guildId,
-    userId: interaction.user.id,
-    config: pass.config.values,
-    configIssues: pass.config.issues,
-    level: pass.level,
-    branding: rt.options.branding,
-    premium: premiumAccess(rt, interaction.guildId),
-    log: rt.pluginLogger(plugin.name),
-    customId: (handler: string, ...args: string[]) => rt.customId(plugin.name, handler, ...args),
-    replyPrivately: (content: string) => safeReply(interaction, content),
-    useCooldown: (key: string, ms: number) => useCooldown(rt, plugin, key, ms),
-    service: <T = unknown>(key: ServiceKey<T> | string) => rt.service(key),
-    requireService: <T = unknown>(key: ServiceKey<T> | string) => rt.requireService(key),
-    emitEvent: <T>(key: EventKey<T> | string, payload: T) => rt.emitEvent(key, payload),
-  };
+  return baseContext(rt, plugin, { guildId: interaction.guildId, userId: interaction.user.id }, pass, (content) => safeReply(interaction, content));
 }
 
 export function lifecycleContext(rt: ContextRuntime, plugin: Plugin): LifecycleContext {

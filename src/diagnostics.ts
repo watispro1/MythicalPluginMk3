@@ -18,6 +18,8 @@ export interface FrameworkDiagnostics {
   readonly plugins: readonly string[];
   readonly disabledPlugins: readonly string[];
   readonly commandCount: number;
+  /** Text (prefix) commands across all plugins and the app. */
+  readonly messageCommandCount: number;
   /** Plugins that are on bot-wide. */
   readonly enabledPlugins: readonly string[];
   readonly componentCount: number;
@@ -46,6 +48,7 @@ export function buildDiagnostics(input: {
     plugins: input.registry.plugins.map((p) => p.name),
     disabledPlugins: [...input.disabled],
     commandCount: input.registry.allCommands().length,
+    messageCommandCount: input.registry.allMessageCommands().length,
     enabledPlugins: input.registry.plugins.filter((p) => !input.disabled.has(p.name)).map((p) => p.name),
     componentCount: input.registry.allComponents().length,
     configCacheSize: input.configCacheSize ?? 0,

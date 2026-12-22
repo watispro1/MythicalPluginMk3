@@ -5,6 +5,7 @@ import type {
   ContextMenuCommandBuilder,
   ContextMenuCommandInteraction,
   Interaction,
+  Message,
   RESTPostAPIChatInputApplicationCommandsJSONBody,
   RESTPostAPIContextMenuApplicationCommandsJSONBody,
   SlashCommandBuilder,
@@ -23,7 +24,7 @@ import type { ConfigSchema } from "../config/schema";
 import type { ComponentInteraction, ContextMenuKind, FrameworkLogger, Plugin } from "../types";
 import type { GateRuntime } from "./gates";
 import { lifecycleContext } from "./contexts";
-import { dispatchAutocomplete, dispatchCommand, dispatchComponent, dispatchContextMenu, type DispatchRuntime } from "./dispatch";
+import { dispatchAutocomplete, dispatchCommand, dispatchComponent, dispatchContextMenu, dispatchMessage, handleMessage as handleMessageWithReply, type DispatchRuntime } from "./dispatch";
 import { changedKeys } from "./lifecycle";
 import { PluginHost, type HostRuntime, type HotSwapResult, type PluginStatus } from "./host";
 import { buildHealth, type FrameworkHealth } from "./health";
@@ -265,11 +266,18 @@ export class Framework implements GateRuntime {
   /** Answer an autocomplete request for a plugin command (members below required level get no choices). */
   autocomplete(interaction: AutocompleteInteraction): Promise<boolean> { return dispatchAutocomplete(this.dispatcher(), interaction); }
 
-  /** Listen on a client: events of enabled plugins always, and interactions too unless the host routes them itself. */
-  attach(client: Client, options: { interactions?: boolean } = {}): void {
+  /** Run a text (prefix) command on a message. Returns false when the message is not one of this framework's commands. */
+  runMessage(message: Message): Promise<boolean> { return dispatchMessage(this.dispatcher(), message); }
+
+  /** runMessage with the framework's own error reply. */
+  handleMessage(message: Message): Promise<boolean> { return handleMessageWithReply(this.dispatcher(), message); }
+
+  /** Listen on a client: events of enabled plugins always, and interactions and/or text commands when asked. */
+  attach(client: Client, options: { interactions?: boolean; messages?: boolean } = {}): void {
     if (this.host.attached) throw new FrameworkError("already_attached", "attach() was already called; call unload() first");
     this.host.attachAll(client);
     if (options.interactions) this.host.scopes.bindRaw(client, "interactionCreate", (interaction: unknown) => void this.onInteraction(interaction as Interaction));
+    if (options.messages) this.host.scopes.bindRaw(client, "messageCreate", (message: unknown) => void this.handleMessage(message as Message));
   }
 
   /** Run onLoad for every plugin not loaded yet, dependencies first; retries failed plugins and throws LifecycleError on failures. */

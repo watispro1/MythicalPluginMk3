@@ -1,4 +1,4 @@
-import type { AnySelectMenuInteraction, AutocompleteInteraction, ButtonInteraction, ChatInputCommandInteraction, Client, ClientEvents, ContextMenuCommandInteraction, LocalizationMap, ModalSubmitInteraction, PermissionResolvable, SlashCommandBuilder, SlashCommandOptionsOnlyBuilder, SlashCommandSubcommandBuilder } from "discord.js";
+import type { AnySelectMenuInteraction, AutocompleteInteraction, ButtonInteraction, ChatInputCommandInteraction, Client, ClientEvents, ContextMenuCommandInteraction, LocalizationMap, Message, ModalSubmitInteraction, PermissionResolvable, SlashCommandBuilder, SlashCommandOptionsOnlyBuilder, SlashCommandSubcommandBuilder } from "discord.js";
 import type { ConfigOf, ConfigSchema } from "./config/schema";
 import type { Issue } from "./errors";
 import type { CooldownInput } from "./cooldowns";
@@ -66,6 +66,14 @@ export interface ContextMenuContext<S extends ConfigSchema = ConfigSchema> exten
     readonly kind: ContextMenuKind;
     readonly commandName: string;
 }
+export interface MessageCommandContext<S extends ConfigSchema = ConfigSchema> extends BaseContext<S> {
+    readonly message: Message;
+    readonly commandName: string;
+    readonly matchedName: string;
+    readonly prefix: string;
+    readonly args: readonly string[];
+    readonly rawArgs: string;
+}
 export interface ComponentContext<S extends ConfigSchema = ConfigSchema> extends BaseContext<S> {
     readonly interaction: ComponentInteraction;
     readonly args: readonly string[];
@@ -116,7 +124,7 @@ export interface LifecycleContext<S extends ConfigSchema = ConfigSchema> {
 }
 /** Where a plugin's handler failed, for its onError hook. */
 export interface PluginErrorInfo {
-    /** "command /ping", "component greet/again", "event guildCreate", "listener messageCreate", "timer", "cleanup". */
+    /** "command /ping", "messageCommand !ping", "component greet/again", "event guildCreate", "listener messageCreate", "timer", "cleanup". */
     readonly where: string;
 }
 /** What onConfigChange receives after a guild's config for the plugin was saved. */
@@ -179,6 +187,16 @@ export interface CommandDefinition<S extends ConfigSchema = ConfigSchema> extend
         readonly config: ConfigOf<S>;
     }): Promise<void>;
 }
+export interface MessageCommandDefinition<S extends ConfigSchema = ConfigSchema> extends Gated {
+    readonly name: string;
+    readonly aliases?: readonly string[];
+    readonly description?: string;
+    readonly usage?: string;
+    readonly guildOnly?: boolean;
+    readonly botPermissions?: readonly PermissionResolvable[];
+    readonly meta?: Meta;
+    run(ctx: MessageCommandContext<S>): Promise<void>;
+}
 export interface ContextMenuDefinition<S extends ConfigSchema = ConfigSchema> extends Gated {
     /** Display name in Discord's right-click menu (1-32 characters). */
     readonly name: string;
@@ -212,6 +230,7 @@ export interface PluginDefinition<S extends ConfigSchema = ConfigSchema> {
     readonly description?: string;
     readonly config?: S;
     readonly commands?: readonly CommandDefinition<S>[];
+    readonly messageCommands?: readonly MessageCommandDefinition<S>[];
     readonly contextMenus?: readonly ContextMenuDefinition<S>[];
     readonly components?: readonly ComponentDefinition<S>[];
     readonly events?: PluginEvents<S>;
@@ -247,8 +266,8 @@ export interface PluginDefinition<S extends ConfigSchema = ConfigSchema> {
      */
     validateConfig?(values: ConfigOf<S>): string | readonly Issue[] | null | undefined | void;
     /**
-     * Called when one of this plugin's commands, components, events, scoped
-     * listeners or timers fails. The framework still logs the error and answers
+     * Called when one of this plugin's commands, message commands, components,
+     * events, scoped listeners or timers fails. The framework still logs the error and answers
      * the member; errors thrown here are logged and otherwise ignored.
      */
     onError?(ctx: LifecycleContext<S>, error: unknown, info: PluginErrorInfo): Promise<void> | void;
@@ -267,10 +286,13 @@ export declare function definePlugin<const S extends ConfigSchema = Record<never
 export declare function defineCommand<S extends ConfigSchema = Record<never, never>>(definition: CommandDefinition<S>): CommandDefinition<S>;
 export declare function defineComponent<S extends ConfigSchema = Record<never, never>>(definition: ComponentDefinition<S>): ComponentDefinition<S>;
 export declare function defineContextMenu<S extends ConfigSchema = Record<never, never>>(definition: ContextMenuDefinition<S>): ContextMenuDefinition<S>;
+/** Tags a text (prefix) command for `plugins`, `app: { messageCommands }` and `mythical validate`. */
+export declare function defineMessageCommand<S extends ConfigSchema = Record<never, never>>(definition: MessageCommandDefinition<S>): MessageCommandDefinition<S>;
 /** Tags a map of client event handlers for `createFramework({ app: { events } })` and `mythical validate`. */
 export declare function defineEvents<S extends ConfigSchema = ConfigSchema>(events: PluginEvents<S>): PluginEvents<S>;
 export declare function isCommandDefinition(value: unknown): value is CommandDefinition;
 export declare function isComponentDefinition(value: unknown): value is ComponentDefinition;
 export declare function isContextMenuDefinition(value: unknown): value is ContextMenuDefinition;
+export declare function isMessageCommandDefinition(value: unknown): value is MessageCommandDefinition;
 export declare function isEventsDefinition(value: unknown): value is PluginEvents;
 export {};

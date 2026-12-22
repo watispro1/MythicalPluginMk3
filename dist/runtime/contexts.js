@@ -1,5 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
+exports.baseContext = baseContext;
 exports.interactionContext = interactionContext;
 exports.lifecycleContext = lifecycleContext;
 exports.eventContext = eventContext;
@@ -18,25 +19,29 @@ function useCooldown(rt, plugin, key, ms) {
         throw new TypeError("useCooldown needs a duration in milliseconds, 0 or more");
     return rt.cooldowns.reserve(`${plugin.name}#${key}`, ms, rt.options.now());
 }
-/** The fields commands, context menus and components share. */
-function interactionContext(rt, plugin, interaction, pass) {
+/** The fields commands, context menus, components and message commands share. */
+function baseContext(rt, plugin, ids, pass, replyPrivately) {
     return {
         plugin: plugin.name,
-        guildId: interaction.guildId,
-        userId: interaction.user.id,
+        guildId: ids.guildId,
+        userId: ids.userId,
         config: pass.config.values,
         configIssues: pass.config.issues,
         level: pass.level,
         branding: rt.options.branding,
-        premium: premiumAccess(rt, interaction.guildId),
+        premium: premiumAccess(rt, ids.guildId),
         log: rt.pluginLogger(plugin.name),
         customId: (handler, ...args) => rt.customId(plugin.name, handler, ...args),
-        replyPrivately: (content) => (0, reply_1.safeReply)(interaction, content),
+        replyPrivately,
         useCooldown: (key, ms) => useCooldown(rt, plugin, key, ms),
         service: (key) => rt.service(key),
         requireService: (key) => rt.requireService(key),
         emitEvent: (key, payload) => rt.emitEvent(key, payload),
     };
+}
+/** The fields commands, context menus and components share. */
+function interactionContext(rt, plugin, interaction, pass) {
+    return baseContext(rt, plugin, { guildId: interaction.guildId, userId: interaction.user.id }, pass, (content) => (0, reply_1.safeReply)(interaction, content));
 }
 function lifecycleContext(rt, plugin) {
     return {

@@ -269,6 +269,7 @@ function api() {
 const README_SECTIONS = [
   ["Contexts", "contexts", 3],
   ["Commands without a plugin", "app", 2],
+  ["Text (prefix) commands", "prefix", 2],
   ["Config", "config", 2],
   ["Permissions", "permissions", 2],
   ["Components and customIds", "components", 2],

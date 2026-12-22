@@ -6,7 +6,7 @@
  */
 import { DefinitionError } from "./errors";
 import { FRAMEWORK_NAME } from "./meta";
-import { definePlugin, isPlugin, type CommandDefinition, type ComponentDefinition, type ContextMenuDefinition, type Plugin, type PluginEvents } from "./types";
+import { definePlugin, isPlugin, type CommandDefinition, type ComponentDefinition, type ContextMenuDefinition, type MessageCommandDefinition, type Plugin, type PluginEvents } from "./types";
 import type { ConfigSchema } from "./config/schema";
 
 /** The plugin name the app uses when `app.name` is not set. */
@@ -20,6 +20,7 @@ export interface AppDefinition<S extends ConfigSchema = ConfigSchema> {
   /** Config for the app's handlers, typed into their contexts. */
   readonly config?: S;
   readonly commands?: readonly CommandDefinition<S>[];
+  readonly messageCommands?: readonly MessageCommandDefinition<S>[];
   readonly contextMenus?: readonly ContextMenuDefinition<S>[];
   readonly components?: readonly ComponentDefinition<S>[];
   readonly events?: PluginEvents<S>;
@@ -42,6 +43,7 @@ export function appToPlugin(app: AppDefinition): Plugin {
     name: app.name ?? APP_NAME,
     config: app.config,
     commands: app.commands,
+    messageCommands: app.messageCommands,
     contextMenus: app.contextMenus,
     components: app.components,
     events: app.events,
@@ -55,7 +57,7 @@ export function appToPlugin(app: AppDefinition): Plugin {
 export function buildAppPlugin(app: AppDefinition | undefined, plugins: readonly unknown[]): Plugin | null {
   if (app === undefined) return null;
   if (typeof app !== "object" || app === null || Array.isArray(app)) {
-    throw new DefinitionError("Framework options are invalid", [{ path: "app", message: "must be an object of commands, components, contextMenus, events and config" }]);
+    throw new DefinitionError("Framework options are invalid", [{ path: "app", message: "must be an object of commands, messageCommands, components, contextMenus, events and config" }]);
   }
   if (Object.keys(app).length === 0) return null;
   const plugin = appToPlugin(app);

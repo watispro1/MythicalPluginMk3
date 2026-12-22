@@ -23,6 +23,27 @@ export interface ContextRuntime {
     onPluginEvent<T>(plugin: Plugin, key: EventKey<T> | string, handler: PluginEventHandler<T>): () => void;
     readonly scopes: Scopes;
 }
+/** The fields commands, context menus, components and message commands share. */
+export declare function baseContext(rt: ContextRuntime, plugin: Plugin, ids: {
+    readonly guildId: string | null;
+    readonly userId: string;
+}, pass: GatePass, replyPrivately: (content: string) => Promise<boolean>): {
+    plugin: string;
+    guildId: string | null;
+    userId: string;
+    config: import("..").ConfigOf<Readonly<Record<string, import("..").Field<unknown>>>>;
+    configIssues: readonly import("..").Issue[];
+    level: number;
+    branding: import("..").Branding;
+    premium: PremiumAccess;
+    log: FrameworkLogger;
+    customId: (handler: string, ...args: string[]) => string;
+    replyPrivately: (content: string) => Promise<boolean>;
+    useCooldown: (key: string, ms: number) => number | null;
+    service: <T = unknown>(key: ServiceKey<T> | string) => T | undefined;
+    requireService: <T = unknown>(key: ServiceKey<T> | string) => T;
+    emitEvent: <T>(key: EventKey<T> | string, payload: T) => Promise<number>;
+};
 /** The fields commands, context menus and components share. */
 export declare function interactionContext(rt: ContextRuntime, plugin: Plugin, interaction: ComponentInteraction | ChatInputCommandInteraction | ContextMenuCommandInteraction, pass: GatePass): {
     plugin: string;

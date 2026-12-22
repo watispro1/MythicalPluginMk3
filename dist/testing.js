@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.recordingLogger = exports.createTestHarness = exports.snapshotPayloads = exports.customIdInReply = exports.createTestClock = exports.mockSelect = exports.mockModal = exports.mockContextMenu = exports.mockCommand = exports.mockButton = exports.mockAutocomplete = exports.MockClient = exports.TEST_IDS = void 0;
+exports.recordingLogger = exports.createTestHarness = exports.snapshotPayloads = exports.customIdInReply = exports.createTestClock = exports.mockSelect = exports.mockModal = exports.mockMessage = exports.mockContextMenu = exports.mockCommand = exports.mockButton = exports.mockAutocomplete = exports.MockClient = exports.TEST_IDS = void 0;
 /**
  * Test helpers for plugin authors, from the "/testing" subpath: a mock
  * client, mock interactions that record every reply, a virtual clock, and a
@@ -24,6 +24,7 @@ Object.defineProperty(exports, "mockAutocomplete", { enumerable: true, get: func
 Object.defineProperty(exports, "mockButton", { enumerable: true, get: function () { return mocks_1.mockButton; } });
 Object.defineProperty(exports, "mockCommand", { enumerable: true, get: function () { return mocks_1.mockCommand; } });
 Object.defineProperty(exports, "mockContextMenu", { enumerable: true, get: function () { return mocks_1.mockContextMenu; } });
+Object.defineProperty(exports, "mockMessage", { enumerable: true, get: function () { return mocks_1.mockMessage; } });
 Object.defineProperty(exports, "mockModal", { enumerable: true, get: function () { return mocks_1.mockModal; } });
 Object.defineProperty(exports, "mockSelect", { enumerable: true, get: function () { return mocks_1.mockSelect; } });
 var clock_1 = require("./testing/clock");

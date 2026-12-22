@@ -14,6 +14,8 @@ class PluginRegistry {
     plugins;
     byName = new Map();
     commands = new Map();
+    messageCommands = new Map();
+    messageLookup = new Map();
     contextMenus = new Map();
     components = new Map();
     constructor(plugins, options = {}) {
@@ -28,6 +30,12 @@ class PluginRegistry {
             this.byName.set(plugin.name, plugin);
             for (const command of plugin.definition.commands ?? [])
                 this.commands.set(command.name, { plugin, command });
+            for (const command of plugin.definition.messageCommands ?? []) {
+                const entry = { plugin, command };
+                this.messageCommands.set(command.name, entry);
+                for (const name of [command.name, ...(command.aliases ?? [])])
+                    this.messageLookup.set(name, entry);
+            }
             for (const contextMenu of plugin.definition.contextMenus ?? []) {
                 this.contextMenus.set(`${contextMenu.kind}:${contextMenu.name}`, { plugin, contextMenu });
             }
@@ -64,6 +72,22 @@ class PluginRegistry {
     resolve(name, subcommand, group = null) {
         const entry = this.commands.get(name);
         return entry ? resolveEntry(entry, subcommand, group) : null;
+    }
+    /** A message command by its real name (not an alias). */
+    messageCommand(name) {
+        return this.messageCommands.get(name);
+    }
+    allMessageCommands() {
+        return [...this.messageCommands.values()];
+    }
+    /** Look up a message command by name or alias, case-insensitively; `matchedName` keeps the typed case. */
+    resolveMessageCommand(name) {
+        if (typeof name !== "string")
+            return null;
+        const entry = this.messageLookup.get(name.toLowerCase());
+        if (!entry)
+            return null;
+        return { ...entry, matchedName: name, path: `message ${entry.command.name}` };
     }
     contextMenu(kind, name) {
         return this.contextMenus.get(`${kind}:${name}`);

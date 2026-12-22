@@ -226,13 +226,19 @@ class Framework {
     }
     /** Answer an autocomplete request for a plugin command (members below required level get no choices). */
     autocomplete(interaction) { return (0, dispatch_1.dispatchAutocomplete)(this.dispatcher(), interaction); }
-    /** Listen on a client: events of enabled plugins always, and interactions too unless the host routes them itself. */
+    /** Run a text (prefix) command on a message. Returns false when the message is not one of this framework's commands. */
+    runMessage(message) { return (0, dispatch_1.dispatchMessage)(this.dispatcher(), message); }
+    /** runMessage with the framework's own error reply. */
+    handleMessage(message) { return (0, dispatch_1.handleMessage)(this.dispatcher(), message); }
+    /** Listen on a client: events of enabled plugins always, and interactions and/or text commands when asked. */
     attach(client, options = {}) {
         if (this.host.attached)
             throw new errors_1.FrameworkError("already_attached", "attach() was already called; call unload() first");
         this.host.attachAll(client);
         if (options.interactions)
             this.host.scopes.bindRaw(client, "interactionCreate", (interaction) => void this.onInteraction(interaction));
+        if (options.messages)
+            this.host.scopes.bindRaw(client, "messageCreate", (message) => void this.handleMessage(message));
     }
     /** Run onLoad for every plugin not loaded yet, dependencies first; retries failed plugins and throws LifecycleError on failures. */
     load() { return this.host.load(); }

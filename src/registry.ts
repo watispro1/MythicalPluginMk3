@@ -5,6 +5,7 @@ import type {
   CommandDefinition,
   ComponentDefinition,
   ContextMenuDefinition,
+  MessageCommandDefinition,
   ContextMenuKind,
   Plugin,
   SubcommandDefinition,
@@ -24,6 +25,18 @@ export interface ContextMenuEntry {
 export interface ComponentEntry {
   readonly plugin: Plugin;
   readonly component: ComponentDefinition;
+}
+
+export interface MessageCommandEntry {
+  readonly plugin: Plugin;
+  readonly command: MessageCommandDefinition;
+}
+
+/** A message command lookup, with the canonical name and the alias or name the member typed. */
+export interface ResolvedMessageCommand extends MessageCommandEntry {
+  readonly matchedName: string;
+  /** Path for overrides, cooldowns and metrics: "message ping". */
+  readonly path: string;
 }
 
 /** What actually runs for an invocation: the command, optional group, and subcommand when there is one. */
@@ -50,6 +63,8 @@ export class PluginRegistry {
   readonly plugins: readonly Plugin[];
   private readonly byName = new Map<string, Plugin>();
   private readonly commands = new Map<string, CommandEntry>();
+  private readonly messageCommands = new Map<string, MessageCommandEntry>();
+  private readonly messageLookup = new Map<string, MessageCommandEntry>();
   private readonly contextMenus = new Map<string, ContextMenuEntry>();
   private readonly components = new Map<string, ComponentEntry>();
 
@@ -63,6 +78,11 @@ export class PluginRegistry {
     for (const plugin of this.plugins) {
       this.byName.set(plugin.name, plugin);
       for (const command of plugin.definition.commands ?? []) this.commands.set(command.name, { plugin, command });
+      for (const command of plugin.definition.messageCommands ?? []) {
+        const entry: MessageCommandEntry = { plugin, command };
+        this.messageCommands.set(command.name, entry);
+        for (const name of [command.name, ...(command.aliases ?? [])]) this.messageLookup.set(name, entry);
+      }
       for (const contextMenu of plugin.definition.contextMenus ?? []) {
         this.contextMenus.set(`${contextMenu.kind}:${contextMenu.name}`, { plugin, contextMenu });
       }
@@ -107,6 +127,23 @@ export class PluginRegistry {
   resolve(name: string, subcommand: string | null, group: string | null = null): ResolvedCommand | null {
     const entry = this.commands.get(name);
     return entry ? resolveEntry(entry, subcommand, group) : null;
+  }
+
+  /** A message command by its real name (not an alias). */
+  messageCommand(name: string): MessageCommandEntry | undefined {
+    return this.messageCommands.get(name);
+  }
+
+  allMessageCommands(): MessageCommandEntry[] {
+    return [...this.messageCommands.values()];
+  }
+
+  /** Look up a message command by name or alias, case-insensitively; `matchedName` keeps the typed case. */
+  resolveMessageCommand(name: string): ResolvedMessageCommand | null {
+    if (typeof name !== "string") return null;
+    const entry = this.messageLookup.get(name.toLowerCase());
+    if (!entry) return null;
+    return { ...entry, matchedName: name, path: `message ${entry.command.name}` };
   }
 
   contextMenu(kind: ContextMenuKind, name: string): ContextMenuEntry | undefined {

@@ -1,4 +1,4 @@
-import type { AutocompleteInteraction, ChatInputCommandInteraction, Client, ContextMenuCommandBuilder, ContextMenuCommandInteraction, RESTPostAPIChatInputApplicationCommandsJSONBody, RESTPostAPIContextMenuApplicationCommandsJSONBody, SlashCommandBuilder } from "discord.js";
+import type { AutocompleteInteraction, ChatInputCommandInteraction, Client, ContextMenuCommandBuilder, ContextMenuCommandInteraction, Message, RESTPostAPIChatInputApplicationCommandsJSONBody, RESTPostAPIContextMenuApplicationCommandsJSONBody, SlashCommandBuilder } from "discord.js";
 import { CooldownTracker } from "../cooldowns.mjs";
 import { type FrameworkDiagnostics } from "../diagnostics.mjs";
 import { type PermissionOverrides } from "../permissions.mjs";
@@ -93,9 +93,14 @@ export declare class Framework implements GateRuntime {
     handleComponent(interaction: ComponentInteraction): Promise<boolean>;
     /** Answer an autocomplete request for a plugin command (members below required level get no choices). */
     autocomplete(interaction: AutocompleteInteraction): Promise<boolean>;
-    /** Listen on a client: events of enabled plugins always, and interactions too unless the host routes them itself. */
+    /** Run a text (prefix) command on a message. Returns false when the message is not one of this framework's commands. */
+    runMessage(message: Message): Promise<boolean>;
+    /** runMessage with the framework's own error reply. */
+    handleMessage(message: Message): Promise<boolean>;
+    /** Listen on a client: events of enabled plugins always, and interactions and/or text commands when asked. */
     attach(client: Client, options?: {
         interactions?: boolean;
+        messages?: boolean;
     }): void;
     /** Run onLoad for every plugin not loaded yet, dependencies first; retries failed plugins and throws LifecycleError on failures. */
     load(): Promise<void>;
