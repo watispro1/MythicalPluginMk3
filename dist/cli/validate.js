@@ -5,12 +5,13 @@ exports.pluginsFromModule = pluginsFromModule;
 exports.loadModule = loadModule;
 exports.validatePlugins = validatePlugins;
 exports.formatValidateResult = formatValidateResult;
-/** `mythical validate`: load plugin, app and handler modules and check every definition without a client. */
+/** CLI `validate`: load plugin, app and handler modules and check every definition without a client. */
 const node_fs_1 = require("node:fs");
 const node_path_1 = require("node:path");
 const node_url_1 = require("node:url");
 const errors_1 = require("../errors");
 const app_1 = require("../app");
+const meta_1 = require("../meta");
 const types_1 = require("../types");
 const validate_1 = require("../validate");
 // Keep a native dynamic import in the CommonJS build so .mjs and .ts modules
@@ -118,7 +119,7 @@ async function loadModule(file, cwd) {
     }
 }
 /** The default config names, in the order they are tried. */
-exports.CONFIG_NAMES = ["mythical.config.ts", "mythical.config.js", "mythical.config.mjs", "mythical.config.cjs"];
+exports.CONFIG_NAMES = [`${meta_1.FRAMEWORK_NAME}.config.ts`, `${meta_1.FRAMEWORK_NAME}.config.js`, `${meta_1.FRAMEWORK_NAME}.config.mjs`, `${meta_1.FRAMEWORK_NAME}.config.cjs`];
 /** Combines app pieces from several files into one app definition. Null when there are none. */
 function mergeApps(pieces) {
     if (!pieces.length)
@@ -143,7 +144,7 @@ function mergeApps(pieces) {
 async function validatePlugins(options) {
     const paths = options.paths.length ? [...options.paths] : exports.CONFIG_NAMES.filter((name) => (0, node_fs_1.existsSync)((0, node_path_1.resolve)(options.cwd, name))).slice(0, 1);
     if (!paths.length) {
-        return { ok: false, plugins: [], issues: [], loadErrors: [`no plugin files given and no mythical.config.ts/.js/.mjs/.cjs found in ${options.cwd}`] };
+        return { ok: false, plugins: [], issues: [], loadErrors: [`no plugin files given and no ${meta_1.FRAMEWORK_NAME}.config.ts/.js/.mjs/.cjs found in ${options.cwd}`] };
     }
     const plugins = [];
     const appPieces = [];

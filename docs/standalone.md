@@ -7,7 +7,7 @@ The framework also works without plugins. Pass `commands`, `contextMenus`,
 `createFramework` or `createTestHarness`:
 
 ```ts
-import { createFramework, defineCommand, defineEvents, field, MemoryConfigStore } from "mythicalpluginmk3";
+import { createFramework, defineCommand, defineEvents, field, MemoryConfigStore } from "djs-plugin";
 
 const config = {
   prefix: field.string("!"),
@@ -55,26 +55,26 @@ The app is an internal plugin named `app` (change it with `app.name`):
   work the same as for a plugin.
 
 `defineApp({ name, config, commands, contextMenus, components, events })`
-groups the fields in one object. `mythical validate` recognises it, and so does
+groups the fields in one object. `djs-plugin validate` recognises it, and so does
 a config module that exports `app` or exports `commands`, `components`,
 `contextMenus` or `events` next to `plugins`.
 
 ## CLI helpers
 
-`mythical` writes standalone handler files too:
+`djs-plugin` writes standalone handler files too:
 
 ```bash
-npx mythical create-command ping --test
-npx mythical create-component confirm
-npx mythical create-context-menu inspect-user
-npx mythical create-event guildMemberAdd
+npx djs-plugin create-command ping --test
+npx djs-plugin create-component confirm
+npx djs-plugin create-context-menu inspect-user
+npx djs-plugin create-event guildMemberAdd
 ```
 
 Each command takes `--dir <folder>`, `--esm`, `--cjs`/`--js` and `--test`.
 The generated files export one definition that you pass to `app`:
 
 ```ts
-import { createFramework, MemoryConfigStore } from "mythicalpluginmk3";
+import { createFramework, MemoryConfigStore } from "djs-plugin";
 import { pingCommand } from "./commands/ping";
 
 const framework = createFramework({

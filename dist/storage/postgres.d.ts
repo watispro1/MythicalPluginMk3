@@ -12,7 +12,7 @@ export interface PostgresClient {
     query(text: string, params?: readonly unknown[]): PromiseLike<PostgresQueryResult>;
 }
 export interface PostgresConfigStoreOptions {
-    /** Table name; default "mythical_config". Create it with `ensurePostgresSchema()`. */
+    /** Table name; default "djs_plugin_config". Create it with `ensurePostgresSchema()`. */
     readonly table?: string;
 }
 /**

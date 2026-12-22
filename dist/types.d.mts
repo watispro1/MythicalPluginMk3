@@ -300,7 +300,7 @@ export declare function definePlugin<const S extends ConfigSchema = Record<never
 export declare function defineCommand<S extends ConfigSchema = Record<never, never>>(definition: CommandDefinition<S>): CommandDefinition<S>;
 export declare function defineComponent<S extends ConfigSchema = Record<never, never>>(definition: ComponentDefinition<S>): ComponentDefinition<S>;
 export declare function defineContextMenu<S extends ConfigSchema = Record<never, never>>(definition: ContextMenuDefinition<S>): ContextMenuDefinition<S>;
-/** Tags a map of client event handlers for `createFramework({ app: { events } })` and `mythical validate`. */
+/** Tags a map of client event handlers for `createFramework({ app: { events } })` and the CLI `validate` command. */
 export declare function defineEvents<S extends ConfigSchema = ConfigSchema>(events: PluginEvents<S>): PluginEvents<S>;
 export declare function isCommandDefinition(value: unknown): value is CommandDefinition;
 export declare function isComponentDefinition(value: unknown): value is ComponentDefinition;

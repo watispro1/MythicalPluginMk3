@@ -8,13 +8,13 @@ welcome.
 - For anything bigger than a small fix, open an issue first so we can agree on
   the shape before you write it.
 - Security problems: don't open a public issue. Use the repository's
-  [private vulnerability report](https://github.com/watispro1/MythicalPluginMk3/security/advisories/new).
+  [private vulnerability report](https://github.com/watispro1/djs-plugin/security/advisories/new).
 
 ## Setup
 
 ```bash
-git clone https://github.com/watispro1/MythicalPluginMk3.git
-cd MythicalPluginMk3
+git clone https://github.com/watispro1/djs-plugin.git
+cd djs-plugin
 npm ci
 npm run typecheck && npm run lint && npm test && npm run build
 ```
@@ -35,7 +35,7 @@ Node 22 or newer.
   install straight from git and get the compiled `dist/` from the repository.
   Run `npm run build` and commit the result with your change;
   `npm run check:dist` tells you if you forgot.
-- **Docs site.** The site at <https://watispro1.github.io/MythicalPluginMk3/>
+- **Docs site.** The site at <https://watispro1.github.io/djs-plugin/>
   is static HTML, CSS and JS in `docs/` (no framework, no CDN, no tracking).
   `npm run docs` regenerates its shared head, header and footer, the API
   reference (`api.html`, from `src/index.ts`), the README reference sections,
@@ -68,14 +68,14 @@ Node 22 or newer.
 ## Showcase
 
 Built something with the framework? Open a
-[showcase issue](https://github.com/watispro1/MythicalPluginMk3/issues/new?template=showcase.yml).
+[showcase issue](https://github.com/watispro1/djs-plugin/issues/new?template=showcase.yml).
 The showcase on the site is a neutral community list; the framework itself
 stays bot-neutral, so bot names and links only ever go in the showcase.
 
 ## Releasing (maintainers)
 
 The package is published to npm as
-[`mythicalpluginmk3`](https://www.npmjs.com/package/mythicalpluginmk3).
+[`djs-plugin`](https://www.npmjs.com/package/djs-plugin).
 
 1. Move the changes into a new dated section of `CHANGELOG.md`, bump
    `version` in `package.json` and `package-lock.json`, and update the install
@@ -98,11 +98,11 @@ on Node 24 with the latest npm:
    workflow has `id-token: write`, and npm exchanges GitHub's OIDC token for a
    short-lived publish token. This needs a trusted publisher on npmjs.com
    (package Settings, Trusted Publisher, GitHub Actions) with
-   organisation/user `watispro1`, repository `MythicalPluginMk3`, workflow
+   organisation/user `watispro1`, repository `djs-plugin`, workflow
    filename `publish.yml`, no environment, and `npm publish` allowed. npm
    requires two-factor authentication on the account before it can be set up.
    `repository.url` in `package.json` must stay
-   `git+https://github.com/watispro1/MythicalPluginMk3.git`.
+   `git+https://github.com/watispro1/djs-plugin.git`.
 2. **The `NPM_TOKEN` secret, as a fallback.** When the OIDC publish is refused
    and the repository has an `NPM_TOKEN` secret (an npm automation token, or a
    granular token with publish rights that bypasses 2FA), the workflow

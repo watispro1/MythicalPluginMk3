@@ -15,7 +15,7 @@ from the provider plugin file so dependents import it:
 
 ```ts
 // plugins/economy.ts
-import { definePlugin, defineServiceKey } from "mythicalpluginmk3";
+import { definePlugin, defineServiceKey } from "djs-plugin";
 
 export interface EconomyService {
   balance(userId: string): number;
@@ -42,7 +42,7 @@ or the optional `ctx.service`:
 
 ```ts
 // plugins/shop.ts
-import { definePlugin } from "mythicalpluginmk3";
+import { definePlugin } from "djs-plugin";
 import { ECONOMY } from "./economy";
 
 export const shopPlugin = definePlugin({
@@ -92,7 +92,7 @@ Define a typed event key with `defineEventKey<Payload>(name)`. Emit it with
 
 ```ts
 // plugins/economy.ts
-import { defineEventKey, definePlugin } from "mythicalpluginmk3";
+import { defineEventKey, definePlugin } from "djs-plugin";
 
 export interface BalanceChanged {
   readonly userId: string;
@@ -106,7 +106,7 @@ export const BALANCE_CHANGED = defineEventKey<BalanceChanged>("economy:balance-c
 await ctx.emitEvent(BALANCE_CHANGED, { userId, guildId, delta: amount });
 
 // plugins/audit.ts
-import { definePlugin } from "mythicalpluginmk3";
+import { definePlugin } from "djs-plugin";
 import { BALANCE_CHANGED } from "./economy";
 
 export const auditPlugin = definePlugin({

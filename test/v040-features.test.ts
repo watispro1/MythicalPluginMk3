@@ -219,7 +219,7 @@ test("exportGuildData returns what a guild stored, as saved", async () => {
   await fw.setPluginEnabledIn("quiet", GUILD, false);
   const data = await fw.exportGuildData(GUILD);
   assert.equal(data.guildId, GUILD);
-  assert.deepEqual(data.framework, { name: "mythicalpluginmk3", version: FRAMEWORK_VERSION });
+  assert.deepEqual(data.framework, { name: "djs-plugin", version: FRAMEWORK_VERSION });
   assert.ok(!Number.isNaN(Date.parse(data.exportedAt)));
   assert.deepEqual(data.plugins, { greet: { greeting: "Hello" } }, "quiet never saved config, so it is left out");
   assert.deepEqual((data.permissions as { roles: unknown }).roles, { [ROLE]: 50 });

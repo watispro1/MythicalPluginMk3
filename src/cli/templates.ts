@@ -1,4 +1,4 @@
-/** Files written by `mythical init`: a small TypeScript bot wired to the framework. */
+/** Files written by CLI `init`: a small TypeScript bot wired to the framework. */
 import { FRAMEWORK_NAME, FRAMEWORK_VERSION } from "../meta";
 import { generatePluginSource, type GeneratedFile } from "../pluginTemplate";
 import { generateHandlerSource } from "../handlerTemplate";
@@ -139,7 +139,7 @@ void client.login(token);
 
   const plugin = generatePluginSource({
     name: "example",
-    description: "Example plugin created by mythical init.",
+    description: `Example plugin created by ${FRAMEWORK_NAME} init.`,
     language: "ts",
   });
   const command = generateHandlerSource({ kind: "command", name: "ping", language: "ts" });

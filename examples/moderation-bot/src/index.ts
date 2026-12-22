@@ -5,8 +5,8 @@ import {
   defineCommand,
   definePlugin,
   field,
-} from "mythicalpluginmk3";
-import { createConcurrencyLimiter } from "mythicalpluginmk3/scheduler";
+} from "djs-plugin";
+import { createConcurrencyLimiter } from "djs-plugin/scheduler";
 
 const modLimiter = createConcurrencyLimiter(2);
 

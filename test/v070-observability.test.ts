@@ -14,12 +14,12 @@ test("metricsToPrometheus renders counters, gauges and escaped labels", () => {
       { kind: "command", plugin: 'a"b', path: "x\\y\nz", runs: 2, errors: 1, totalMs: 3, avgMs: 1.5, maxMs: 2 },
     ],
   });
-  assert.match(text, /# TYPE mythical_runs_total counter\nmythical_runs_total 3\n/);
-  assert.match(text, /mythical_errors_total 1\n/);
-  assert.match(text, /mythical_handler_runs_total\{kind="command",plugin="a\\"b",path="x\\\\y\\nz"\} 2\n/);
-  assert.match(text, /mythical_handler_errors_total\{kind="command",plugin="a\\"b",path="x\\\\y\\nz"\} 1\n/);
-  assert.match(text, /mythical_handler_duration_seconds_sum\{kind="component",plugin="shop",path="buy\/more"\} 0\.004\n/);
-  assert.match(text, /mythical_handler_duration_seconds_count\{kind="command",plugin="a\\"b",path="x\\\\y\\nz"\} 2\n/);
+  assert.match(text, /# TYPE djs_plugin_runs_total counter\ndjs_plugin_runs_total 3\n/);
+  assert.match(text, /djs_plugin_errors_total 1\n/);
+  assert.match(text, /djs_plugin_handler_runs_total\{kind="command",plugin="a\\"b",path="x\\\\y\\nz"\} 2\n/);
+  assert.match(text, /djs_plugin_handler_errors_total\{kind="command",plugin="a\\"b",path="x\\\\y\\nz"\} 1\n/);
+  assert.match(text, /djs_plugin_handler_duration_seconds_sum\{kind="component",plugin="shop",path="buy\/more"\} 0\.004\n/);
+  assert.match(text, /djs_plugin_handler_duration_seconds_count\{kind="command",plugin="a\\"b",path="x\\\\y\\nz"\} 2\n/);
   // Handlers are sorted by kind, plugin, path so the output is stable.
   assert.ok(text.indexOf('kind="command"') < text.indexOf('kind="component"'));
   // A custom prefix works; a bad one throws.
@@ -61,7 +61,7 @@ test("the HTTP handler serves health, metrics, 404 and 405", async () => {
     assert.equal(metrics.status, 200);
     assert.match(metrics.headers.get("content-type") ?? "", /text\/plain/);
     const text = await metrics.text();
-    assert.match(text, /mythical_handler_runs_total\{kind="command",plugin="greet",path="hello"\} 1/);
+    assert.match(text, /djs_plugin_handler_runs_total\{kind="command",plugin="greet",path="hello"\} 1/);
 
     const asJson = await fetch(`${obs.url}/metrics`, { headers: { accept: "application/json" } });
     assert.equal(asJson.status, 200);

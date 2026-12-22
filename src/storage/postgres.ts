@@ -16,7 +16,7 @@ export interface PostgresClient {
 }
 
 export interface PostgresConfigStoreOptions {
-  /** Table name; default "mythical_config". Create it with `ensurePostgresSchema()`. */
+  /** Table name; default "djs_plugin_config". Create it with `ensurePostgresSchema()`. */
   readonly table?: string;
 }
 
@@ -30,7 +30,7 @@ export interface PostgresConfigStoreOptions {
  * ```
  */
 export async function ensurePostgresSchema(client: PostgresClient, options: PostgresConfigStoreOptions = {}): Promise<void> {
-  const table = assertIdentifier(options.table ?? "mythical_config", "table");
+  const table = assertIdentifier(options.table ?? "djs_plugin_config", "table");
   await client.query(
     `CREATE TABLE IF NOT EXISTS ${table} (` +
       "guild_id TEXT NOT NULL, " +
@@ -50,7 +50,7 @@ export class PostgresConfigStore implements ConfigStore {
   private readonly table: string;
 
   constructor(private readonly client: PostgresClient, options: PostgresConfigStoreOptions = {}) {
-    this.table = assertIdentifier(options.table ?? "mythical_config", "table");
+    this.table = assertIdentifier(options.table ?? "djs_plugin_config", "table");
   }
 
   async load(guildId: string, plugin: string): Promise<StoredConfig | null> {

@@ -14,7 +14,7 @@ export interface SqliteDatabase {
 }
 
 export interface SqliteConfigStoreOptions {
-  /** Table name; default "mythical_config". Created when the store is built if missing. */
+  /** Table name; default "djs_plugin_config". Created when the store is built if missing. */
   readonly table?: string;
 }
 
@@ -45,7 +45,7 @@ export class SqliteConfigStore implements ConfigStore {
   private readonly table: string;
 
   constructor(private readonly db: SqliteDatabase, options: SqliteConfigStoreOptions = {}) {
-    this.table = assertIdentifier(options.table ?? "mythical_config", "table");
+    this.table = assertIdentifier(options.table ?? "djs_plugin_config", "table");
     this.db.exec(
       `CREATE TABLE IF NOT EXISTS ${this.table} (` +
         "guild_id TEXT NOT NULL, " +

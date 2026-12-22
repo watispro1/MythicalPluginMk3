@@ -1,16 +1,16 @@
 {
-  "name": "mythicalpluginmk3",
+  "name": "djs-plugin",
   "version": "0.9.0",
   "description": "A plugin framework for discord.js bots: typed plugins with per-guild config, dependencies with version ranges, hot reload, permission levels, cooldowns, versioned component routing and a test harness.",
   "license": "MIT",
   "author": "Alteric Turner (https://github.com/watispro1)",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/watispro1/MythicalPluginMk3.git"
+    "url": "git+https://github.com/watispro1/djs-plugin.git"
   },
-  "homepage": "https://watispro1.github.io/MythicalPluginMk3/",
+  "homepage": "https://watispro1.github.io/djs-plugin/",
   "bugs": {
-    "url": "https://github.com/watispro1/MythicalPluginMk3/issues"
+    "url": "https://github.com/watispro1/djs-plugin/issues"
   },
   "keywords": [
     "discord",
@@ -23,7 +23,7 @@
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "bin": {
-    "mythical": "dist/cli.js"
+    "djs-plugin": "dist/cli.js"
   },
   "typesVersions": {
     "*": {

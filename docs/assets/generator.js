@@ -1,5 +1,5 @@
 /*
- * Plugin starter generator for the MythicalPluginMk3 docs site.
+ * Plugin starter generator for the djs-plugin docs site.
  *
  * generate(options) turns a few choices into a plugin file written against
  * the real API (definePlugin, defineCommand, defineComponent, field). It runs
@@ -119,20 +119,20 @@
     var djs = o.button ? ["ButtonBuilder", "ButtonStyle", "ComponentType", "MessageFlags"] : [];
 
     var L = [];
-    L.push("// " + o.name + ": generated with the MythicalPluginMk3 plugin starter (mythicalpluginmk3 " + PACKAGE_RANGE + ").");
+    L.push("// " + o.name + ": generated with the djs-plugin plugin starter (djs-plugin " + PACKAGE_RANGE + ").");
     if (cjs) {
       if (djs.length) L.push("const { " + djs.join(", ") + " } = require(\"discord.js\");");
-      L.push("const { " + imports.join(", ") + " } = require(\"mythicalpluginmk3\");");
+      L.push("const { " + imports.join(", ") + " } = require(\"djs-plugin\");");
     } else {
       if (djs.length) L.push("import { " + djs.join(", ") + " } from \"discord.js\";");
-      L.push("import { " + imports.join(", ") + " } from \"mythicalpluginmk3\";");
+      L.push("import { " + imports.join(", ") + " } from \"djs-plugin\";");
     }
     L.push("");
 
     var summary = o.fields.map(function (f) { return f.key + ": ${String(ctx.config." + f.key + ")}"; }).join(", ");
     var text = function (c) { return "`/" + c.name + " works" + (summary ? " (" + summary + ")" : "") + ".`"; };
 
-    if (js) L.push("/** @type {import(\"mythicalpluginmk3\").Plugin} */");
+    if (js) L.push("/** @type {import(\"djs-plugin\").Plugin} */");
     L.push((cjs ? "const " : "export const ") + id + "Plugin = definePlugin({");
     L.push("  name: " + str(o.name) + ",");
     L.push("  version: " + str(o.version) + ", // other plugins can require a range of it: dependsOn: [" + str(o.name + "@^" + o.version.split(".")[0] + "." + o.version.split(".")[1]) + "]");
@@ -149,7 +149,7 @@
       L.push("      name: " + str(c.name) + ",");
       L.push("      description: " + str(c.description.trim()) + ",");
       gate.forEach(function (g) { L.push("      " + g); });
-      if (js) L.push("      /** @param {import(\"mythicalpluginmk3\").CommandContext} ctx */");
+      if (js) L.push("      /** @param {import(\"djs-plugin\").CommandContext} ctx */");
       L.push("      async run(ctx) {");
       if (o.button && i === 0) {
         L.push("        const again = new ButtonBuilder()");
@@ -176,7 +176,7 @@
       L.push("      version: 1,");
       L.push("      label: " + str("/" + o.commands[0].name) + ",");
       L.push("      ownerArg: 0, // only the user in argument 0 may press it");
-      if (js) L.push("      /** @param {import(\"mythicalpluginmk3\").ComponentContext} ctx */");
+      if (js) L.push("      /** @param {import(\"djs-plugin\").ComponentContext} ctx */");
       L.push("      async run(ctx) {");
       L.push("        await ctx.replyPrivately(\"Pressed again.\");");
       L.push("      },");
@@ -236,8 +236,8 @@
     var id = camel(o.name || "plugin") + "Plugin";
     var file = "./plugins/" + (o.name || "plugin") + (o.language === "esm" ? ".mjs" : o.language === "cjs" ? ".js" : "");
     var head = o.language === "cjs"
-      ? "const { MemoryConfigStore, createFramework } = require(\"mythicalpluginmk3\");\nconst { " + id + " } = require(" + str(file) + ");"
-      : "import { MemoryConfigStore, createFramework } from \"mythicalpluginmk3\";\nimport { " + id + " } from " + str(file) + ";";
+      ? "const { MemoryConfigStore, createFramework } = require(\"djs-plugin\");\nconst { " + id + " } = require(" + str(file) + ");"
+      : "import { MemoryConfigStore, createFramework } from \"djs-plugin\";\nimport { " + id + " } from " + str(file) + ";";
     return head + "\n\nconst framework = createFramework({\n  branding: { name: \"My Bot\" },\n  store: new MemoryConfigStore(),\n  plugins: [" + id + "],\n});\n";
   }
 
@@ -256,12 +256,12 @@
     if (cjs) {
       L.push("const test = require(\"node:test\");");
       L.push("const assert = require(\"node:assert/strict\");");
-      L.push("const { " + testImports + " } = require(\"mythicalpluginmk3/testing\");");
+      L.push("const { " + testImports + " } = require(\"djs-plugin/testing\");");
       L.push("const { " + id + " } = require(" + str(file) + ");");
     } else {
       L.push("import test from \"node:test\";");
       L.push("import assert from \"node:assert/strict\";");
-      L.push("import { " + testImports + " } from \"mythicalpluginmk3/testing\";");
+      L.push("import { " + testImports + " } from \"djs-plugin/testing\";");
       L.push("import { " + id + " } from " + str(file) + ";");
     }
     L.push("");

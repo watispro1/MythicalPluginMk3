@@ -14,7 +14,7 @@ const types_1 = require("./types");
  * ```
  */
 async function ensurePostgresSchema(client, options = {}) {
-    const table = (0, adapterCommon_1.assertIdentifier)(options.table ?? "mythical_config", "table");
+    const table = (0, adapterCommon_1.assertIdentifier)(options.table ?? "djs_plugin_config", "table");
     await client.query(`CREATE TABLE IF NOT EXISTS ${table} (` +
         "guild_id TEXT NOT NULL, " +
         "plugin TEXT NOT NULL, " +
@@ -32,7 +32,7 @@ class PostgresConfigStore {
     table;
     constructor(client, options = {}) {
         this.client = client;
-        this.table = (0, adapterCommon_1.assertIdentifier)(options.table ?? "mythical_config", "table");
+        this.table = (0, adapterCommon_1.assertIdentifier)(options.table ?? "djs_plugin_config", "table");
     }
     async load(guildId, plugin) {
         (0, types_1.assertStoreKey)(guildId, plugin);

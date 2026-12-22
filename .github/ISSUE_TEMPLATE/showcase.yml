@@ -1,5 +1,5 @@
 name: Showcase submission
-description: Add a bot or tool built with MythicalPluginMk3 to the community showcase on the docs site.
+description: Add a bot or tool built with djs-plugin to the community showcase on the docs site.
 title: "Showcase: "
 labels: ["showcase"]
 body:
@@ -7,7 +7,7 @@ body:
     attributes:
       value: |
         Thanks for sharing what you built! Showcase entries appear on
-        https://watispro1.github.io/MythicalPluginMk3/#showcase as a name, a link
+        https://watispro1.github.io/djs-plugin/#showcase as a name, a link
         and one line about the project. The showcase is a neutral community list:
         a listing isn't an endorsement, and projects are run by their own authors.
   - type: input
@@ -36,7 +36,7 @@ body:
   - type: textarea
     id: usage
     attributes:
-      label: How it uses MythicalPluginMk3 (optional)
+      label: How it uses djs-plugin (optional)
       description: Which features you rely on, for example plugins, per-guild config or versioned buttons.
   - type: input
     id: source

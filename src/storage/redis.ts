@@ -15,7 +15,7 @@ export interface RedisHashClient {
 }
 
 export interface RedisConfigStoreOptions {
-  /** Prefix of the hash key; default "mythical". The full key is `<prefix>:<guildId>`. */
+  /** Prefix of the hash key; default "djs_plugin". The full key is `<prefix>:<guildId>`. */
   readonly prefix?: string;
 }
 
@@ -29,7 +29,7 @@ export class RedisConfigStore implements ConfigStore {
   private readonly prefix: string;
 
   constructor(private readonly client: RedisHashClient, options: RedisConfigStoreOptions = {}) {
-    const prefix = options.prefix ?? "mythical";
+    const prefix = options.prefix ?? "djs_plugin";
     if (typeof prefix !== "string" || !PREFIX.test(prefix)) {
       throw new TypeError(`prefix must be a non-empty string without spaces: ${String(prefix)}`);
     }
@@ -80,7 +80,7 @@ export interface RedisCooldownClient {
 }
 
 export interface RedisCooldownStoreOptions {
-  /** Key prefix; default "mythical:cd". Full key is `<prefix>:<cooldownKey>`. */
+  /** Key prefix; default "djs_plugin:cd". Full key is `<prefix>:<cooldownKey>`. */
   readonly prefix?: string;
 }
 
@@ -91,7 +91,7 @@ export class RedisCooldownStore {
   private readonly prefix: string;
 
   constructor(private readonly client: RedisCooldownClient, options: RedisCooldownStoreOptions = {}) {
-    const prefix = options.prefix ?? "mythical:cd";
+    const prefix = options.prefix ?? "djs_plugin:cd";
     if (typeof prefix !== "string" || !PREFIX.test(prefix)) {
       throw new TypeError(`prefix must be a non-empty string without spaces: ${String(prefix)}`);
     }

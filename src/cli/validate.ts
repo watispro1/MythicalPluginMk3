@@ -1,9 +1,10 @@
-/** `mythical validate`: load plugin, app and handler modules and check every definition without a client. */
+/** CLI `validate`: load plugin, app and handler modules and check every definition without a client. */
 import { existsSync } from "node:fs";
 import { extname, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { formatIssues, type Issue } from "../errors";
 import { appToPlugin, isAppDefinition, type AppDefinition } from "../app";
+import { FRAMEWORK_NAME } from "../meta";
 import type { ConfigSchema } from "../config/schema";
 import {
   isCommandDefinition,
@@ -130,7 +131,7 @@ export interface ValidateResult {
 }
 
 /** The default config names, in the order they are tried. */
-export const CONFIG_NAMES = ["mythical.config.ts", "mythical.config.js", "mythical.config.mjs", "mythical.config.cjs"] as const;
+export const CONFIG_NAMES = [`${FRAMEWORK_NAME}.config.ts`, `${FRAMEWORK_NAME}.config.js`, `${FRAMEWORK_NAME}.config.mjs`, `${FRAMEWORK_NAME}.config.cjs`] as const;
 
 /** Combines app pieces from several files into one app definition. Null when there are none. */
 function mergeApps(pieces: readonly AppDefinition[]): AppDefinition | null {
@@ -160,7 +161,7 @@ function mergeApps(pieces: readonly AppDefinition[]): AppDefinition | null {
 export async function validatePlugins(options: ValidateOptions): Promise<ValidateResult> {
   const paths = options.paths.length ? [...options.paths] : CONFIG_NAMES.filter((name) => existsSync(resolve(options.cwd, name))).slice(0, 1);
   if (!paths.length) {
-    return { ok: false, plugins: [], issues: [], loadErrors: [`no plugin files given and no mythical.config.ts/.js/.mjs/.cjs found in ${options.cwd}`] };
+    return { ok: false, plugins: [], issues: [], loadErrors: [`no plugin files given and no ${FRAMEWORK_NAME}.config.ts/.js/.mjs/.cjs found in ${options.cwd}`] };
   }
   const plugins: unknown[] = [];
   const appPieces: AppDefinition[] = [];

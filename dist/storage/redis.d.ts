@@ -12,7 +12,7 @@ export interface RedisHashClient {
     del(key: string): PromiseLike<number>;
 }
 export interface RedisConfigStoreOptions {
-    /** Prefix of the hash key; default "mythical". The full key is `<prefix>:<guildId>`. */
+    /** Prefix of the hash key; default "djs_plugin". The full key is `<prefix>:<guildId>`. */
     readonly prefix?: string;
 }
 /**
@@ -41,7 +41,7 @@ export interface RedisCooldownClient {
     keys?(pattern: string): PromiseLike<readonly string[]>;
 }
 export interface RedisCooldownStoreOptions {
-    /** Key prefix; default "mythical:cd". Full key is `<prefix>:<cooldownKey>`. */
+    /** Key prefix; default "djs_plugin:cd". Full key is `<prefix>:<cooldownKey>`. */
     readonly prefix?: string;
 }
 /**

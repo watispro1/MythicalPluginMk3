@@ -5,7 +5,7 @@ exports.pluginTestFileName = pluginTestFileName;
 exports.generatePluginSource = generatePluginSource;
 exports.generatePluginTestSource = generatePluginTestSource;
 /**
- * Templates for the `mythical` CLI. Pure string builders with no file system
+ * Templates for the framework CLI. Pure string builders with no file system
  * calls, so tests can check their output directly. The generated plugin uses
  * the same public API and rules the framework validates at startup.
  */

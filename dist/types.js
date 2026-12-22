@@ -46,7 +46,7 @@ function defineComponent(definition) {
 function defineContextMenu(definition) {
     return tag(definition, CONTEXT_MENU);
 }
-/** Tags a map of client event handlers for `createFramework({ app: { events } })` and `mythical validate`. */
+/** Tags a map of client event handlers for `createFramework({ app: { events } })` and the CLI `validate` command. */
 function defineEvents(events) {
     return tag(events, EVENTS);
 }

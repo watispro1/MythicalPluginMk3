@@ -1,5 +1,5 @@
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, MessageFlags } from "discord.js";
-import { defineCommand, defineComponent, definePlugin, field, type LifecycleContext } from "mythicalpluginmk3";
+import { defineCommand, defineComponent, definePlugin, field, type LifecycleContext } from "djs-plugin";
 
 const config = {
   greeting: field.string("Hello", { minLength: 1, maxLength: 100 }),

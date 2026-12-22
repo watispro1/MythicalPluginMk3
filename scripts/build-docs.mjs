@@ -22,9 +22,9 @@ const require = createRequire(import.meta.url);
 const ts = require("typescript");
 
 const root = join(import.meta.dirname, "..");
-const REPO = "https://github.com/watispro1/MythicalPluginMk3";
-const SITE = "https://watispro1.github.io/MythicalPluginMk3/";
-const NPM = "https://www.npmjs.com/package/mythicalpluginmk3";
+const REPO = "https://github.com/watispro1/djs-plugin";
+const SITE = "https://watispro1.github.io/djs-plugin/";
+const NPM = "https://www.npmjs.com/package/djs-plugin";
 const read = (file) => readFileSync(join(root, file), "utf8").replace(/\r\n/g, "\n");
 const pkg = JSON.parse(read("package.json"));
 const VERSION = pkg.version;
@@ -36,22 +36,22 @@ const strip = (html) => html.replace(/<[^>]+>/g, "").replace(/&lt;/g, "<").repla
 
 // Every page of the site. 404.html is served for unknown paths and is not in the sitemap.
 const PAGES = {
-  "index.html": { nav: "home", url: "", title: "MythicalPluginMk3 · Typed plugin framework for discord.js v14", short: "Home",
-    description: "Build discord.js v14 bots out of typed plugins: per-guild config, permission levels, cooldowns, versioned buttons, a scheduler and diagnostics. On npm as mythicalpluginmk3." },
-  "docs.html": { nav: "docs", url: "docs.html", title: "Docs · MythicalPluginMk3", short: "Docs",
-    description: "Install MythicalPluginMk3, then learn its plugins, contexts, config, permissions, components, command registration, helpers, guides and changelog." },
-  "api.html": { nav: "api", url: "api.html", title: "API reference · MythicalPluginMk3", short: "API reference",
-    description: "Every export of mythicalpluginmk3 and its subpaths with its signature and doc comment, generated from the source. Filter by name or kind." },
-  "generator.html": { nav: "generator", url: "generator.html", title: "Plugin starter generator · MythicalPluginMk3", short: "Plugin generator",
-    description: "Pick a name, commands, cooldown, permission level and config fields, and get a ready MythicalPluginMk3 plugin file in TypeScript or JavaScript." },
-  "faq.html": { nav: "faq", url: "faq.html", title: "FAQ & troubleshooting · MythicalPluginMk3", short: "FAQ",
-    description: "Answers to common MythicalPluginMk3 questions: gateway intents, registering slash commands, CommonJS vs ESM, and the discord.js peer version." },
-  "migration.html": { nav: "migration", url: "migration.html", title: "Migrating to 0.9 · MythicalPluginMk3", short: "Migration 0.8 → 0.9",
-    description: "Upgrade a bot to MythicalPluginMk3 0.9: subpath moves (ui, scheduler, storage/mongo), AutocompleteContext, async useCooldown, Prometheus histograms, ctx.setConfig, defineButton/defineSelectMenu, defer and CLI diff/deploy." },
-  "changelog.html": { nav: "changelog", url: "changelog.html", title: "Changelog · MythicalPluginMk3", short: "Changelog",
-    description: "Every MythicalPluginMk3 release, newest first: what was added, changed and fixed in each version, from CHANGELOG.md." },
-  "404.html": { nav: "", url: null, title: "Page not found · MythicalPluginMk3", short: "Not found",
-    description: "This page doesn't exist. Search the MythicalPluginMk3 docs or head back home." },
+  "index.html": { nav: "home", url: "", title: "djs-plugin · Typed plugin framework for discord.js v14", short: "Home",
+    description: "Build discord.js v14 bots out of typed plugins: per-guild config, permission levels, cooldowns, versioned buttons, a scheduler and diagnostics. On npm as djs-plugin." },
+  "docs.html": { nav: "docs", url: "docs.html", title: "Docs · djs-plugin", short: "Docs",
+    description: "Install djs-plugin, then learn its plugins, contexts, config, permissions, components, command registration, helpers, guides and changelog." },
+  "api.html": { nav: "api", url: "api.html", title: "API reference · djs-plugin", short: "API reference",
+    description: "Every export of djs-plugin and its subpaths with its signature and doc comment, generated from the source. Filter by name or kind." },
+  "generator.html": { nav: "generator", url: "generator.html", title: "Plugin starter generator · djs-plugin", short: "Plugin generator",
+    description: "Pick a name, commands, cooldown, permission level and config fields, and get a ready djs-plugin plugin file in TypeScript or JavaScript." },
+  "faq.html": { nav: "faq", url: "faq.html", title: "FAQ & troubleshooting · djs-plugin", short: "FAQ",
+    description: "Answers to common djs-plugin questions: gateway intents, registering slash commands, CommonJS vs ESM, and the discord.js peer version." },
+  "migration.html": { nav: "migration", url: "migration.html", title: "Migrating to 0.9 · djs-plugin", short: "Migration 0.8 → 0.9",
+    description: "Upgrade a bot to djs-plugin 0.9: subpath moves (ui, scheduler, storage/mongo), AutocompleteContext, async useCooldown, Prometheus histograms, ctx.setConfig, defineButton/defineSelectMenu, defer and CLI diff/deploy." },
+  "changelog.html": { nav: "changelog", url: "changelog.html", title: "Changelog · djs-plugin", short: "Changelog",
+    description: "Every djs-plugin release, newest first: what was added, changed and fixed in each version, from CHANGELOG.md." },
+  "404.html": { nav: "", url: null, title: "Page not found · djs-plugin", short: "Not found",
+    description: "This page doesn't exist. Search the djs-plugin docs or head back home." },
 };
 
 // ---------------------------------------------------------------- markdown
@@ -147,24 +147,24 @@ const GROUPS = {
   types: "Defining plugins", componentBuilders: "Defining plugins", semver: "Plugins & registry", logger: "Framework", "runtime/health": "Diagnostics",
   "runtime/metrics": "Diagnostics", "runtime/host": "Framework", "runtime/scope": "Diagnostics",
   services: "Services & events", events: "Services & events",
-  ui: "UI helpers (mythicalpluginmk3/ui)",
-  scheduler: "Scheduler & rate limits (mythicalpluginmk3/scheduler)",
-  rateLimit: "Scheduler & rate limits (mythicalpluginmk3/scheduler)",
-  testing: "Testing (mythicalpluginmk3/testing)",
-  "testing/harness": "Testing (mythicalpluginmk3/testing)",
-  "testing/mocks": "Testing (mythicalpluginmk3/testing)",
-  "testing/clock": "Testing (mythicalpluginmk3/testing)",
-  "testing/payloads": "Testing (mythicalpluginmk3/testing)",
-  observability: "Observability (mythicalpluginmk3/observability)",
-  "storage/mongo": "Storage adapters (mythicalpluginmk3/storage/*)",
-  "storage/sqlite": "Storage adapters (mythicalpluginmk3/storage/*)",
-  "storage/redis": "Storage adapters (mythicalpluginmk3/storage/*)",
-  "storage/postgres": "Storage adapters (mythicalpluginmk3/storage/*)",
+  ui: "UI helpers (djs-plugin/ui)",
+  scheduler: "Scheduler & rate limits (djs-plugin/scheduler)",
+  rateLimit: "Scheduler & rate limits (djs-plugin/scheduler)",
+  testing: "Testing (djs-plugin/testing)",
+  "testing/harness": "Testing (djs-plugin/testing)",
+  "testing/mocks": "Testing (djs-plugin/testing)",
+  "testing/clock": "Testing (djs-plugin/testing)",
+  "testing/payloads": "Testing (djs-plugin/testing)",
+  observability: "Observability (djs-plugin/observability)",
+  "storage/mongo": "Storage adapters (djs-plugin/storage/*)",
+  "storage/sqlite": "Storage adapters (djs-plugin/storage/*)",
+  "storage/redis": "Storage adapters (djs-plugin/storage/*)",
+  "storage/postgres": "Storage adapters (djs-plugin/storage/*)",
 };
 
 // Entry points whose exports appear in the API reference, in this order.
 const API_ENTRIES = [
-  ["src/index.ts", "core", "mythicalpluginmk3"],
+  ["src/index.ts", "core", "djs-plugin"],
   ["src/ui.ts", "ui", "/ui"],
   ["src/scheduler.ts", "scheduler", "/scheduler"],
   ["src/testing.ts", "testing", "/testing"],
@@ -250,7 +250,7 @@ function api() {
   const kinds = [...new Set(ENTRIES.map((e) => e.kind))].sort((a, b) => KIND_ORDER[a] - KIND_ORDER[b]);
   const entryTabs = [
     ["all", "All entry points"],
-    ["core", "mythicalpluginmk3"],
+    ["core", "djs-plugin"],
     ["ui", "/ui"],
     ["scheduler", "/scheduler"],
     ["testing", "/testing"],
@@ -402,7 +402,7 @@ function docsSidebar() {
 }
 
 const pkgjson = () =>
-  `<pre data-lang="json"><code class="language-json">"dependencies": {\n  "discord.js": "^14.28.1",\n  "mythicalpluginmk3": "^${VERSION}"\n}</code></pre>`;
+  `<pre data-lang="json"><code class="language-json">"dependencies": {\n  "discord.js": "^14.28.1",\n  "djs-plugin": "^${VERSION}"\n}</code></pre>`;
 
 // ---------------------------------------------------------------- shared chrome
 const ICON = {
@@ -429,9 +429,9 @@ function header() {
 <a class="skip" href="#content">Skip to content</a>
 <header class="topbar">
   <div class="wrap topbar-in">
-    <a class="brand" href="./" aria-label="MythicalPluginMk3 home">
+    <a class="brand" href="./" aria-label="djs-plugin home">
       <img src="favicon.svg" alt="" width="28" height="28" />
-      <span class="brand-name">MythicalPluginMk3</span>
+      <span class="brand-name">djs-plugin</span>
       <span class="badge">v${VERSION}</span>
     </a>
     <nav class="mainnav" id="mainnav" aria-label="Main">
@@ -441,7 +441,7 @@ function header() {
     </nav>
     <span class="spacer"></span>
     <button class="btn search-btn" type="button" data-open-search aria-label="Search the docs (press / or Ctrl+K)">${ICON.search}<span class="search-label">Search</span><kbd>/</kbd></button>
-    <a class="icon-btn gh-btn" href="${REPO}" aria-label="MythicalPluginMk3 on GitHub">${ICON.gh}</a>
+    <a class="icon-btn gh-btn" href="${REPO}" aria-label="djs-plugin on GitHub">${ICON.gh}</a>
     <button class="icon-btn theme-btn" id="theme-btn" type="button" aria-label="Switch to dark theme" aria-pressed="false">${ICON.moon}${ICON.sun}</button>
     <button class="icon-btn menu-btn" id="menu-btn" type="button" aria-label="Open menu" aria-controls="mainnav" aria-expanded="false">${ICON.menu}</button>
   </div>
@@ -467,14 +467,14 @@ function footer() {
   <div class="wrap">
     <div class="foot-grid">
       <div class="foot-brand">
-        <a class="brand" href="./"><img src="favicon.svg" alt="" width="28" height="28" /><span class="brand-name">MythicalPluginMk3</span></a>
+        <a class="brand" href="./"><img src="favicon.svg" alt="" width="28" height="28" /><span class="brand-name">djs-plugin</span></a>
         <p>A typed plugin framework for discord.js v14 bots. MIT licensed, no runtime dependencies.</p>
       </div>
       ${col("Learn", [["./#quickstart", "Quick start"], ["docs.html", "Docs"], ["api.html", "API reference"], ["faq.html", "FAQ"], ["migration.html", "Migrate"]])}
       ${col("Build", [["generator.html", "Plugin generator"], [`${REPO}/tree/main/examples`, "Example bots"], ["./#showcase", "Showcase"], ["changelog.html", "Changelog"]])}
       ${col("Project", [[REPO, "GitHub"], [NPM, "npm"], [`${REPO}/releases`, "Releases"], [`${REPO}/issues`, "Issues"], [`${REPO}/blob/main/CONTRIBUTING.md`, "Contributing"]])}
     </div>
-    <p class="foot-legal">MythicalPluginMk3 v${VERSION} · MIT licensed · Not affiliated with Discord or discord.js. This site sets no cookies and loads nothing from third parties except the live version and download counts from npm.</p>
+    <p class="foot-legal">djs-plugin v${VERSION} · MIT licensed · Not affiliated with Discord or discord.js. This site sets no cookies and loads nothing from third parties except the live version and download counts from npm.</p>
   </div>
 </footer>
 `;
@@ -484,15 +484,15 @@ function jsonLd(file, html) {
   const p = PAGES[file];
   const url = SITE + (p.url ?? "");
   const crumbs = (name) => ({ "@type": "BreadcrumbList", itemListElement: [
-    { "@type": "ListItem", position: 1, name: "MythicalPluginMk3", item: SITE },
+    { "@type": "ListItem", position: 1, name: "djs-plugin", item: SITE },
     { "@type": "ListItem", position: 2, name, item: url },
   ] });
   let data;
   if (file === "index.html") {
     data = [
-      { "@context": "https://schema.org", "@type": "WebSite", name: "MythicalPluginMk3", url: SITE, description: p.description,
+      { "@context": "https://schema.org", "@type": "WebSite", name: "djs-plugin", url: SITE, description: p.description,
         potentialAction: { "@type": "SearchAction", target: `${SITE}api.html?q={search_term_string}`, "query-input": "required name=search_term_string" } },
-      { "@context": "https://schema.org", "@type": "SoftwareSourceCode", name: "MythicalPluginMk3", description: pkg.description,
+      { "@context": "https://schema.org", "@type": "SoftwareSourceCode", name: "djs-plugin", description: pkg.description,
         codeRepository: REPO, programmingLanguage: "TypeScript", runtimePlatform: "Node.js 22+", license: "https://opensource.org/licenses/MIT",
         version: VERSION, url: SITE, sameAs: [NPM, REPO], author: { "@type": "Person", name: "Alteric Turner", url: "https://github.com/watispro1" } },
     ];
@@ -508,7 +508,7 @@ function jsonLd(file, html) {
   } else {
     data = [
       { "@context": "https://schema.org", "@type": "TechArticle", headline: p.title.replace(/ · .*$/, ""), description: p.description, url,
-        dateModified: LAST_DATE, proficiencyLevel: "Beginner", about: { "@type": "SoftwareSourceCode", name: "MythicalPluginMk3", codeRepository: REPO } },
+        dateModified: LAST_DATE, proficiencyLevel: "Beginner", about: { "@type": "SoftwareSourceCode", name: "djs-plugin", codeRepository: REPO } },
       { "@context": "https://schema.org", ...crumbs(p.short) },
     ];
   }
@@ -523,7 +523,7 @@ function head(file, html) {
     `<meta name="viewport" content="width=device-width, initial-scale=1" />`,
     `<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://registry.npmjs.org https://api.npmjs.org; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />`,
     `<meta name="referrer" content="strict-origin-when-cross-origin" />`,
-    file === "404.html" ? `<base href="/MythicalPluginMk3/" />` : "",
+    file === "404.html" ? `<base href="/djs-plugin/" />` : "",
     `<title>${esc(p.title)}</title>`,
     `<meta name="description" content="${esc(p.description)}" />`,
     file === "404.html" ? `<meta name="robots" content="noindex" />` : `<link rel="canonical" href="${url}" />`,
@@ -535,7 +535,7 @@ function head(file, html) {
     `<script src="assets/theme.js"></script>`,
     `<script src="assets/site.js" defer></script>`,
     `<meta property="og:type" content="${file === "index.html" ? "website" : "article"}" />`,
-    `<meta property="og:site_name" content="MythicalPluginMk3" />`,
+    `<meta property="og:site_name" content="djs-plugin" />`,
     `<meta property="og:title" content="${esc(p.title)}" />`,
     `<meta property="og:description" content="${esc(p.description)}" />`,
     `<meta property="og:url" content="${url}" />`,
@@ -544,12 +544,12 @@ function head(file, html) {
     `<meta property="og:image:type" content="image/png" />`,
     `<meta property="og:image:width" content="1200" />`,
     `<meta property="og:image:height" content="630" />`,
-    `<meta property="og:image:alt" content="MythicalPluginMk3: a typed plugin framework for discord.js v14" />`,
+    `<meta property="og:image:alt" content="djs-plugin: a typed plugin framework for discord.js v14" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
     `<meta name="twitter:title" content="${esc(p.title)}" />`,
     `<meta name="twitter:description" content="${esc(p.description)}" />`,
     `<meta name="twitter:image" content="${SITE}og.png" />`,
-    `<meta name="twitter:image:alt" content="MythicalPluginMk3: a typed plugin framework for discord.js v14" />`,
+    `<meta name="twitter:image:alt" content="djs-plugin: a typed plugin framework for discord.js v14" />`,
     jsonLd(file, html),
   ].filter(Boolean);
   return `\n  ${lines.join("\n  ")}\n  `;
@@ -562,7 +562,7 @@ function searchIndex(pages) {
     const p = PAGES[file];
     if (file === "404.html") continue;
     const base = file === "index.html" ? "./" : file;
-    out.push([p.short === "Home" ? "Home: MythicalPluginMk3" : p.short, "Page", base, p.description]);
+    out.push([p.short === "Home" ? "Home: djs-plugin" : p.short, "Page", base, p.description]);
     const where = p.short;
     for (const m of html.matchAll(/<(h2|h3) id="([^"]+)"[^>]*>([\s\S]*?)<\/\1>/g)) {
       if (m[2].startsWith("api-g-")) { out.push([strip(m[3]), "API group", `${base}#${m[2]}`]); continue; }

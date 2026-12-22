@@ -25,7 +25,7 @@ export interface AppDefinition<S extends ConfigSchema = ConfigSchema> {
   readonly events?: PluginEvents<S>;
 }
 
-/** Tags an app definition so `mythical validate` can find it. */
+/** Tags an app definition so the CLI `validate` command can find it. */
 export function defineApp<S extends ConfigSchema = ConfigSchema>(app: AppDefinition<S>): AppDefinition<S> {
   if (typeof app !== "object" || app === null || Array.isArray(app)) throw new TypeError("defineApp needs an object");
   Object.defineProperty(app, APP, { value: true, enumerable: false, configurable: true });

@@ -22,7 +22,7 @@ export interface ObservabilitySource {
     metrics(): FrameworkMetrics;
 }
 export interface PrometheusOptions {
-    /** Metric name prefix; default "mythical". */
+    /** Metric name prefix; default "djs_plugin". */
     readonly prefix?: string;
     /** Optional framework health snapshot to append as Prometheus gauges/counters. */
     readonly health?: FrameworkHealth;

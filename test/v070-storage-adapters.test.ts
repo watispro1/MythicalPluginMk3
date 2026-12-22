@@ -51,8 +51,8 @@ test("SQLite store treats a corrupt or non-object row as unset", async () => {
   const { DatabaseSync } = loadSqlite();
   const db = new DatabaseSync(":memory:") as SqliteDatabase;
   const store = new SqliteConfigStore(db);
-  db.prepare("INSERT INTO mythical_config (guild_id, plugin, config, updated_at) VALUES (?, ?, ?, ?)").run(GUILD, "bad", "{not json", 1);
-  db.prepare("INSERT INTO mythical_config (guild_id, plugin, config, updated_at) VALUES (?, ?, ?, ?)").run(GUILD, "list", "[1,2]", 1);
+  db.prepare("INSERT INTO djs_plugin_config (guild_id, plugin, config, updated_at) VALUES (?, ?, ?, ?)").run(GUILD, "bad", "{not json", 1);
+  db.prepare("INSERT INTO djs_plugin_config (guild_id, plugin, config, updated_at) VALUES (?, ?, ?, ?)").run(GUILD, "list", "[1,2]", 1);
   assert.equal(await store.load(GUILD, "bad"), null);
   assert.equal(await store.load(GUILD, "list"), null);
 });
@@ -117,7 +117,7 @@ test("Redis store uses the default prefix and refuses bad prefixes and ids", asy
   const client = fakeRedis();
   const store = new RedisConfigStore(client);
   await store.save(GUILD, "info", { ok: 1 });
-  assert.ok(client.hashes.has(`mythical:${GUILD}`));
+  assert.ok(client.hashes.has(`djs_plugin:${GUILD}`));
   assert.throws(() => new RedisConfigStore(client, { prefix: "" }), /prefix/);
   assert.throws(() => new RedisConfigStore(client, { prefix: "has space" }), /prefix/);
   await assert.rejects(store.load("abc", "info"), /Invalid guild id/);
@@ -164,7 +164,7 @@ function fakePostgres(): PostgresClient & { rows: Map<string, unknown>; sql: str
 test("Postgres store saves JSONB, loads copies and removes one plugin or a guild", async () => {
   const client = fakePostgres();
   await ensurePostgresSchema(client);
-  assert.ok(client.sql[0]?.startsWith("CREATE TABLE IF NOT EXISTS mythical_config"));
+  assert.ok(client.sql[0]?.startsWith("CREATE TABLE IF NOT EXISTS djs_plugin_config"));
   const store = new PostgresConfigStore(client);
   assert.equal(await store.load(GUILD, "info"), null);
   const values = { enabled: true, nested: { a: 1 } };

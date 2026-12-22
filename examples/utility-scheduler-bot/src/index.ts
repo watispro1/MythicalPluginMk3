@@ -5,8 +5,8 @@ import {
   createFramework,
   defineCommand,
   definePlugin,
-} from "mythicalpluginmk3";
-import { createScheduler } from "mythicalpluginmk3/scheduler";
+} from "djs-plugin";
+import { createScheduler } from "djs-plugin/scheduler";
 
 const scheduler = createScheduler();
 

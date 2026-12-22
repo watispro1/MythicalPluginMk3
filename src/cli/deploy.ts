@@ -1,8 +1,9 @@
-/** `mythical diff` and `mythical deploy`: inspect and sync Discord application commands from the CLI. */
+/** CLI `diff` and `deploy`: inspect and sync Discord application commands from the CLI. */
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { REST, Routes, type RESTPostAPIApplicationCommandsJSONBody } from "discord.js";
 import { buildAppPlugin, type AppDefinition } from "../app";
+import { FRAMEWORK_NAME } from "../meta";
 import { PluginRegistry } from "../registry";
 import {
   buildCommand,
@@ -15,7 +16,7 @@ import {
 } from "../registration";
 import { loadModule, pluginsFromModule } from "./validate";
 
-const DEFAULT_CONFIG_FILES = ["mythical.config.ts", "mythical.config.mjs", "mythical.config.js", "mythical.config.cjs"];
+const DEFAULT_CONFIG_FILES = ["ts", "mjs", "js", "cjs"].map((ext) => `${FRAMEWORK_NAME}.config.${ext}`);
 
 export interface DiffDeployBaseOptions {
   readonly cwd: string;

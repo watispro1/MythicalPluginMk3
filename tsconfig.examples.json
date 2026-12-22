@@ -4,10 +4,10 @@
     "noEmit": true,
     "rootDir": ".",
     "paths": {
-      "mythicalpluginmk3": ["./src/index.ts"],
-      "mythicalpluginmk3/ui": ["./src/ui.ts"],
-      "mythicalpluginmk3/scheduler": ["./src/scheduler.ts"],
-      "mythicalpluginmk3/storage/mongo": ["./src/storage/mongo.ts"]
+      "djs-plugin": ["./src/index.ts"],
+      "djs-plugin/ui": ["./src/ui.ts"],
+      "djs-plugin/scheduler": ["./src/scheduler.ts"],
+      "djs-plugin/storage/mongo": ["./src/storage/mongo.ts"]
     }
   },
   "include": [

@@ -23,7 +23,7 @@ export interface ValidateResult {
     readonly loadErrors: readonly string[];
 }
 /** The default config names, in the order they are tried. */
-export declare const CONFIG_NAMES: readonly ["mythical.config.ts", "mythical.config.js", "mythical.config.mjs", "mythical.config.cjs"];
+export declare const CONFIG_NAMES: readonly [`${string}.config.ts`, `${string}.config.js`, `${string}.config.mjs`, `${string}.config.cjs`];
 export declare function validatePlugins(options: ValidateOptions): Promise<ValidateResult>;
 export declare function formatValidateResult(result: ValidateResult): {
     readonly text: string;

@@ -2,12 +2,12 @@
 
 Back to the [README](../README.md).
 
-The package ships a zero-dependency command line tool, `mythical`. It
+The package ships a zero-dependency command line tool, `djs-plugin`. It
 scaffolds a TypeScript bot, adds a plugin or standalone handler, and checks
 definitions without starting a Discord client.
 
 ```bash
-npx mythical init my-bot
+npx djs-plugin init my-bot
 cd my-bot
 npm install
 ```
@@ -15,16 +15,16 @@ npm install
 Or install it once in a project:
 
 ```bash
-npm install --save-dev mythicalpluginmk3
-npx mythical --help
+npm install --save-dev djs-plugin
+npx djs-plugin --help
 ```
 
-## `mythical init [dir]`
+## `djs-plugin init [dir]`
 
 Creates a small TypeScript bot in `dir` (default: the current folder):
 
 ```text
-package.json     dependencies on discord.js and mythicalpluginmk3
+package.json     dependencies on discord.js and djs-plugin
 tsconfig.json    strict TypeScript, output in dist/
 .env.example     DISCORD_TOKEN, OWNER_ID, DEV_GUILD_ID
 .gitignore       node_modules/, dist/, .env
@@ -43,18 +43,18 @@ src/plugins/example.ts
 - The generated `tsconfig.json` sets `allowJs` and `checkJs`, so JavaScript
   plugins in `src/` are type-checked by `npm run build` too.
 
-## `mythical create-plugin <name>`
+## `djs-plugin create-plugin <name>`
 
 Writes a plugin file in `src/plugins` by default:
 
 ```bash
-npx mythical create-plugin economy --dir src/plugins --test
+npx djs-plugin create-plugin economy --dir src/plugins --test
 ```
 
 - Default output is TypeScript (`economy.ts`). Use `--esm` for `.mjs` or
   `--cjs` (or `--js`) for CommonJS `.js`.
 - Generated JavaScript plugins include JSDoc types (`Plugin` and
-  `CommandContext` from `mythicalpluginmk3`), so editors give autocomplete
+  `CommandContext` from `djs-plugin`), so editors give autocomplete
   and type errors wherever `allowJs` and `checkJs` are on.
 - `--test` also writes a `node:test` file that runs the command through
   `createTestHarness`. Run it with `node --test` (for example
@@ -67,15 +67,15 @@ npx mythical create-plugin economy --dir src/plugins --test
 - Existing files are never overwritten; the command fails and names the file.
 - Use `--dir <folder>` to write somewhere else.
 
-## `mythical create-command`, `create-component`, `create-context-menu` and `create-event`
+## `djs-plugin create-command`, `create-component`, `create-context-menu` and `create-event`
 
 Write standalone handlers for the framework's `app` option, with no plugin file:
 
 ```bash
-npx mythical create-command ping --test
-npx mythical create-component confirm
-npx mythical create-context-menu inspect-user --esm
-npx mythical create-event guildMemberAdd --cjs
+npx djs-plugin create-command ping --test
+npx djs-plugin create-component confirm
+npx djs-plugin create-context-menu inspect-user --esm
+npx djs-plugin create-event guildMemberAdd --cjs
 ```
 
 - Default folders: `src/commands`, `src/components`, `src/context-menus` and
@@ -94,25 +94,25 @@ npx mythical create-event guildMemberAdd --cjs
 Add the generated export to the `app` option of `createFramework`, for example
 `app: { commands: [pingCommand] }`.
 
-## `mythical validate [files...]`
+## `djs-plugin validate [files...]`
 
 Checks plugin and standalone handler definitions with `validatePlugin` and
 `validateRegistry`, without a Discord client, login or network. It reports
 every problem in one run and exits with code 1 when anything is wrong:
 
 ```bash
-npx mythical validate
-npx mythical validate src/plugins/economy.ts src/plugins/shop.ts
-npx mythical validate --config mythical.config.ts
+npx djs-plugin validate
+npx djs-plugin validate src/plugins/economy.ts src/plugins/shop.ts
+npx djs-plugin validate --config djs-plugin.config.ts
 ```
 
-With no files, it looks in the current folder for `mythical.config.ts`,
-`mythical.config.js`, `mythical.config.mjs` or `mythical.config.cjs` (first one
+With no files, it looks in the current folder for `djs-plugin.config.ts`,
+`djs-plugin.config.js`, `djs-plugin.config.mjs` or `djs-plugin.config.cjs` (first one
 found). Three module shapes work:
 
 ```ts
-// mythical.config.ts: plugins plus optional reserved names and standalone handlers
-import { defineCommand } from "mythicalpluginmk3";
+// djs-plugin.config.ts: plugins plus optional reserved names and standalone handlers
+import { defineCommand } from "djs-plugin";
 import { greetPlugin } from "./src/plugins/greet";
 import { shopPlugin } from "./src/plugins/shop";
 
@@ -130,7 +130,7 @@ directly (named exports, a default export, or an array of plugins):
 // src/plugins/greet.ts
 export const greetPlugin = definePlugin({ /* ... */ });
 
-// src/commands/ping.ts (from mythical create-command): checked as the app
+// src/commands/ping.ts (from djs-plugin create-command): checked as the app
 export const pingCommand = defineCommand({ /* ... */ });
 ```
 
@@ -155,7 +155,7 @@ Node version.
 - `1`: bad arguments, a refused write, a module that failed to load, or
   validation problems. Errors go to stderr and list every problem.
 
-`mythical --help` prints usage, `mythical --version` prints the framework
+`djs-plugin --help` prints usage, `djs-plugin --version` prints the framework
 version. The commands are flag-driven and never prompt, so they work the same
 in scripts, CI and a terminal.
 
@@ -165,17 +165,17 @@ Compare your local commands and context menus against what Discord currently has
 registered without modifying anything:
 
 ```bash
-mythical diff --guild "$DEV_GUILD_ID"
-mythical diff --global
+djs-plugin diff --guild "$DEV_GUILD_ID"
+djs-plugin diff --global
 ```
 
 Deploy commands to Discord (skips the `PUT` call when remote commands already
 match, unless `--force` is passed):
 
 ```bash
-mythical deploy --guild "$DEV_GUILD_ID" --dry-run
-mythical deploy --guild "$DEV_GUILD_ID"
-mythical deploy --global --force
+djs-plugin deploy --guild "$DEV_GUILD_ID" --dry-run
+djs-plugin deploy --guild "$DEV_GUILD_ID"
+djs-plugin deploy --global --force
 ```
 
 Flags: `--config <file>`, `--global`, `--guild <id>` (defaults to

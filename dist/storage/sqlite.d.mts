@@ -10,7 +10,7 @@ export interface SqliteDatabase {
     prepare(sql: string): SqliteStatement;
 }
 export interface SqliteConfigStoreOptions {
-    /** Table name; default "mythical_config". Created when the store is built if missing. */
+    /** Table name; default "djs_plugin_config". Created when the store is built if missing. */
     readonly table?: string;
 }
 /**

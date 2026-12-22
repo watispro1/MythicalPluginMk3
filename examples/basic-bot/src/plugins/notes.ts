@@ -1,4 +1,4 @@
-import { definePlugin, field, type LifecycleContext } from "mythicalpluginmk3";
+import { definePlugin, field, type LifecycleContext } from "djs-plugin";
 
 /**
  * Staff notes kept in the plugin's config. Moderators read them, admins write

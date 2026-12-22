@@ -21,11 +21,11 @@ test("metricsToPrometheus emits handler_duration_seconds histogram and omits leg
   await h.command("hello");
 
   const text = metricsToPrometheus(h.framework.metrics());
-  assert.match(text, /# TYPE mythical_handler_duration_seconds histogram/);
-  assert.match(text, /mythical_handler_duration_seconds_bucket\{kind="command",plugin="greet",path="hello",le="0\.005"\}/);
-  assert.match(text, /mythical_handler_duration_seconds_bucket\{kind="command",plugin="greet",path="hello",le="\+Inf"\} 1\n/);
-  assert.match(text, /mythical_handler_duration_seconds_sum\{kind="command",plugin="greet",path="hello"\} /);
-  assert.match(text, /mythical_handler_duration_seconds_count\{kind="command",plugin="greet",path="hello"\} 1\n/);
+  assert.match(text, /# TYPE djs_plugin_handler_duration_seconds histogram/);
+  assert.match(text, /djs_plugin_handler_duration_seconds_bucket\{kind="command",plugin="greet",path="hello",le="0\.005"\}/);
+  assert.match(text, /djs_plugin_handler_duration_seconds_bucket\{kind="command",plugin="greet",path="hello",le="\+Inf"\} 1\n/);
+  assert.match(text, /djs_plugin_handler_duration_seconds_sum\{kind="command",plugin="greet",path="hello"\} /);
+  assert.match(text, /djs_plugin_handler_duration_seconds_count\{kind="command",plugin="greet",path="hello"\} 1\n/);
   assert.doesNotMatch(text, /handler_duration_ms_avg/);
   assert.doesNotMatch(text, /handler_duration_ms_max/);
   await h.dispose();
@@ -40,21 +40,21 @@ test("healthToPrometheus emits framework and per-plugin health gauges and GET /m
   await h.command("ping");
 
   const healthText = healthToPrometheus(h.framework.health());
-  assert.match(healthText, /# TYPE mythical_up gauge\nmythical_up 1\n/);
-  assert.match(healthText, /mythical_plugin_up\{plugin="ping"\} 1\n/);
-  assert.match(healthText, /mythical_plugin_running_handlers\{plugin="ping"\} 0\n/);
-  assert.match(healthText, /mythical_plugin_errors_total\{plugin="ping"\} 0\n/);
+  assert.match(healthText, /# TYPE djs_plugin_up gauge\ndjs_plugin_up 1\n/);
+  assert.match(healthText, /djs_plugin_plugin_up\{plugin="ping"\} 1\n/);
+  assert.match(healthText, /djs_plugin_plugin_running_handlers\{plugin="ping"\} 0\n/);
+  assert.match(healthText, /djs_plugin_plugin_errors_total\{plugin="ping"\} 0\n/);
 
   const combined = metricsToPrometheus(h.framework.metrics(), { health: h.framework.health() });
-  assert.match(combined, /mythical_up 1\n/);
-  assert.match(combined, /mythical_handler_duration_seconds_count/);
+  assert.match(combined, /djs_plugin_up 1\n/);
+  assert.match(combined, /djs_plugin_handler_duration_seconds_count/);
 
   const obs = await createObservabilityServer({ framework: h.framework });
   try {
     const res = await fetch(`${obs.url}/metrics`);
     const body = await res.text();
-    assert.match(body, /mythical_up 1\n/);
-    assert.match(body, /mythical_plugin_up\{plugin="ping"\} 1\n/);
+    assert.match(body, /djs_plugin_up 1\n/);
+    assert.match(body, /djs_plugin_plugin_up\{plugin="ping"\} 1\n/);
   } finally {
     await obs.close();
     await h.dispose();

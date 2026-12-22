@@ -1,4 +1,4 @@
-/* MythicalPluginMk3 docs client script: search palette, theme toggle, tabs, copy,
+/* djs-plugin docs client script: search palette, theme toggle, tabs, copy,
  * syntax highlighting, 3-column scroll-spy TOC, API entry/kind filter, live npm stats. */
 (function () {
   "use strict";
@@ -320,11 +320,11 @@
   var verEls = $$('[data-npm="version"]');
   var dlEls = $$('[data-npm="downloads"]');
   if (verEls.length || dlEls.length) {
-    fetch("https://registry.npmjs.org/mythicalpluginmk3/latest")
+    fetch("https://registry.npmjs.org/djs-plugin/latest")
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (d) { if (d && d.version) verEls.forEach(function (e) { e.textContent = "v" + d.version; }); })
       .catch(function () {});
-    fetch("https://api.npmjs.org/downloads/point/last-week/mythicalpluginmk3")
+    fetch("https://api.npmjs.org/downloads/point/last-week/djs-plugin")
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (d) { if (d && typeof d.downloads === "number") dlEls.forEach(function (e) { e.textContent = d.downloads.toLocaleString() + "/wk"; }); })
       .catch(function () {});

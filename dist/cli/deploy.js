@@ -4,15 +4,16 @@ exports.diffRemoteCommands = diffRemoteCommands;
 exports.deployCommands = deployCommands;
 exports.formatDiffResult = formatDiffResult;
 exports.formatDeployResult = formatDeployResult;
-/** `mythical diff` and `mythical deploy`: inspect and sync Discord application commands from the CLI. */
+/** CLI `diff` and `deploy`: inspect and sync Discord application commands from the CLI. */
 const node_fs_1 = require("node:fs");
 const node_path_1 = require("node:path");
 const discord_js_1 = require("discord.js");
 const app_1 = require("../app");
+const meta_1 = require("../meta");
 const registry_1 = require("../registry");
 const registration_1 = require("../registration");
 const validate_1 = require("./validate");
-const DEFAULT_CONFIG_FILES = ["mythical.config.ts", "mythical.config.mjs", "mythical.config.js", "mythical.config.cjs"];
+const DEFAULT_CONFIG_FILES = ["ts", "mjs", "js", "cjs"].map((ext) => `${meta_1.FRAMEWORK_NAME}.config.${ext}`);
 function routeFor(applicationId, target) {
     return target.scope === "global"
         ? discord_js_1.Routes.applicationCommands(applicationId)

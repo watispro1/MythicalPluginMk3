@@ -17,7 +17,7 @@ const types_1 = require("./types");
 /** The plugin name the app uses when `app.name` is not set. */
 exports.APP_NAME = "app";
 const APP = Symbol.for(`${meta_1.FRAMEWORK_NAME}/app`);
-/** Tags an app definition so `mythical validate` can find it. */
+/** Tags an app definition so the CLI `validate` command can find it. */
 function defineApp(app) {
     if (typeof app !== "object" || app === null || Array.isArray(app))
         throw new TypeError("defineApp needs an object");

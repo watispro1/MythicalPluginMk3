@@ -32,7 +32,7 @@ class SqliteConfigStore {
     table;
     constructor(db, options = {}) {
         this.db = db;
-        this.table = (0, adapterCommon_1.assertIdentifier)(options.table ?? "mythical_config", "table");
+        this.table = (0, adapterCommon_1.assertIdentifier)(options.table ?? "djs_plugin_config", "table");
         this.db.exec(`CREATE TABLE IF NOT EXISTS ${this.table} (` +
             "guild_id TEXT NOT NULL, " +
             "plugin TEXT NOT NULL, " +

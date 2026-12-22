@@ -106,7 +106,7 @@ jobs:
 
           # 2. Token fallback.
           if [ -z "$NPM_TOKEN" ]; then
-            echo "::error::Could not publish $SPEC: trusted publishing was refused and the NPM_TOKEN secret is not set. Either add a trusted publisher on npmjs.com (repository watispro1/MythicalPluginMk3, workflow publish.yml, allowed to run npm publish) or add an npm automation token as the NPM_TOKEN repository secret. See CONTRIBUTING.md."
+            echo "::error::Could not publish $SPEC: trusted publishing was refused and the NPM_TOKEN secret is not set. Either add a trusted publisher on npmjs.com (repository watispro1/djs-plugin, workflow publish.yml, allowed to run npm publish) or add an npm automation token as the NPM_TOKEN repository secret. See CONTRIBUTING.md."
             exit 1
           fi
           tokenrc="$RUNNER_TEMP/token.npmrc"

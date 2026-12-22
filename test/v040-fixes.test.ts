@@ -364,7 +364,7 @@ test("framework errors carry a cause and serialise for structured loggers", () =
   const root = new Error("root");
   const err = new FrameworkError("too_many_commands", "Too many", { cause: root });
   assert.equal(err.cause, root);
-  assert.deepEqual(JSON.parse(JSON.stringify(err)), { name: "FrameworkError", code: "too_many_commands", message: "[mythicalpluginmk3] Too many" });
+  assert.deepEqual(JSON.parse(JSON.stringify(err)), { name: "FrameworkError", code: "too_many_commands", message: "[djs-plugin] Too many" });
   const life = new LifecycleError("onLoad", [{ plugin: "a", error: root }]);
   assert.equal(life.cause, root);
 });

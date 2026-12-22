@@ -3,7 +3,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.packageNameFrom = packageNameFrom;
 exports.prefixFromBotName = prefixFromBotName;
 exports.botScaffold = botScaffold;
-/** Files written by `mythical init`: a small TypeScript bot wired to the framework. */
+/** Files written by CLI `init`: a small TypeScript bot wired to the framework. */
 const meta_1 = require("../meta");
 const pluginTemplate_1 = require("../pluginTemplate");
 const handlerTemplate_1 = require("../handlerTemplate");
@@ -132,7 +132,7 @@ void client.login(token);
 `;
     const plugin = (0, pluginTemplate_1.generatePluginSource)({
         name: "example",
-        description: "Example plugin created by mythical init.",
+        description: `Example plugin created by ${meta_1.FRAMEWORK_NAME} init.`,
         language: "ts",
     });
     const command = (0, handlerTemplate_1.generateHandlerSource)({ kind: "command", name: "ping", language: "ts" });

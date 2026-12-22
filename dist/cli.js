@@ -2,7 +2,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 /**
- * The `mythical` command line tool: scaffold a bot, add a plugin, or validate
+ * The framework command line tool: scaffold a bot, add a plugin, or validate
  * plugins without a Discord client. Zero runtime dependencies; flags only, so
  * every command works the same in a terminal and in tests.
  */
@@ -15,7 +15,7 @@ const handlerTemplate_1 = require("./handlerTemplate");
 const templates_1 = require("./cli/templates");
 const validate_1 = require("./cli/validate");
 const deploy_1 = require("./cli/deploy");
-const USAGE = `Usage: mythical <command> [options]
+const USAGE = `Usage: ${meta_1.FRAMEWORK_NAME} <command> [options]
 
 Commands:
   init [dir]                 Create a TypeScript bot project (default: current folder)
@@ -33,10 +33,10 @@ Commands:
       --dir <folder>         Where to write it (default: src/commands, src/components, ...)
       --esm, --cjs, --js, --test
   validate [files...]        Check plugin, command and handler definitions without a client
-      --config <file>        Config or plugin file (default: mythical.config.ts/.js/.mjs/.cjs)
+      --config <file>        Config or plugin file (default: ${meta_1.FRAMEWORK_NAME}.config.ts/.js/.mjs/.cjs)
   diff [files...]            Compare local commands against what Discord currently has registered
   deploy [files...]          Register commands with Discord (skips when unchanged)
-      --config <file>        Config or plugin file (default: mythical.config.ts/.js/.mjs/.cjs)
+      --config <file>        Config or plugin file (default: ${meta_1.FRAMEWORK_NAME}.config.ts/.js/.mjs/.cjs)
       --global               Target global commands
       --guild <id>           Target a single guild (defaults to DEV_GUILD_ID if set)
       --app-id <id>          Discord application id (defaults to DISCORD_APPLICATION_ID)
@@ -237,7 +237,7 @@ async function run(argv, io) {
         });
     }
     catch (error) {
-        throw new CliError(`${error instanceof Error ? error.message : String(error)}\nRun mythical --help for usage.`);
+        throw new CliError(`${error instanceof Error ? error.message : String(error)}\nRun ${meta_1.FRAMEWORK_NAME} --help for usage.`);
     }
     const values = parsed.values;
     if (values["help"] === true || (parsed.positionals.length === 0 && !values["version"])) {
@@ -269,7 +269,7 @@ async function run(argv, io) {
         case "deploy":
             return runDiffOrDeploy("deploy", rest, values, io);
         default:
-            throw new CliError(`unknown command "${String(command)}"\nRun mythical --help for usage.`);
+            throw new CliError(`unknown command "${String(command)}"\nRun ${meta_1.FRAMEWORK_NAME} --help for usage.`);
     }
 }
 /* istanbul ignore next -- CLI entry point, exercised through a child process in tests */

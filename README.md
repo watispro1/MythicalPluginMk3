@@ -1,16 +1,16 @@
-# MythicalPluginMk3
+# djs-plugin
 
-[![npm version](https://img.shields.io/npm/v/mythicalpluginmk3.svg)](https://www.npmjs.com/package/mythicalpluginmk3)
-[![npm downloads](https://img.shields.io/npm/dm/mythicalpluginmk3.svg)](https://www.npmjs.com/package/mythicalpluginmk3)
-[![docs](https://img.shields.io/badge/docs-watispro1.github.io-12675a.svg)](https://watispro1.github.io/MythicalPluginMk3/)
+[![npm version](https://img.shields.io/npm/v/djs-plugin.svg)](https://www.npmjs.com/package/djs-plugin)
+[![npm downloads](https://img.shields.io/npm/dm/djs-plugin.svg)](https://www.npmjs.com/package/djs-plugin)
+[![docs](https://img.shields.io/badge/docs-watispro1.github.io-12675a.svg)](https://watispro1.github.io/djs-plugin/)
 
-**Website and docs: <https://watispro1.github.io/MythicalPluginMk3/>**
-([quick start](https://watispro1.github.io/MythicalPluginMk3/#quickstart) ·
-[API reference](https://watispro1.github.io/MythicalPluginMk3/api.html) ·
-[plugin generator](https://watispro1.github.io/MythicalPluginMk3/generator.html) ·
-[FAQ](https://watispro1.github.io/MythicalPluginMk3/faq.html) ·
-[migration guide](https://watispro1.github.io/MythicalPluginMk3/migration.html) ·
-[changelog](https://watispro1.github.io/MythicalPluginMk3/changelog.html))
+**Website and docs: <https://watispro1.github.io/djs-plugin/>**
+([quick start](https://watispro1.github.io/djs-plugin/#quickstart) ·
+[API reference](https://watispro1.github.io/djs-plugin/api.html) ·
+[plugin generator](https://watispro1.github.io/djs-plugin/generator.html) ·
+[FAQ](https://watispro1.github.io/djs-plugin/faq.html) ·
+[migration guide](https://watispro1.github.io/djs-plugin/migration.html) ·
+[changelog](https://watispro1.github.io/djs-plugin/changelog.html))
 
 A small framework for [discord.js](https://discord.js.org) v14 bots. Write
 standalone commands, buttons, context menus and events, or group features into
@@ -38,15 +38,15 @@ What it gives a bot:
 - **Health & telemetry metrics:** per-plugin status, listeners, running
   handlers, errors, and per-handler run/error/latency metrics
   (`framework.metrics()` / `formatMetrics()`).
-- **A CLI** (`mythical init`, `create-plugin`, `create-command`,
+- **A CLI** (`djs-plugin init`, `create-plugin`, `create-command`,
   `create-component`, `create-context-menu`, `create-event`, `validate`,
   `diff`, `deploy`) that scaffolds a TypeScript bot, plugins and standalone
   handlers, checks definitions without a Discord client, and diffs or deploys
   slash commands.
-- **A test harness** (`mythicalpluginmk3/testing`) that runs plugins through
+- **A test harness** (`djs-plugin/testing`) that runs plugins through
   the real framework with a mock client, a virtual clock, interaction sessions
   and payload snapshots, no Discord needed.
-- **Observability export** (`mythicalpluginmk3/observability`): Prometheus
+- **Observability export** (`djs-plugin/observability`): Prometheus
   duration histograms, plugin health gauges, and opt-in HTTP health/metrics
   endpoints, with no runtime dependencies.
 - **Switches:** turn a plugin off for the whole bot without a restart, or let
@@ -66,9 +66,9 @@ What it gives a bot:
   `defineButton` / `defineSelectMenu` builders, and a router that tells an old
   button from a broken one and always answers.
 - **Slash-command registration** (global or per guild) built from the plugins.
-- **Subpath helpers for real bots:** UI builders (`mythicalpluginmk3/ui`),
-  persistent scheduler & rate limiters (`mythicalpluginmk3/scheduler`),
-  database adapters (`mythicalpluginmk3/storage/*`), guild lifecycle hooks,
+- **Subpath helpers for real bots:** UI builders (`djs-plugin/ui`),
+  persistent scheduler & rate limiters (`djs-plugin/scheduler`),
+  database adapters (`djs-plugin/storage/*`), guild lifecycle hooks,
   autocomplete helpers, config migrations and diagnostics.
 - **Fork-friendly settings:** the bot name, customId prefix, Premium checks,
   owner ids and every member-facing message are options.
@@ -79,7 +79,7 @@ Status: 0.9.0. The API may still change before 1.0; the
 ## Install
 
 ```bash
-npm install mythicalpluginmk3 discord.js
+npm install djs-plugin discord.js
 ```
 
 or in `package.json`:
@@ -87,7 +87,7 @@ or in `package.json`:
 ```json
 "dependencies": {
   "discord.js": "^14.28.1",
-  "mythicalpluginmk3": "^0.9.0"
+  "djs-plugin": "^0.9.0"
 }
 ```
 
@@ -102,12 +102,12 @@ dependencies.
 Create a new bot project with the CLI, or add the package to an existing one:
 
 ```bash
-npx mythical init my-bot
+npx djs-plugin init my-bot
 ```
 
 ```ts
 import { Client, Events, GatewayIntentBits, REST } from "discord.js";
-import { MemoryConfigStore, createFramework, registerCommands } from "mythicalpluginmk3";
+import { MemoryConfigStore, createFramework, registerCommands } from "djs-plugin";
 import { greetPlugin } from "./plugins/greet";
 
 const framework = createFramework({
@@ -162,7 +162,7 @@ without it they register globally.
 
 ```ts
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, MessageFlags } from "discord.js";
-import { defineCommand, defineComponent, definePlugin, field } from "mythicalpluginmk3";
+import { defineCommand, defineComponent, definePlugin, field } from "djs-plugin";
 
 const config = {
   greeting: field.string("Hello", { maxLength: 100 }),
@@ -259,7 +259,7 @@ Every context's `log` is the host logger scoped to the plugin: a logger with
 events and a config schema directly, with no plugin wrapper:
 
 ```ts
-import { createFramework, defineCommand, defineComponent, defineEvents, field, MemoryConfigStore } from "mythicalpluginmk3";
+import { createFramework, defineCommand, defineComponent, defineEvents, field, MemoryConfigStore } from "djs-plugin";
 
 const config = { greeting: field.string("Hello") };
 
@@ -300,7 +300,7 @@ and `EventContext` types as handlers in a plugin, including `ctx.config`
 (customIds look like `mybot:app:again:v1`), and its config is saved with
 `framework.setPluginConfig("app", guildId, patch)`. Set `app.name` to change
 it; the name cannot match a plugin in the same framework. `defineApp({ ... })`
-groups the same fields in one object, which `mythical validate` recognises.
+groups the same fields in one object, which `djs-plugin validate` recognises.
 `plugins` is optional, so a bot with only an app needs no plugin at all.
 
 ## Dependencies, switches and config hooks
@@ -379,19 +379,19 @@ framework still logs them and answers the member). `framework.idle()` resolves
 when no plugin handler is running.
 
 To expose health and metrics to a container probe or Prometheus, use the
-`mythicalpluginmk3/observability` subpath: `metricsToPrometheus()`,
+`djs-plugin/observability` subpath: `metricsToPrometheus()`,
 `createObservabilityHandler()` and `createObservabilityServer()`. See
 [the observability guide](./docs/observability.md).
 
 ## Testing your plugins
 
-`mythicalpluginmk3/testing` runs plugins and app handlers through the real
+`djs-plugin/testing` runs plugins and app handlers through the real
 framework with a mock client and mock interactions that record every reply:
 
 ```ts
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { createTestHarness } from "mythicalpluginmk3/testing";
+import { createTestHarness } from "djs-plugin/testing";
 import { greetPlugin } from "./plugins/greet";
 
 test("/hello greets", async () => {
@@ -423,7 +423,7 @@ and `recordingLogger` are exported for tests that don't need a framework.
 
 See [the services and event bus guide](./docs/services-and-events.md) for
 service and event patterns, and [the CLI guide](./docs/cli.md) for flags and
-`mythical validate`.
+`djs-plugin validate`.
 
 ## Config
 
@@ -479,7 +479,7 @@ an emoji counts as two at runtime and one in the schema. Defaults that JSON
 cannot carry (functions, NaN, Infinity) are left out.
 
 ```ts
-import { configJsonSchema, field } from "mythicalpluginmk3";
+import { configJsonSchema, field } from "djs-plugin";
 
 const schema = { greeting: field.string("Hello", { maxLength: 100 }) };
 const jsonSchema = configJsonSchema(schema, { title: "Greeting" });
@@ -502,10 +502,10 @@ interface ConfigStore {
 - `JsonFileConfigStore` keeps config in one JSON file (single-process bots).
 - `MongoConfigStore` keeps one document per guild and plugin.
 - Database adapters live in subpaths and take an injected client, so no driver
-  is bundled: `SqliteConfigStore` in `mythicalpluginmk3/storage/sqlite`,
-  `RedisConfigStore` in `mythicalpluginmk3/storage/redis`, and
+  is bundled: `SqliteConfigStore` in `djs-plugin/storage/sqlite`,
+  `RedisConfigStore` in `djs-plugin/storage/redis`, and
   `PostgresConfigStore` + `ensurePostgresSchema` in
-  `mythicalpluginmk3/storage/postgres`. See
+  `djs-plugin/storage/postgres`. See
   [docs/storage.md](./docs/storage.md) for examples with better-sqlite3,
   node:sqlite, ioredis, pg and Mongoose, caching across several processes, and
   writing an adapter for another database.
@@ -675,8 +675,8 @@ keep it once buttons are out: changing it makes every old button stale.
 
 To change the framework itself, fork this repository, make your change with a
 test, run `npm run build`, commit `dist/`, tag it, and point your bot at
-`github:<you>/MythicalPluginMk3#<tag>` (forks install from git; the
-published package is `mythicalpluginmk3` on npm). Fixes that would help everyone are
+`github:<you>/djs-plugin#<tag>` (forks install from git; the
+published package is `djs-plugin` on npm). Fixes that would help everyone are
 welcome back as pull requests; see [CONTRIBUTING.md](./CONTRIBUTING.md).
 
 ## Errors
@@ -701,7 +701,7 @@ npm run docs        # regenerate the docs site in docs/
 npm run check:docs  # the docs site matches src/, README, docs/*.md and CHANGELOG
 ```
 
-The documentation site at <https://watispro1.github.io/MythicalPluginMk3/> is
+The documentation site at <https://watispro1.github.io/djs-plugin/> is
 the static site in `docs/`, deployed by `.github/workflows/pages.yml` on every
 push to `main` that touches it. `npm run docs` regenerates its API reference,
 guides, changelog, search index and sitemap from the source, the README and

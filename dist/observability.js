@@ -23,7 +23,7 @@ const node_http_1 = require("node:http");
 const metrics_1 = require("./runtime/metrics");
 const PREFIX = /^[a-zA-Z_:][a-zA-Z0-9_:]*$/;
 function checkPrefix(raw) {
-    const prefix = raw ?? "mythical";
+    const prefix = raw ?? "djs_plugin";
     if (typeof prefix !== "string" || !PREFIX.test(prefix)) {
         throw new TypeError(`Prometheus prefix must match ${String(PREFIX)} (letters, digits, _ or :, not starting with a digit)`);
     }

@@ -1,5 +1,5 @@
 import { Client, Events, GatewayIntentBits, REST } from "discord.js";
-import { MemoryConfigStore, createFramework, formatHealth, registerCommands } from "mythicalpluginmk3";
+import { MemoryConfigStore, createFramework, formatHealth, registerCommands } from "djs-plugin";
 import { greetPlugin } from "./plugins/greet";
 import { notesPlugin } from "./plugins/notes";
 

@@ -81,15 +81,15 @@ function typeCheck(files: string[], options: Record<string, unknown>): string[] 
         target: "ES2022",
         types: ["node"],
         paths: {
-          mythicalpluginmk3: ["./src/index.ts"],
-          "mythicalpluginmk3/ui": ["./src/ui.ts"],
-          "mythicalpluginmk3/scheduler": ["./src/scheduler.ts"],
-          "mythicalpluginmk3/testing": ["./src/testing.ts"],
-          "mythicalpluginmk3/observability": ["./src/observability.ts"],
-          "mythicalpluginmk3/storage/mongo": ["./src/storage/mongo.ts"],
-          "mythicalpluginmk3/storage/postgres": ["./src/storage/postgres.ts"],
-          "mythicalpluginmk3/storage/redis": ["./src/storage/redis.ts"],
-          "mythicalpluginmk3/storage/sqlite": ["./src/storage/sqlite.ts"],
+          "djs-plugin": ["./src/index.ts"],
+          "djs-plugin/ui": ["./src/ui.ts"],
+          "djs-plugin/scheduler": ["./src/scheduler.ts"],
+          "djs-plugin/testing": ["./src/testing.ts"],
+          "djs-plugin/observability": ["./src/observability.ts"],
+          "djs-plugin/storage/mongo": ["./src/storage/mongo.ts"],
+          "djs-plugin/storage/postgres": ["./src/storage/postgres.ts"],
+          "djs-plugin/storage/redis": ["./src/storage/redis.ts"],
+          "djs-plugin/storage/sqlite": ["./src/storage/sqlite.ts"],
         },
         ...options,
       },
@@ -120,8 +120,8 @@ test("the plugin starter rejects options the framework would reject", () => {
   assert.equal(generator.fileName(full("cjs")), "starter-kit.js");
   assert.equal(generator.testFileName(full("esm")), "starter-kit.test.mjs");
   assert.ok(generator.validate({ ...minimal("ts"), version: "1.0" }).some((e) => e.startsWith("Plugin version")));
-  assert.match(generator.generate(full("cjs")), /@type \{import\("mythicalpluginmk3"\)\.Plugin\}/);
-  assert.match(generator.generate(full("esm")), /@param \{import\("mythicalpluginmk3"\)\.CommandContext\} ctx/);
+  assert.match(generator.generate(full("cjs")), /@type \{import\("djs-plugin"\)\.Plugin\}/);
+  assert.match(generator.generate(full("esm")), /@param \{import\("djs-plugin"\)\.CommandContext\} ctx/);
   assert.doesNotMatch(generator.generate(full("ts")), /@type \{import/);
 });
 
@@ -158,7 +158,7 @@ test("generated test files type-check, and the CommonJS ones pass against the bu
   try {
     mkdirSync(join(dir, "node_modules"));
     const linkType = process.platform === "win32" ? "junction" : "dir";
-    symlinkSync(root, join(dir, "node_modules", "mythicalpluginmk3"), linkType);
+    symlinkSync(root, join(dir, "node_modules", "djs-plugin"), linkType);
     symlinkSync(join(root, "node_modules", "discord.js"), join(dir, "node_modules", "discord.js"), linkType);
     const files: string[] = [];
     for (const level of ["everyone", "moderator", "admin", "owner", "developer"]) {
@@ -182,7 +182,7 @@ test("a generated CommonJS plugin loads and passes createFramework's checks", ()
   for (const options of [full("cjs"), minimal("cjs")]) {
     const code = generator.generate(options);
     const mod = { exports: {} as Record<string, unknown> };
-    const fakeRequire = (id: string): unknown => (id === "mythicalpluginmk3" ? framework : requireHere(id));
+    const fakeRequire = (id: string): unknown => (id === "djs-plugin" ? framework : requireHere(id));
     // Runs the generated file as CommonJS, with the package pointed at src/.
     // eslint-disable-next-line @typescript-eslint/no-implied-eval
     const run = new Function("require", "module", "exports", code) as (r: typeof fakeRequire, m: typeof mod, e: typeof mod.exports) => void;
@@ -200,7 +200,7 @@ test("a generated CommonJS plugin loads and passes createFramework's checks", ()
 // that defines its own (const client = ...) simply shadows them.
 const PRELUDE = `
 declare const client: import("discord.js").Client;
-declare const framework: import("mythicalpluginmk3").Framework;
+declare const framework: import("djs-plugin").Framework;
 declare const rest: import("discord.js").REST;
 declare const appId: string;
 declare const guildId: string;

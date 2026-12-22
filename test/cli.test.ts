@@ -1,4 +1,4 @@
-/** The `mythical` CLI: init, create-plugin and validate, run as a child process. */
+/** The `djs-plugin` CLI: init, create-plugin and validate, run as a child process. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -33,8 +33,8 @@ function typeCheck(files: string[], dir: string, options: Record<string, unknown
         target: "ES2022",
         types: ["node"],
         paths: {
-          mythicalpluginmk3: [join(root, "src", "index.ts")],
-          "mythicalpluginmk3/testing": [join(root, "src", "testing.ts")],
+          "djs-plugin": [join(root, "src", "index.ts")],
+          "djs-plugin/testing": [join(root, "src", "testing.ts")],
         },
         ...options,
       },
@@ -50,17 +50,17 @@ function typeCheck(files: string[], dir: string, options: Record<string, unknown
     .map((d) => `${d.file!.fileName.slice(dir.length)}:${d.file!.getLineAndCharacterOfPosition(d.start ?? 0).line + 1}: ${ts.flattenDiagnosticMessageText(d.messageText, "\n")}`);
 }
 
-test("mythical --help and --version work", () => {
+test("djs-plugin --help and --version work", () => {
   const help = runCli(["--help"], root);
   assert.equal(help.status, 0);
-  assert.match(help.stdout, /Usage: mythical <command>/);
+  assert.match(help.stdout, /Usage: djs-plugin <command>/);
   assert.match(help.stdout, /create-plugin/);
   const version = runCli(["--version"], root);
   assert.equal(version.status, 0);
   assert.equal(version.stdout.trim(), JSON.parse(readFileSync(join(root, "package.json"), "utf8")).version as string);
 });
 
-test("mythical init creates a bot project that type-checks", () => {
+test("djs-plugin init creates a bot project that type-checks", () => {
   const dir = tempDir("mpm3-cli-init-");
   try {
     const botDir = join(dir, "my-bot");
@@ -73,7 +73,7 @@ test("mythical init creates a bot project that type-checks", () => {
     assert.equal(pkg.name, "my-bot");
     assert.equal(pkg.private, true);
     const version = JSON.parse(readFileSync(join(root, "package.json"), "utf8")).version as string;
-    assert.equal(pkg.dependencies["mythicalpluginmk3"], `^${version}`);
+    assert.equal(pkg.dependencies["djs-plugin"], `^${version}`);
     const tsconfig = JSON.parse(readFileSync(join(botDir, "tsconfig.json"), "utf8")) as { compilerOptions: Record<string, unknown> };
     assert.equal(tsconfig.compilerOptions["allowJs"], true, "the scaffold accepts JavaScript plugins");
     assert.equal(tsconfig.compilerOptions["checkJs"], true, "the scaffold type-checks JavaScript plugins");
@@ -122,11 +122,11 @@ test("mythical init creates a bot project that type-checks", () => {
   }
 });
 
-test("mythical create-plugin writes TypeScript, ESM and CommonJS plugins that validate", () => {
+test("djs-plugin create-plugin writes TypeScript, ESM and CommonJS plugins that validate", () => {
   const dir = tempDir("mpm3-cli-plugin-");
   try {
     mkdirSync(join(dir, "node_modules"), { recursive: true });
-    symlinkSync(root, join(dir, "node_modules", "mythicalpluginmk3"), process.platform === "win32" ? "junction" : "dir");
+    symlinkSync(root, join(dir, "node_modules", "djs-plugin"), process.platform === "win32" ? "junction" : "dir");
     const ts = runCli(["create-plugin", "greet-user", "--dir", "plugins", "--test"], dir);
     assert.equal(ts.status, 0, ts.stderr);
     const tsFile = join(dir, "plugins", "greet-user.ts");
@@ -141,10 +141,10 @@ test("mythical create-plugin writes TypeScript, ESM and CommonJS plugins that va
     assert.equal(cjs.status, 0, cjs.stderr);
     const cjsSource = readFileSync(join(dir, "plugins", "cjs-kit.js"), "utf8");
     const esmSource = readFileSync(join(dir, "plugins", "esm-kit.mjs"), "utf8");
-    assert.match(cjsSource, /require\("mythicalpluginmk3"\)/);
+    assert.match(cjsSource, /require\("djs-plugin"\)/);
     for (const source of [cjsSource, esmSource]) {
-      assert.match(source, /@type \{import\("mythicalpluginmk3"\)\.Plugin\}/);
-      assert.match(source, /@param \{import\("mythicalpluginmk3"\)\.CommandContext\} ctx/);
+      assert.match(source, /@type \{import\("djs-plugin"\)\.Plugin\}/);
+      assert.match(source, /@param \{import\("djs-plugin"\)\.CommandContext\} ctx/);
     }
 
     for (const args of [["validate", tsFile], ["validate", join(dir, "plugins", "cjs-kit.js")], ["validate", join(dir, "plugins", "esm-kit.mjs")]]) {
@@ -196,24 +196,24 @@ test("mythical create-plugin writes TypeScript, ESM and CommonJS plugins that va
   }
 });
 
-test("mythical validate finds mythical.config.ts and reports every problem at once", () => {
+test("djs-plugin validate finds djs-plugin.config.ts and reports every problem at once", () => {
   const dir = tempDir("mpm3-cli-validate-");
   const emptyDir = tempDir("mpm3-cli-empty-");
   try {
     // Make the package importable from the temp project, as after npm install.
     mkdirSync(join(dir, "node_modules"), { recursive: true });
-    symlinkSync(root, join(dir, "node_modules", "mythicalpluginmk3"), process.platform === "win32" ? "junction" : "dir");
-    const good = `import { definePlugin } from "mythicalpluginmk3";
+    symlinkSync(root, join(dir, "node_modules", "djs-plugin"), process.platform === "win32" ? "junction" : "dir");
+    const good = `import { definePlugin } from "djs-plugin";
 export const alpha = definePlugin({ name: "alpha", commands: [{ name: "alpha", description: "Alpha command", async run(ctx) { await ctx.interaction.reply("alpha"); } }] });
 export const beta = definePlugin({ name: "beta", dependsOn: ["alpha"], commands: [{ name: "beta", description: "Beta command", async run(ctx) { await ctx.interaction.reply("beta"); } }] });
 export const plugins = [alpha, beta];
 `;
-    writeFileSync(join(dir, "mythical.config.ts"), good);
+    writeFileSync(join(dir, "djs-plugin.config.ts"), good);
     const ok = runCli(["validate"], dir);
     assert.equal(ok.status, 0, ok.stderr);
     assert.match(ok.stdout, /Valid: 2 plugins \(alpha, beta\)/);
 
-    const bad = `import { definePlugin } from "mythicalpluginmk3";
+    const bad = `import { definePlugin } from "djs-plugin";
 export default definePlugin({
   name: "Bad Name",
   commands: [{ name: "Bad Name", description: "", async run(ctx) { await ctx.interaction.reply("x"); } }],
@@ -225,10 +225,10 @@ export default definePlugin({
     assert.match(failed.stderr, /plugin Bad Name: name must start with a letter/);
     assert.match(failed.stderr, /description must be 1-100 characters/);
 
-    const dupA = `import { definePlugin } from "mythicalpluginmk3";
+    const dupA = `import { definePlugin } from "djs-plugin";
 export const one = definePlugin({ name: "one", commands: [{ name: "same", description: "One", async run(ctx) { await ctx.interaction.reply("1"); } }] });
 `;
-    const dupB = `import { definePlugin } from "mythicalpluginmk3";
+    const dupB = `import { definePlugin } from "djs-plugin";
 export const two = definePlugin({ name: "two", commands: [{ name: "same", description: "Two", async run(ctx) { await ctx.interaction.reply("2"); } }] });
 `;
     writeFileSync(join(dir, "one.ts"), dupA);

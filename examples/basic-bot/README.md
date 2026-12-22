@@ -1,6 +1,6 @@
 # Basic Bot
 
-A small Discord bot built with [MythicalPluginMk3](../../README.md). Copy this
+A small Discord bot built with [djs-plugin](../../README.md). Copy this
 folder anywhere and it runs on its own.
 
 ## Plugins

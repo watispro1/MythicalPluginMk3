@@ -44,8 +44,8 @@ function typeCheck(files: string[], dir: string, options: Record<string, unknown
         target: "ES2022",
         types: ["node"],
         paths: {
-          mythicalpluginmk3: [join(root, "src", "index.ts")],
-          "mythicalpluginmk3/testing": [join(root, "src", "testing.ts")],
+          "djs-plugin": [join(root, "src", "index.ts")],
+          "djs-plugin/testing": [join(root, "src", "testing.ts")],
         },
         ...options,
       },
@@ -162,11 +162,11 @@ test("app works with no plugins, a custom name, or next to plugins; bad names ar
   );
 });
 
-test("mythical create-command, create-component, create-context-menu and create-event write working standalone handlers", () => {
+test("djs-plugin create-command, create-component, create-context-menu and create-event write working standalone handlers", () => {
   const dir = mkdtempSync(join(tmpdir(), "mpm3-standalone-"));
   try {
     mkdirSync(join(dir, "node_modules"), { recursive: true });
-    symlinkSync(root, join(dir, "node_modules", "mythicalpluginmk3"), process.platform === "win32" ? "junction" : "dir");
+    symlinkSync(root, join(dir, "node_modules", "djs-plugin"), process.platform === "win32" ? "junction" : "dir");
 
     const created: { kind: string; name: string; file: string; test: string; source: string; testSource: string }[] = [];
     for (const [kind, name] of [["command", "ping"], ["component", "confirm"], ["context-menu", "inspect-user"], ["event", "guildMemberAdd"]] as const) {
@@ -218,8 +218,8 @@ test("mythical create-command, create-component, create-context-menu and create-
     }
     const cjsSource = readFileSync(join(dir, "js", "cjs-ping.js"), "utf8");
     const esmSource = readFileSync(join(dir, "js", "esm-ok.mjs"), "utf8");
-    assert.match(cjsSource, /require\("mythicalpluginmk3"\)/);
-    assert.match(esmSource, /@type \{import\("mythicalpluginmk3"\)\.ComponentDefinition\}/);
+    assert.match(cjsSource, /require\("djs-plugin"\)/);
+    assert.match(esmSource, /@type \{import\("djs-plugin"\)\.ComponentDefinition\}/);
     const jsDir = join(root, "node_modules", ".cache", `mpm3-standalone-js-${process.pid}`);
     rmSync(jsDir, { recursive: true, force: true });
     mkdirSync(jsDir, { recursive: true });
@@ -239,15 +239,15 @@ test("mythical create-command, create-component, create-context-menu and create-
 
     // mythica.config with standalone exports validates the app too.
     writeFileSync(
-      join(dir, "mythical.config.ts"),
-      `import { defineCommand } from "mythicalpluginmk3";\nexport const plugins = [];\nexport const commands = [defineCommand({ name: "core", description: "Core", async run(ctx) { await ctx.interaction.reply("ok"); } })];\n`,
+      join(dir, "djs-plugin.config.ts"),
+      `import { defineCommand } from "djs-plugin";\nexport const plugins = [];\nexport const commands = [defineCommand({ name: "core", description: "Core", async run(ctx) { await ctx.interaction.reply("ok"); } })];\n`,
     );
     const fromConfig = runCli(["validate"], dir);
     assert.equal(fromConfig.status, 0, fromConfig.stderr);
     assert.match(fromConfig.stdout, /Valid: 1 plugin \(app\)/);
 
     const badStandalone = join(dir, "bad-standalone.ts");
-    writeFileSync(badStandalone, `import { defineCommand } from "mythicalpluginmk3";\nexport const bad = defineCommand({ name: "Bad Name", description: "", async run() {} });\n`);
+    writeFileSync(badStandalone, `import { defineCommand } from "djs-plugin";\nexport const bad = defineCommand({ name: "Bad Name", description: "", async run() {} });\n`);
     const failed = runCli(["validate", badStandalone], dir);
     assert.equal(failed.status, 1);
     assert.match(failed.stderr, /name must be 1-32 lowercase/);
@@ -264,7 +264,7 @@ test("handler template options are checked and file names derive from the name",
   assert.equal(handlerFileName({ kind: "command", name: "greet-user", language: "esm" }), "greet-user.mjs");
   assert.equal(handlerFileName({ kind: "event", name: "guildMemberAdd", language: "cjs" }), "guild-member-add.js");
   assert.equal(handlerTestFileName({ kind: "component", name: "ok", language: "ts" }), "ok.test.ts");
-  assert.match(generateHandlerSource({ kind: "event", name: "guildMemberAdd", language: "cjs" }), /require\("mythicalpluginmk3"\)/);
+  assert.match(generateHandlerSource({ kind: "event", name: "guildMemberAdd", language: "cjs" }), /require\("djs-plugin"\)/);
   assert.doesNotMatch(generateHandlerSource({ kind: "command", name: "ping", language: "ts" }), /@type \{import/);
   assert.match(generateHandlerTestSource({ kind: "component", name: "ok" }), /createTestHarness\(\{ app: \{ components: \[okButton\] \} \}\)/);
 });

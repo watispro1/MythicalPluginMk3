@@ -376,7 +376,7 @@ export function defineContextMenu<S extends ConfigSchema = Record<never, never>>
   return tag(definition, CONTEXT_MENU);
 }
 
-/** Tags a map of client event handlers for `createFramework({ app: { events } })` and `mythical validate`. */
+/** Tags a map of client event handlers for `createFramework({ app: { events } })` and the CLI `validate` command. */
 export function defineEvents<S extends ConfigSchema = ConfigSchema>(events: PluginEvents<S>): PluginEvents<S> {
   return tag(events, EVENTS);
 }

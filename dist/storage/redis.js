@@ -13,7 +13,7 @@ class RedisConfigStore {
     prefix;
     constructor(client, options = {}) {
         this.client = client;
-        const prefix = options.prefix ?? "mythical";
+        const prefix = options.prefix ?? "djs_plugin";
         if (typeof prefix !== "string" || !PREFIX.test(prefix)) {
             throw new TypeError(`prefix must be a non-empty string without spaces: ${String(prefix)}`);
         }
@@ -55,7 +55,7 @@ class RedisCooldownStore {
     prefix;
     constructor(client, options = {}) {
         this.client = client;
-        const prefix = options.prefix ?? "mythical:cd";
+        const prefix = options.prefix ?? "djs_plugin:cd";
         if (typeof prefix !== "string" || !PREFIX.test(prefix)) {
             throw new TypeError(`prefix must be a non-empty string without spaces: ${String(prefix)}`);
         }

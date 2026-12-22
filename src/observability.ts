@@ -24,7 +24,7 @@ export interface ObservabilitySource {
 }
 
 export interface PrometheusOptions {
-  /** Metric name prefix; default "mythical". */
+  /** Metric name prefix; default "djs_plugin". */
   readonly prefix?: string;
   /** Optional framework health snapshot to append as Prometheus gauges/counters. */
   readonly health?: FrameworkHealth;
@@ -33,7 +33,7 @@ export interface PrometheusOptions {
 const PREFIX = /^[a-zA-Z_:][a-zA-Z0-9_:]*$/;
 
 function checkPrefix(raw: string | undefined): string {
-  const prefix = raw ?? "mythical";
+  const prefix = raw ?? "djs_plugin";
   if (typeof prefix !== "string" || !PREFIX.test(prefix)) {
     throw new TypeError(`Prometheus prefix must match ${String(PREFIX)} (letters, digits, _ or :, not starting with a digit)`);
   }

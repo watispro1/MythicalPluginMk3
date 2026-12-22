@@ -10,22 +10,22 @@ the driver you already have:
 
 | Store | Import | Client |
 | --- | --- | --- |
-| `MemoryConfigStore` | `mythicalpluginmk3` | none |
-| `JsonFileConfigStore` | `mythicalpluginmk3` | none, writes a JSON file |
-| `MongoConfigStore` | `mythicalpluginmk3` | collection with `findOne`, `updateOne`, `deleteMany` |
-| `SqliteConfigStore` | `mythicalpluginmk3/storage/sqlite` | better-sqlite3 or node:sqlite database |
-| `RedisConfigStore` | `mythicalpluginmk3/storage/redis` | hash client (`hGet`, `hSet`, `hDel`, `hLen`, `del`) |
-| `PostgresConfigStore` | `mythicalpluginmk3/storage/postgres` | `pg` Pool or Client (`query`) |
+| `MemoryConfigStore` | `djs-plugin` | none |
+| `JsonFileConfigStore` | `djs-plugin` | none, writes a JSON file |
+| `MongoConfigStore` | `djs-plugin` | collection with `findOne`, `updateOne`, `deleteMany` |
+| `SqliteConfigStore` | `djs-plugin/storage/sqlite` | better-sqlite3 or node:sqlite database |
+| `RedisConfigStore` | `djs-plugin/storage/redis` | hash client (`hGet`, `hSet`, `hDel`, `hLen`, `del`) |
+| `PostgresConfigStore` | `djs-plugin/storage/postgres` | `pg` Pool or Client (`query`) |
 
 ## SQLite
 
 `SqliteConfigStore` keeps one row per guild and plugin in a table (default
-`mythical_config`, created when the store is built). It works with
+`djs_plugin_config`, created when the store is built). It works with
 [better-sqlite3](https://www.npmjs.com/package/better-sqlite3) and with Node's
 built-in `node:sqlite` (`DatabaseSync`):
 
 ```ts
-import { SqliteConfigStore } from "mythicalpluginmk3/storage/sqlite";
+import { SqliteConfigStore } from "djs-plugin/storage/sqlite";
 import Database from "better-sqlite3";
 
 const db = new Database("bot.db");
@@ -35,7 +35,7 @@ const store = new SqliteConfigStore(db);
 
 ```ts
 import { DatabaseSync } from "node:sqlite";
-import { SqliteConfigStore } from "mythicalpluginmk3/storage/sqlite";
+import { SqliteConfigStore } from "djs-plugin/storage/sqlite";
 
 const store = new SqliteConfigStore(new DatabaseSync("bot.db"));
 ```
@@ -46,12 +46,12 @@ stored as JSON text.
 ## Redis
 
 `RedisConfigStore` keeps one hash per guild: key `<prefix>:<guildId>` (prefix
-default `mythical`), field `<plugin>`, value JSON. `ioredis` fits the client
+default `djs-plugin`), field `<plugin>`, value JSON. `ioredis` fits the client
 shape as is:
 
 ```ts
 import Redis from "ioredis";
-import { RedisConfigStore } from "mythicalpluginmk3/storage/redis";
+import { RedisConfigStore } from "djs-plugin/storage/redis";
 
 const store = new RedisConfigStore(new Redis(process.env.REDIS_URL!), { prefix: "mybot" });
 ```
@@ -64,12 +64,12 @@ hash.
 ## PostgreSQL
 
 `PostgresConfigStore` keeps one row per guild and plugin, with values in a
-`JSONB` column. Create the table (default `mythical_config`) once at start-up
+`JSONB` column. Create the table (default `djs_plugin_config`) once at start-up
 with `ensurePostgresSchema`, passing the same client:
 
 ```ts
 import { Pool } from "pg";
-import { PostgresConfigStore, ensurePostgresSchema } from "mythicalpluginmk3/storage/postgres";
+import { PostgresConfigStore, ensurePostgresSchema } from "djs-plugin/storage/postgres";
 
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 await ensurePostgresSchema(pool);
@@ -125,7 +125,7 @@ for a guild, as saved (not merged with defaults):
 const data = await framework.exportGuildData(guildId);
 // {
 //   guildId, exportedAt: "2026-12-09T12:00:00.000Z",
-//   framework: { name: "mythicalpluginmk3", version: "0.4.0" },
+//   framework: { name: "djs-plugin", version: "0.4.0" },
 //   plugins: { greet: { greeting: "Hi" } },   // plugins that never saved are left out
 //   permissions: { roles: {...}, ... } | null,
 //   pluginSwitches: { disabled: [...] } | null,
@@ -170,20 +170,20 @@ stored, and never put guild ids, plugin keys or values into SQL or key text.
 
 ## MongoDB subpath & distributed Redis cooldowns (0.9.0+)
 
-Starting in `0.9.0`, `MongoConfigStore` lives at `mythicalpluginmk3/storage/mongo`
+Starting in `0.9.0`, `MongoConfigStore` lives at `djs-plugin/storage/mongo`
 alongside `sqlite`, `redis`, and `postgres`:
 
 ```ts
-import { MongoConfigStore } from "mythicalpluginmk3/storage/mongo";
+import { MongoConfigStore } from "djs-plugin/storage/mongo";
 ```
 
 For multi-process or sharded bots, pass `RedisCooldownStore` from
-`mythicalpluginmk3/storage/redis` as `cooldownStore` to `createFramework()`:
+`djs-plugin/storage/redis` as `cooldownStore` to `createFramework()`:
 
 ```ts
 import Redis from "ioredis";
-import { createFramework } from "mythicalpluginmk3";
-import { RedisConfigStore, RedisCooldownStore } from "mythicalpluginmk3/storage/redis";
+import { createFramework } from "djs-plugin";
+import { RedisConfigStore, RedisCooldownStore } from "djs-plugin/storage/redis";
 
 const redis = new Redis(process.env.REDIS_URL!);
 const framework = createFramework({

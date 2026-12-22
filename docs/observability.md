@@ -11,16 +11,16 @@ The framework keeps health and metrics in memory:
   `/status` command.
 
 Hosts that run an HTTP server, a container health probe or a Prometheus
-scraper can export the same data with the `mythicalpluginmk3/observability`
+scraper can export the same data with the `djs-plugin/observability`
 subpath. It uses only `node:http` and has no runtime dependencies.
 
 ## Prometheus text
 
 `metricsToPrometheus(metrics, { prefix })` turns `framework.metrics()` into
-Prometheus text exposition format 0.0.4. The prefix defaults to `mythical`.
+Prometheus text exposition format 0.0.4. The prefix defaults to `djs-plugin`.
 
 ```ts
-import { metricsToPrometheus } from "mythicalpluginmk3/observability";
+import { metricsToPrometheus } from "djs-plugin/observability";
 
 const text = metricsToPrometheus(framework.metrics());
 ```
@@ -29,12 +29,12 @@ Metric names with the default prefix:
 
 | Metric | Type | Meaning |
 | --- | --- | --- |
-| `mythical_runs_total` | counter | All handler runs. |
-| `mythical_errors_total` | counter | All handler errors. |
-| `mythical_handler_runs_total` | counter | Runs by `kind`, `plugin` and `path`. |
-| `mythical_handler_errors_total` | counter | Errors by `kind`, `plugin` and `path`. |
-| `mythical_handler_duration_ms_avg` | gauge | Average duration in milliseconds. |
-| `mythical_handler_duration_ms_max` | gauge | Maximum duration in milliseconds. |
+| `djs_plugin_runs_total` | counter | All handler runs. |
+| `djs_plugin_errors_total` | counter | All handler errors. |
+| `djs_plugin_handler_runs_total` | counter | Runs by `kind`, `plugin` and `path`. |
+| `djs_plugin_handler_errors_total` | counter | Errors by `kind`, `plugin` and `path`. |
+| `djs_plugin_handler_duration_ms_avg` | gauge | Average duration in milliseconds. |
+| `djs_plugin_handler_duration_ms_max` | gauge | Maximum duration in milliseconds. |
 
 Label values are escaped for quotes, backslashes and newlines. Handlers are
 sorted by kind, plugin and path so output does not jump between scrapes. A bad
@@ -61,7 +61,7 @@ be different.
 
 ```ts
 import { createServer } from "node:http";
-import { createObservabilityHandler } from "mythicalpluginmk3/observability";
+import { createObservabilityHandler } from "djs-plugin/observability";
 
 const server = createServer(createObservabilityHandler({ framework }));
 ```
@@ -72,7 +72,7 @@ const server = createServer(createObservabilityHandler({ framework }));
 creates and starts an HTTP server and returns it:
 
 ```ts
-import { createObservabilityServer } from "mythicalpluginmk3/observability";
+import { createObservabilityServer } from "djs-plugin/observability";
 
 const obs = await createObservabilityServer({ framework, host: "127.0.0.1", port: 3000 });
 console.log(`Health: ${obs.url}/health`);

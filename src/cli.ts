@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 /**
- * The `mythical` command line tool: scaffold a bot, add a plugin, or validate
+ * The framework command line tool: scaffold a bot, add a plugin, or validate
  * plugins without a Discord client. Zero runtime dependencies; flags only, so
  * every command works the same in a terminal and in tests.
  */
 import { existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import { parseArgs } from "node:util";
-import { FRAMEWORK_VERSION } from "./meta";
+import { FRAMEWORK_NAME, FRAMEWORK_VERSION } from "./meta";
 import { pluginFileName, pluginTestFileName, generatePluginSource, generatePluginTestSource, type PluginTemplateLanguage, type GeneratedFile } from "./pluginTemplate";
 import {
   generateHandlerSource,
@@ -23,7 +23,7 @@ import { formatValidateResult, validatePlugins } from "./cli/validate";
 import { deployCommands, diffRemoteCommands, formatDeployResult, formatDiffResult } from "./cli/deploy";
 import type { RegistrationTarget } from "./registration";
 
-const USAGE = `Usage: mythical <command> [options]
+const USAGE = `Usage: ${FRAMEWORK_NAME} <command> [options]
 
 Commands:
   init [dir]                 Create a TypeScript bot project (default: current folder)
@@ -41,10 +41,10 @@ Commands:
       --dir <folder>         Where to write it (default: src/commands, src/components, ...)
       --esm, --cjs, --js, --test
   validate [files...]        Check plugin, command and handler definitions without a client
-      --config <file>        Config or plugin file (default: mythical.config.ts/.js/.mjs/.cjs)
+      --config <file>        Config or plugin file (default: ${FRAMEWORK_NAME}.config.ts/.js/.mjs/.cjs)
   diff [files...]            Compare local commands against what Discord currently has registered
   deploy [files...]          Register commands with Discord (skips when unchanged)
-      --config <file>        Config or plugin file (default: mythical.config.ts/.js/.mjs/.cjs)
+      --config <file>        Config or plugin file (default: ${FRAMEWORK_NAME}.config.ts/.js/.mjs/.cjs)
       --global               Target global commands
       --guild <id>           Target a single guild (defaults to DEV_GUILD_ID if set)
       --app-id <id>          Discord application id (defaults to DISCORD_APPLICATION_ID)
@@ -241,7 +241,7 @@ async function run(argv: readonly string[], io: CliIo): Promise<number> {
       },
     });
   } catch (error) {
-    throw new CliError(`${error instanceof Error ? error.message : String(error)}\nRun mythical --help for usage.`);
+    throw new CliError(`${error instanceof Error ? error.message : String(error)}\nRun ${FRAMEWORK_NAME} --help for usage.`);
   }
   const values = parsed.values as Record<string, unknown>;
   if (values["help"] === true || (parsed.positionals.length === 0 && !values["version"])) {
@@ -273,7 +273,7 @@ async function run(argv: readonly string[], io: CliIo): Promise<number> {
     case "deploy":
       return runDiffOrDeploy("deploy", rest, values, io);
     default:
-      throw new CliError(`unknown command "${String(command)}"\nRun mythical --help for usage.`);
+      throw new CliError(`unknown command "${String(command)}"\nRun ${FRAMEWORK_NAME} --help for usage.`);
   }
 }
 

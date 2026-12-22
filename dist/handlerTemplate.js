@@ -7,7 +7,7 @@ exports.generateHandlerSource = generateHandlerSource;
 exports.generateHandlerTestSource = generateHandlerTestSource;
 /**
  * Templates for standalone commands, components, context menus and events,
- * written by `mythical create-command`, `create-component`,
+ * written by the CLI `create-command`, `create-component`,
  * `create-context-menu` and `create-event`. Pure string builders, like
  * pluginTemplate.ts.
  */
