@@ -53,10 +53,10 @@ export const notesPlugin = definePlugin({
           },
         },
       ],
-      async autocomplete(interaction, ctx) {
-        const typed = interaction.options.getFocused().toLowerCase();
+      async autocomplete(ctx) {
+        const typed = ctx.interaction.options.getFocused().toLowerCase();
         const titles = Object.keys(ctx.config.notes).filter((t) => t.includes(typed));
-        await interaction.respond(titles.slice(0, 25).map((t) => ({ name: t, value: t })));
+        await ctx.interaction.respond(titles.slice(0, 25).map((t) => ({ name: t, value: t })));
       },
     },
   ],

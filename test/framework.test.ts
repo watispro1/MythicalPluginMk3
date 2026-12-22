@@ -280,7 +280,7 @@ test("autocomplete gets default config when the read fails and the fallback is o
     config: { word: field.string("dflt") },
     commands: [{
       name: "pick", description: "Pick", run: () => Promise.resolve(),
-      autocomplete: (_i, ctx) => { seen = ctx.config.word; return Promise.resolve(); },
+      autocomplete: (ctx) => { seen = ctx.config.word; return Promise.resolve(); },
     }],
   });
   // Only the plugin's own config fails; the permission overrides still load.
@@ -302,11 +302,11 @@ test("autocomplete gives no choices to members below the command's level", async
     name: "secret",
     commands: [{
       name: "vault", description: "Vault", level: "admin", run: () => Promise.resolve(),
-      autocomplete: async (i) => { asked.push(i.user.id); await i.respond([{ name: "hidden", value: "hidden" }]); },
+      autocomplete: async (ctx) => { asked.push(ctx.userId); await ctx.interaction.respond([{ name: "hidden", value: "hidden" }]); },
     }, {
       name: "notes", description: "Notes",
       subcommands: [{ name: "read", description: "Read", run: () => Promise.resolve() }, { name: "wipe", description: "Wipe", level: "moderator", run: () => Promise.resolve() }],
-      autocomplete: async (i) => { asked.push(i.options.getSubcommand(false) ?? ""); await i.respond([]); },
+      autocomplete: async (ctx) => { asked.push(ctx.interaction.options.getSubcommand(false) ?? ""); await ctx.interaction.respond([]); },
     }],
   });
   const store = new MemoryConfigStore();

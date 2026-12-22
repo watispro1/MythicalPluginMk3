@@ -114,8 +114,8 @@ test("subcommand groups: build, resolve, gate inheritance, autocomplete, and dec
             ],
           },
         ],
-        async autocomplete(interaction) {
-          await interaction.respond([{ name: "general", value: "general" }]);
+        async autocomplete(ctx) {
+          await ctx.interaction.respond([{ name: "general", value: "general" }]);
         },
       },
     ],

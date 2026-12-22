@@ -133,7 +133,7 @@ test("the test harness runs commands with options, components, modals, autocompl
           const name = ctx.interaction.options.getString("name") ?? "you";
           await ctx.interaction.reply({ content: `${ctx.config.greeting}, ${name}!`, components: [], allowedMentions: { parse: [] }, flags: 64 });
         },
-        autocomplete: async (i) => i.respond([{ name: `${i.options.getFocused()}!`, value: "x" }]),
+        autocomplete: async (ctx) => ctx.interaction.respond([{ name: `${ctx.interaction.options.getFocused()}!`, value: "x" }]),
       },
     ],
     components: [

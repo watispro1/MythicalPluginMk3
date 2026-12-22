@@ -24,7 +24,7 @@ function setup(extra: Partial<FrameworkOptions> = {}) {
     dependsOn: ["economy"],
     commands: [{
       name: "buy", description: "Buy", run: () => Promise.resolve(void calls.push("buy")),
-      autocomplete: async (i) => { calls.push("autocomplete"); await i.respond([{ name: "sword", value: "sword" }]); },
+      autocomplete: async (ctx) => { calls.push("autocomplete"); await ctx.interaction.respond([{ name: "sword", value: "sword" }]); },
     }],
   });
   const settings = definePlugin({

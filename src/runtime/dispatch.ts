@@ -13,7 +13,7 @@ import { defaultsOf } from "../config/schema";
 import { resolveEntry, type PluginRegistry } from "../registry";
 import { safeReply } from "../reply";
 import type { CommandContext, ComponentContext, ComponentInteraction, ContextMenuContext, ContextMenuKind, Plugin } from "../types";
-import { interactionContext, type ContextRuntime } from "./contexts";
+import { autocompleteContext, interactionContext, type ContextRuntime } from "./contexts";
 import { levelAllows, passGates, readOrDefault, type GatePass, type GateRuntime } from "./gates";
 import type { MetricsTracker } from "./metrics";
 import type { Middleware, MiddlewareContext, MiddlewareKind } from "./options";
@@ -189,9 +189,13 @@ export async function dispatchComponent(rt: DispatchRuntime, interaction: Compon
 
 export async function dispatchAutocomplete(rt: DispatchRuntime, interaction: AutocompleteInteraction): Promise<boolean> {
   const entry = rt.registry.command(interaction.commandName);
-  if (!entry?.command.autocomplete) return false;
+  if (!entry) return false;
   const group = typeof interaction.options.getSubcommandGroup === "function" ? interaction.options.getSubcommandGroup(false) : null;
   const resolved = resolveEntry(entry, interaction.options.getSubcommand(false), group);
+  const handler = resolved?.subcommand?.autocomplete
+    ? resolved.subcommand.autocomplete.bind(resolved.subcommand)
+    : entry.command.autocomplete?.bind(entry.command);
+  if (!handler) return false;
   const level = resolved?.subcommand?.level ?? resolved?.group?.level ?? entry.command.level;
   const allowed =
     resolved !== null &&
@@ -207,6 +211,20 @@ export async function dispatchAutocomplete(rt: DispatchRuntime, interaction: Aut
     values: defaultsOf(schema),
     issues: [],
   });
-  await entry.command.autocomplete(interaction, { config: config.values });
+  const ctx = autocompleteContext(rt, entry.plugin, interaction, config, resolved.path);
+  const start = performance.now();
+  let failed = false;
+  const work = (async () => {
+    try {
+      await handler(ctx);
+    } catch (error) {
+      failed = true;
+      rt.reportError(entry.plugin, error, `autocomplete /${resolved.path}`);
+      throw error;
+    } finally {
+      rt.metrics.record("autocomplete", entry.plugin.name, resolved.path, performance.now() - start, failed);
+    }
+  })();
+  await rt.scopes.track(entry.plugin.name, work);
   return true;
 }

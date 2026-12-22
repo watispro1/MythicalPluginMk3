@@ -50,6 +50,7 @@ function checkSubcommand(issues: Issue[], path: string, sub: SubcommandDefinitio
   checkDescription(issues, where, sub.description);
   if (typeof sub.run !== "function") issues.push({ path: where, message: "run must be a function" });
   if (sub.options !== undefined && typeof sub.options !== "function") issues.push({ path: where, message: "options must be a function of the subcommand builder" });
+  if (sub.autocomplete !== undefined && typeof sub.autocomplete !== "function") issues.push({ path: where, message: "autocomplete must be a function" });
   checkGates(issues, where, sub);
 }
 

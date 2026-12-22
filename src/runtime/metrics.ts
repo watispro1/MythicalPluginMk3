@@ -4,8 +4,10 @@
  */
 import type { MiddlewareKind } from "./options";
 
+export type HandlerKind = MiddlewareKind | "autocomplete";
+
 export interface HandlerMetrics {
-  readonly kind: MiddlewareKind;
+  readonly kind: HandlerKind;
   readonly plugin: string;
   readonly path: string;
   readonly runs: number;
@@ -22,7 +24,7 @@ export interface FrameworkMetrics {
 }
 
 interface MutableEntry {
-  readonly kind: MiddlewareKind;
+  readonly kind: HandlerKind;
   readonly plugin: string;
   readonly path: string;
   runs: number;
@@ -34,7 +36,7 @@ interface MutableEntry {
 export class MetricsTracker {
   private readonly entries = new Map<string, MutableEntry>();
 
-  record(kind: MiddlewareKind, plugin: string, path: string, durationMs: number, failed: boolean): void {
+  record(kind: HandlerKind, plugin: string, path: string, durationMs: number, failed: boolean): void {
     const key = `${kind}:${plugin}:${path}`;
     let entry = this.entries.get(key);
     if (!entry) {

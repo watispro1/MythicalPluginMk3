@@ -1,11 +1,13 @@
 /** The context objects handed to plugin handlers and hooks. */
-import type { ChatInputCommandInteraction, Client, ContextMenuCommandInteraction } from "discord.js";
+import type { AutocompleteInteraction, ChatInputCommandInteraction, Client, ContextMenuCommandInteraction } from "discord.js";
+import type { ConfigSchema } from "../config/schema";
+import type { ResolvedConfig } from "../config/resolve";
 import type { CooldownTracker } from "../cooldowns";
 import { safeReply } from "../reply";
 import { ERROR_CODES, FrameworkError } from "../errors";
 import type { EventKey, PluginEventHandler } from "../events";
 import type { ServiceKey } from "../services";
-import type { ComponentInteraction, EventContext, FrameworkLogger, LifecycleContext, Plugin, PremiumAccess } from "../types";
+import type { AutocompleteContext, ComponentInteraction, EventContext, FrameworkLogger, LifecycleContext, Plugin, PremiumAccess } from "../types";
 import type { GatePass } from "./gates";
 import type { ResolvedOptions } from "./options";
 import type { Scopes } from "./scope";
@@ -70,6 +72,29 @@ export function interactionContext(
     service: <T = unknown>(key: ServiceKey<T> | string) => rt.service(key),
     requireService: <T = unknown>(key: ServiceKey<T> | string) => rt.requireService(key),
     emitEvent: <T>(key: EventKey<T> | string, payload: T) => rt.emitEvent(key, payload),
+  };
+}
+
+export function autocompleteContext(
+  rt: ContextRuntime,
+  plugin: Plugin,
+  interaction: AutocompleteInteraction,
+  config: ResolvedConfig<ConfigSchema>,
+  commandPath: string,
+): AutocompleteContext {
+  return {
+    plugin: plugin.name,
+    guildId: interaction.guildId,
+    userId: interaction.user.id,
+    config: config.values,
+    configIssues: config.issues,
+    branding: rt.options.branding,
+    premium: premiumAccess(rt, interaction.guildId),
+    log: rt.pluginLogger(plugin.name),
+    interaction,
+    commandPath,
+    service: <T = unknown>(key: ServiceKey<T> | string) => rt.service(key),
+    requireService: <T = unknown>(key: ServiceKey<T> | string) => rt.requireService(key),
   };
 }
 

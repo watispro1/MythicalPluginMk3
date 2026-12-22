@@ -331,11 +331,11 @@ test("autocomplete looks the command up once", async () => {
   const p = definePlugin({
     name: "p",
     commands: [
-      { name: "pick", description: "Pick", autocomplete: async (i) => { answered++; await i.respond([]); }, run: () => Promise.resolve() },
+      { name: "pick", description: "Pick", autocomplete: async (ctx) => { answered++; await ctx.interaction.respond([]); }, run: () => Promise.resolve() },
       {
         name: "multi",
         description: "Multi",
-        autocomplete: async (i) => { answered++; await i.respond([]); },
+        autocomplete: async (ctx) => { answered++; await ctx.interaction.respond([]); },
         subcommands: [{ name: "a", description: "a", run: () => Promise.resolve() }],
       },
     ],

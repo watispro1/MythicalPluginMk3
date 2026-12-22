@@ -35,7 +35,7 @@ export { createScopedLogger } from "./logger";
 export { defineServiceKey, type ServiceKey } from "./services";
 export { defineEventKey, type EventKey, type PluginEventHandler } from "./events";
 export { formatHealth, type FrameworkHealth, type PluginHealth } from "./runtime/health";
-export { formatMetrics, type FrameworkMetrics, type HandlerMetrics } from "./runtime/metrics";
+export { formatMetrics, type FrameworkMetrics, type HandlerKind, type HandlerMetrics } from "./runtime/metrics";
 export type { HotSwapResult, PluginStatus } from "./runtime/host";
 export type { PluginErrorRecord } from "./runtime/scope";
 export {
@@ -103,6 +103,7 @@ export {
   isComponentDefinition,
   isContextMenuDefinition,
   isEventsDefinition,
+  type AutocompleteContext,
   type Branding,
   type CommandContext,
   type CommandDefinition,

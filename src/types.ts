@@ -100,6 +100,26 @@ export interface ComponentContext<S extends ConfigSchema = ConfigSchema> extends
   readonly version: number;
 }
 
+export interface AutocompleteContext<S extends ConfigSchema = ConfigSchema> {
+  readonly plugin: string;
+  readonly guildId: string | null;
+  readonly userId: string;
+  /** This guild's config for the plugin (the defaults in DMs). */
+  readonly config: ConfigOf<S>;
+  /** Stored config values that were ignored because they don't fit the schema. */
+  readonly configIssues: readonly Issue[];
+  readonly branding: Branding;
+  readonly premium: PremiumAccess;
+  readonly log: FrameworkLogger;
+  readonly interaction: AutocompleteInteraction;
+  /** "ping", "tags add" for a subcommand, or "config channel set" for a subcommand in a group. */
+  readonly commandPath: string;
+  /** Read a service exposed by another loaded plugin (undefined when not loaded, disabled or unset). */
+  service<T = unknown>(key: ServiceKey<T> | string): T | undefined;
+  /** Like service(), but throws FrameworkError("service_unavailable") when the service is not available. */
+  requireService<T = unknown>(key: ServiceKey<T> | string): T;
+}
+
 export interface LifecycleContext<S extends ConfigSchema = ConfigSchema> {
   readonly plugin: string;
   readonly branding: Branding;
@@ -183,6 +203,7 @@ export interface SubcommandDefinition<S extends ConfigSchema = ConfigSchema> ext
   readonly botPermissions?: readonly PermissionResolvable[];
   options?(builder: SlashCommandSubcommandBuilder): SlashCommandSubcommandBuilder;
   run(ctx: CommandContext<S>): Promise<void>;
+  autocomplete?(ctx: AutocompleteContext<S>): Promise<void>;
 }
 
 export interface SubcommandGroupDefinition<S extends ConfigSchema = ConfigSchema> extends Gated {
@@ -211,7 +232,7 @@ export interface CommandDefinition<S extends ConfigSchema = ConfigSchema> extend
   run?(ctx: CommandContext<S>): Promise<void>;
   readonly subcommands?: readonly SubcommandDefinition<S>[];
   readonly subcommandGroups?: readonly SubcommandGroupDefinition<S>[];
-  autocomplete?(interaction: AutocompleteInteraction, ctx: { readonly config: ConfigOf<S> }): Promise<void>;
+  autocomplete?(ctx: AutocompleteContext<S>): Promise<void>;
 }
 
 export interface ContextMenuDefinition<S extends ConfigSchema = ConfigSchema> extends Gated {
