@@ -24,7 +24,7 @@ function checkDescription(issues: Issue[], path: string, description: unknown): 
   }
 }
 
-function checkGates(issues: Issue[], path: string, def: { level?: unknown; cooldown?: unknown; premiumOnly?: unknown }): void {
+function checkGates(issues: Issue[], path: string, def: { level?: unknown; cooldown?: unknown; premiumOnly?: unknown; defer?: unknown }): void {
   if (def.level !== undefined) {
     const known = typeof def.level === "string" && def.level in LEVELS;
     const numeric = typeof def.level === "number" && Number.isInteger(def.level) && def.level >= 0 && def.level <= LEVELS.developer;
@@ -40,6 +40,9 @@ function checkGates(issues: Issue[], path: string, def: { level?: unknown; coold
     }
   }
   if (def.premiumOnly !== undefined && typeof def.premiumOnly !== "boolean") issues.push({ path: `${path} > premiumOnly`, message: "must be true or false" });
+  if (def.defer !== undefined && typeof def.defer !== "boolean" && def.defer !== "ephemeral" && def.defer !== "update") {
+    issues.push({ path: `${path} > defer`, message: 'must be true, false, "ephemeral", or "update"' });
+  }
 }
 
 function checkSubcommand(issues: Issue[], path: string, sub: SubcommandDefinition, seen: Set<string>): void {
@@ -116,6 +119,9 @@ function checkComponent(issues: Issue[], path: string, component: ComponentDefin
   if (component.ownerArg !== undefined && (!Number.isInteger(component.ownerArg) || component.ownerArg < 0)) {
     issues.push({ path: where, message: "ownerArg must be an argument index (0 or more)" });
   }
+  if (component.guildOnly !== undefined && typeof component.guildOnly !== "boolean") {
+    issues.push({ path: where, message: "guildOnly must be true or false" });
+  }
   if (typeof component.run !== "function") issues.push({ path: where, message: "run must be a function" });
   // A customId needs room for the prefix and at least one snowflake argument.
   if (`xxxxxxxx:${pluginName}:${String(component.name)}:v${component.version}:00000000000000000000`.length > CUSTOM_ID_MAX) {
@@ -163,6 +169,9 @@ export function validatePlugin(plugin: unknown): Issue[] {
   }
   for (const hook of ["provides", "onLoad", "onReady", "onUnload", "onEnable", "onDisable", "onConfigChange", "onError", "validateConfig"] as const) {
     if (def[hook] !== undefined && typeof def[hook] !== "function") issues.push({ path: `${path} > ${hook}`, message: "must be a function" });
+  }
+  if (def.middleware !== undefined && (!Array.isArray(def.middleware) || def.middleware.some((fn) => typeof fn !== "function"))) {
+    issues.push({ path: `${path} > middleware`, message: "must be a list of functions" });
   }
   issues.push(...checkDependencySpecs(plugin, PLUGIN_NAME));
   if (def.version !== undefined && (typeof def.version !== "string" || parseVersion(def.version) === null)) {

@@ -2,6 +2,7 @@ import type { ChatInputCommandInteraction, ContextMenuCommandInteraction } from 
 import type { ConfigStore } from "../storage/types";
 import type { LevelRules } from "../permissions";
 import { DEFAULT_LEVEL_RULES, describeLevel } from "../permissions";
+import type { ServiceKey } from "../services";
 import type { Branding, ComponentInteraction, FrameworkLogger, PremiumHooks } from "../types";
 import type { AppDefinition } from "../app";
 import type { ConfigSchema } from "../config/schema";
@@ -49,8 +50,13 @@ export interface MiddlewareContext {
   readonly guildId: string | null;
   readonly userId: string;
   readonly level: number;
+  readonly config: Readonly<Record<string, unknown>>;
+  readonly branding: Branding;
+  readonly log: FrameworkLogger;
   readonly interaction: ChatInputCommandInteraction | ContextMenuCommandInteraction | ComponentInteraction;
   readonly replyPrivately: (content: string) => Promise<boolean>;
+  service<T = unknown>(key: ServiceKey<T> | string): T | undefined;
+  requireService<T = unknown>(key: ServiceKey<T> | string): T;
 }
 
 /**

@@ -4,6 +4,7 @@
  */
 import {
   ApplicationCommandType,
+  MessageFlags,
   type AutocompleteInteraction,
   type ChatInputCommandInteraction,
   type ContextMenuCommandInteraction,
@@ -12,7 +13,7 @@ import { parseCustomId } from "../customId";
 import { defaultsOf } from "../config/schema";
 import { resolveEntry, type PluginRegistry } from "../registry";
 import { safeReply } from "../reply";
-import type { CommandContext, ComponentContext, ComponentInteraction, ContextMenuContext, ContextMenuKind, Plugin } from "../types";
+import type { CommandContext, ComponentContext, ComponentInteraction, ContextMenuContext, ContextMenuKind, DeferMode, Plugin } from "../types";
 import { autocompleteContext, interactionContext, type ContextRuntime } from "./contexts";
 import { levelAllows, passGates, readOrDefault, type GatePass, type GateRuntime } from "./gates";
 import type { MetricsTracker } from "./metrics";
@@ -24,6 +25,57 @@ export interface DispatchRuntime extends GateRuntime, ContextRuntime {
   readonly metrics: MetricsTracker;
   ownsCustomId(customId: string): boolean;
   reportError(plugin: Plugin, error: unknown, where: string): void;
+}
+
+async function applyDefer(
+  interaction: ChatInputCommandInteraction | ContextMenuCommandInteraction | ComponentInteraction,
+  mode: DeferMode | undefined,
+): Promise<void> {
+  if (!mode || interaction.deferred || interaction.replied) return;
+  if (mode === "update") {
+    const canUpdate = (interaction.isButton?.() || interaction.isAnySelectMenu?.()) && typeof (interaction as { deferUpdate?: unknown }).deferUpdate === "function";
+    if (canUpdate) {
+      await (interaction as { deferUpdate: () => Promise<unknown> }).deferUpdate();
+      return;
+    }
+    await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+    return;
+  }
+  if (mode === "ephemeral") {
+    await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+    return;
+  }
+  await interaction.deferReply();
+}
+
+function buildMiddlewareContext(
+  kind: MiddlewareKind,
+  plugin: Plugin,
+  path: string,
+  interaction: ChatInputCommandInteraction | ContextMenuCommandInteraction | ComponentInteraction,
+  base: ReturnType<typeof interactionContext>,
+): MiddlewareContext {
+  return {
+    kind,
+    plugin: plugin.name,
+    path,
+    guildId: interaction.guildId,
+    userId: interaction.user.id,
+    level: base.level,
+    config: base.config,
+    branding: base.branding,
+    log: base.log,
+    interaction,
+    replyPrivately: base.replyPrivately,
+    service: base.service,
+    requireService: base.requireService,
+  };
+}
+
+function middlewareFor(rt: DispatchRuntime, plugin: Plugin): readonly Middleware[] {
+  const own = plugin.definition.middleware;
+  if (!own?.length) return rt.options.middleware;
+  return rt.options.middleware.length ? [...rt.options.middleware, ...own] : own;
 }
 
 async function runChain(middleware: readonly Middleware[], ctx: MiddlewareContext, handler: () => Promise<void>): Promise<void> {
@@ -87,19 +139,12 @@ export async function dispatchCommand(rt: DispatchRuntime, interaction: ChatInpu
   const base = interactionContext(rt, resolved.plugin, interaction, pass);
   const ctx: CommandContext = { ...base, interaction, commandPath: resolved.path };
   const run = subcommand ? subcommand.run.bind(subcommand) : command.run?.bind(command);
-  const mwCtx: MiddlewareContext = {
-    kind: "command",
-    plugin: resolved.plugin.name,
-    path: resolved.path,
-    guildId: interaction.guildId,
-    userId: interaction.user.id,
-    level: pass.level,
-    interaction,
-    replyPrivately: base.replyPrivately,
-  };
-  await guarded(rt, "command", resolved.plugin, resolved.path, `command /${resolved.path}`, pass, () =>
-    runChain(rt.options.middleware, mwCtx, () => (run ? run(ctx) : Promise.resolve())),
-  );
+  const defer = subcommand?.defer ?? grp?.defer ?? command.defer;
+  const mwCtx = buildMiddlewareContext("command", resolved.plugin, resolved.path, interaction, base);
+  await guarded(rt, "command", resolved.plugin, resolved.path, `command /${resolved.path}`, pass, async () => {
+    await applyDefer(interaction, defer);
+    await runChain(middlewareFor(rt, resolved.plugin), mwCtx, () => (run ? run(ctx) : Promise.resolve()));
+  });
   return true;
 }
 
@@ -130,17 +175,11 @@ export async function dispatchContextMenu(rt: DispatchRuntime, interaction: Cont
   if (!pass) return true;
   const base = interactionContext(rt, entry.plugin, interaction, pass);
   const ctx: ContextMenuContext = { ...base, interaction, kind, commandName: menu.name };
-  const mwCtx: MiddlewareContext = {
-    kind: "contextMenu",
-    plugin: entry.plugin.name,
-    path,
-    guildId: interaction.guildId,
-    userId: interaction.user.id,
-    level: pass.level,
-    interaction,
-    replyPrivately: base.replyPrivately,
-  };
-  await guarded(rt, "contextMenu", entry.plugin, path, `contextMenu ${path}`, pass, () => runChain(rt.options.middleware, mwCtx, () => menu.run(ctx)));
+  const mwCtx = buildMiddlewareContext("contextMenu", entry.plugin, path, interaction, base);
+  await guarded(rt, "contextMenu", entry.plugin, path, `contextMenu ${path}`, pass, async () => {
+    await applyDefer(interaction, menu.defer);
+    await runChain(middlewareFor(rt, entry.plugin), mwCtx, () => menu.run(ctx));
+  });
   return true;
 }
 
@@ -168,22 +207,18 @@ export async function dispatchComponent(rt: DispatchRuntime, interaction: Compon
     level: component.level,
     cooldown: component.cooldown,
     premiumOnly: component.premiumOnly,
+    guildOnly: component.guildOnly,
+    botPermissions: component.botPermissions,
     ownerId,
   });
   if (!pass) return true;
   const base = interactionContext(rt, entry.plugin, interaction, pass);
   const ctx: ComponentContext = { ...base, interaction, args: parsed.args, version: parsed.version };
-  const mwCtx: MiddlewareContext = {
-    kind: "component",
-    plugin: entry.plugin.name,
-    path,
-    guildId: interaction.guildId,
-    userId: interaction.user.id,
-    level: pass.level,
-    interaction,
-    replyPrivately: base.replyPrivately,
-  };
-  await guarded(rt, "component", entry.plugin, path, `component ${path}`, pass, () => runChain(rt.options.middleware, mwCtx, () => component.run(ctx)));
+  const mwCtx = buildMiddlewareContext("component", entry.plugin, path, interaction, base);
+  await guarded(rt, "component", entry.plugin, path, `component ${path}`, pass, async () => {
+    await applyDefer(interaction, component.defer);
+    await runChain(middlewareFor(rt, entry.plugin), mwCtx, () => component.run(ctx));
+  });
   return true;
 }
 
