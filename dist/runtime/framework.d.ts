@@ -1,5 +1,5 @@
 import type { AutocompleteInteraction, ChatInputCommandInteraction, Client, ContextMenuCommandBuilder, ContextMenuCommandInteraction, RESTPostAPIChatInputApplicationCommandsJSONBody, RESTPostAPIContextMenuApplicationCommandsJSONBody, SlashCommandBuilder } from "discord.js";
-import { CooldownTracker } from "../cooldowns";
+import { type CooldownStore } from "../cooldowns";
 import { type FrameworkDiagnostics } from "../diagnostics";
 import { type PermissionOverrides } from "../permissions";
 import type { PluginRegistry } from "../registry";
@@ -18,7 +18,7 @@ import { type GuildDataExport } from "./guildData";
 export declare class Framework implements GateRuntime {
     readonly options: ResolvedOptions;
     readonly config: ConfigService;
-    readonly cooldowns: CooldownTracker;
+    readonly cooldowns: CooldownStore;
     private readonly host;
     private readonly metricsTracker;
     private readonly loggers;

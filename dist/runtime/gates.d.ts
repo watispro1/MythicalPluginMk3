@@ -5,7 +5,7 @@
  * stops the run.
  */
 import { type PermissionResolvable } from "discord.js";
-import { type CooldownInput, type CooldownTracker } from "../cooldowns";
+import { type CooldownInput, type CooldownStore } from "../cooldowns";
 import { type Level } from "../permissions";
 import { type ConfigSchema } from "../config/schema";
 import type { ResolvedConfig } from "../config/resolve";
@@ -17,7 +17,7 @@ import { type InteractionFacts } from "./member";
 export interface GateRuntime {
     readonly options: ResolvedOptions;
     readonly config: ConfigService;
-    readonly cooldowns: CooldownTracker;
+    readonly cooldowns: CooldownStore;
     /** Whether the plugin is on bot-wide. */
     isPluginEnabled(name: string): boolean;
 }

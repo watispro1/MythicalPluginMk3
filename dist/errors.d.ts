@@ -23,6 +23,7 @@ export declare const ERROR_CODES: {
     readonly customIdTooLong: "custom_id_too_long";
     readonly tooManyCommands: "too_many_commands";
     readonly serviceUnavailable: "service_unavailable";
+    readonly guildOnly: "guild_only";
 };
 export type FrameworkErrorCode = (typeof ERROR_CODES)[keyof typeof ERROR_CODES];
 /** Base class for every error the framework throws on purpose. */

@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.RedisConfigStore = void 0;
+exports.RedisCooldownStore = exports.RedisConfigStore = void 0;
 const adapterCommon_1 = require("./adapterCommon");
 const types_1 = require("./types");
 const PREFIX = /^\S+$/;
@@ -47,3 +47,52 @@ class RedisConfigStore {
     }
 }
 exports.RedisConfigStore = RedisConfigStore;
+/**
+ * Distributed cooldown store backed by Redis atomic `SET ... PX ... NX` and `PTTL`.
+ */
+class RedisCooldownStore {
+    client;
+    prefix;
+    constructor(client, options = {}) {
+        this.client = client;
+        const prefix = options.prefix ?? "mythical:cd";
+        if (typeof prefix !== "string" || !PREFIX.test(prefix)) {
+            throw new TypeError(`prefix must be a non-empty string without spaces: ${String(prefix)}`);
+        }
+        this.prefix = prefix;
+    }
+    fullKey(key) {
+        return `${this.prefix}:${key}`;
+    }
+    async reserve(key, ms) {
+        if (ms <= 0)
+            return null;
+        const ttl = Math.max(1, Math.ceil(ms));
+        const full = this.fullKey(key);
+        const res = await this.client.set(full, "1", "PX", ttl, "NX");
+        if (res === "OK" || res === true)
+            return null;
+        const left = await this.client.pttl(full);
+        if (!Number.isFinite(left) || left <= 0)
+            return 1;
+        return Math.max(1, Math.ceil(left / 1000));
+    }
+    async release(key) {
+        await this.client.del(this.fullKey(key));
+    }
+    async remaining(key) {
+        const left = await this.client.pttl(this.fullKey(key));
+        return Number.isFinite(left) && left > 0 ? left : 0;
+    }
+    async clear(prefix) {
+        if (typeof this.client.keys !== "function")
+            return 0;
+        const pattern = prefix ? `${this.prefix}:${prefix}*` : `${this.prefix}:*`;
+        const matched = await this.client.keys(pattern);
+        if (!matched.length)
+            return 0;
+        const removed = await this.client.del(...matched);
+        return Number.isFinite(removed) ? Math.max(0, removed) : 0;
+    }
+}
+exports.RedisCooldownStore = RedisCooldownStore;

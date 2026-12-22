@@ -16,6 +16,47 @@ const reply_1 = require("../reply");
 const contexts_1 = require("./contexts");
 const gates_1 = require("./gates");
 const pluginState_1 = require("./pluginState");
+async function applyDefer(interaction, mode) {
+    if (!mode || interaction.deferred || interaction.replied)
+        return;
+    if (mode === "update") {
+        const canUpdate = (interaction.isButton?.() || interaction.isAnySelectMenu?.()) && typeof interaction.deferUpdate === "function";
+        if (canUpdate) {
+            await interaction.deferUpdate();
+            return;
+        }
+        await interaction.deferReply({ flags: discord_js_1.MessageFlags.Ephemeral });
+        return;
+    }
+    if (mode === "ephemeral") {
+        await interaction.deferReply({ flags: discord_js_1.MessageFlags.Ephemeral });
+        return;
+    }
+    await interaction.deferReply();
+}
+function buildMiddlewareContext(kind, plugin, path, interaction, base) {
+    return {
+        kind,
+        plugin: plugin.name,
+        path,
+        guildId: interaction.guildId,
+        userId: interaction.user.id,
+        level: base.level,
+        config: base.config,
+        branding: base.branding,
+        log: base.log,
+        interaction,
+        replyPrivately: base.replyPrivately,
+        service: base.service,
+        requireService: base.requireService,
+    };
+}
+function middlewareFor(rt, plugin) {
+    const own = plugin.definition.middleware;
+    if (!own?.length)
+        return rt.options.middleware;
+    return rt.options.middleware.length ? [...rt.options.middleware, ...own] : own;
+}
 async function runChain(middleware, ctx, handler) {
     if (!middleware.length)
         return handler();
@@ -34,18 +75,21 @@ async function runChain(middleware, ctx, handler) {
 async function guarded(rt, kind, plugin, path, where, pass, run) {
     const start = performance.now();
     let failed = false;
-    try {
-        await run();
-    }
-    catch (error) {
-        failed = true;
-        pass.release();
-        rt.reportError(plugin, error, where);
-        throw error;
-    }
-    finally {
-        rt.metrics.record(kind, plugin.name, path, performance.now() - start, failed);
-    }
+    const work = (async () => {
+        try {
+            await run();
+        }
+        catch (error) {
+            failed = true;
+            pass.release();
+            rt.reportError(plugin, error, where);
+            throw error;
+        }
+        finally {
+            rt.metrics.record(kind, plugin.name, path, performance.now() - start, failed);
+        }
+    })();
+    return rt.scopes.track(plugin.name, work);
 }
 async function dispatchCommand(rt, interaction) {
     const group = typeof interaction.options.getSubcommandGroup === "function" ? interaction.options.getSubcommandGroup(false) : null;
@@ -71,17 +115,12 @@ async function dispatchCommand(rt, interaction) {
     const base = (0, contexts_1.interactionContext)(rt, resolved.plugin, interaction, pass);
     const ctx = { ...base, interaction, commandPath: resolved.path };
     const run = subcommand ? subcommand.run.bind(subcommand) : command.run?.bind(command);
-    const mwCtx = {
-        kind: "command",
-        plugin: resolved.plugin.name,
-        path: resolved.path,
-        guildId: interaction.guildId,
-        userId: interaction.user.id,
-        level: pass.level,
-        interaction,
-        replyPrivately: base.replyPrivately,
-    };
-    await guarded(rt, "command", resolved.plugin, resolved.path, `command /${resolved.path}`, pass, () => runChain(rt.options.middleware, mwCtx, () => (run ? run(ctx) : Promise.resolve())));
+    const defer = subcommand?.defer ?? grp?.defer ?? command.defer;
+    const mwCtx = buildMiddlewareContext("command", resolved.plugin, resolved.path, interaction, base);
+    await guarded(rt, "command", resolved.plugin, resolved.path, `command /${resolved.path}`, pass, async () => {
+        await applyDefer(interaction, defer);
+        await runChain(middlewareFor(rt, resolved.plugin), mwCtx, () => (run ? run(ctx) : Promise.resolve()));
+    });
     return true;
 }
 function menuKindOf(interaction) {
@@ -115,17 +154,11 @@ async function dispatchContextMenu(rt, interaction) {
         return true;
     const base = (0, contexts_1.interactionContext)(rt, entry.plugin, interaction, pass);
     const ctx = { ...base, interaction, kind, commandName: menu.name };
-    const mwCtx = {
-        kind: "contextMenu",
-        plugin: entry.plugin.name,
-        path,
-        guildId: interaction.guildId,
-        userId: interaction.user.id,
-        level: pass.level,
-        interaction,
-        replyPrivately: base.replyPrivately,
-    };
-    await guarded(rt, "contextMenu", entry.plugin, path, `contextMenu ${path}`, pass, () => runChain(rt.options.middleware, mwCtx, () => menu.run(ctx)));
+    const mwCtx = buildMiddlewareContext("contextMenu", entry.plugin, path, interaction, base);
+    await guarded(rt, "contextMenu", entry.plugin, path, `contextMenu ${path}`, pass, async () => {
+        await applyDefer(interaction, menu.defer);
+        await runChain(middlewareFor(rt, entry.plugin), mwCtx, () => menu.run(ctx));
+    });
     return true;
 }
 async function dispatchComponent(rt, interaction) {
@@ -153,31 +186,32 @@ async function dispatchComponent(rt, interaction) {
         level: component.level,
         cooldown: component.cooldown,
         premiumOnly: component.premiumOnly,
+        guildOnly: component.guildOnly,
+        botPermissions: component.botPermissions,
         ownerId,
     });
     if (!pass)
         return true;
     const base = (0, contexts_1.interactionContext)(rt, entry.plugin, interaction, pass);
     const ctx = { ...base, interaction, args: parsed.args, version: parsed.version };
-    const mwCtx = {
-        kind: "component",
-        plugin: entry.plugin.name,
-        path,
-        guildId: interaction.guildId,
-        userId: interaction.user.id,
-        level: pass.level,
-        interaction,
-        replyPrivately: base.replyPrivately,
-    };
-    await guarded(rt, "component", entry.plugin, path, `component ${path}`, pass, () => runChain(rt.options.middleware, mwCtx, () => component.run(ctx)));
+    const mwCtx = buildMiddlewareContext("component", entry.plugin, path, interaction, base);
+    await guarded(rt, "component", entry.plugin, path, `component ${path}`, pass, async () => {
+        await applyDefer(interaction, component.defer);
+        await runChain(middlewareFor(rt, entry.plugin), mwCtx, () => component.run(ctx));
+    });
     return true;
 }
 async function dispatchAutocomplete(rt, interaction) {
     const entry = rt.registry.command(interaction.commandName);
-    if (!entry?.command.autocomplete)
+    if (!entry)
         return false;
     const group = typeof interaction.options.getSubcommandGroup === "function" ? interaction.options.getSubcommandGroup(false) : null;
     const resolved = (0, registry_1.resolveEntry)(entry, interaction.options.getSubcommand(false), group);
+    const handler = resolved?.subcommand?.autocomplete
+        ? resolved.subcommand.autocomplete.bind(resolved.subcommand)
+        : entry.command.autocomplete?.bind(entry.command);
+    if (!handler)
+        return false;
     const level = resolved?.subcommand?.level ?? resolved?.group?.level ?? entry.command.level;
     const allowed = resolved !== null &&
         rt.isPluginEnabled(entry.plugin.name) &&
@@ -192,6 +226,22 @@ async function dispatchAutocomplete(rt, interaction) {
         values: (0, schema_1.defaultsOf)(schema),
         issues: [],
     });
-    await entry.command.autocomplete(interaction, { config: config.values });
+    const ctx = (0, contexts_1.autocompleteContext)(rt, entry.plugin, interaction, config, resolved.path);
+    const start = performance.now();
+    let failed = false;
+    const work = (async () => {
+        try {
+            await handler(ctx);
+        }
+        catch (error) {
+            failed = true;
+            rt.reportError(entry.plugin, error, `autocomplete /${resolved.path}`);
+            throw error;
+        }
+        finally {
+            rt.metrics.record("autocomplete", entry.plugin.name, resolved.path, performance.now() - start, failed);
+        }
+    })();
+    await rt.scopes.track(entry.plugin.name, work);
     return true;
 }

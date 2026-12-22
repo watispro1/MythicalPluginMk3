@@ -107,6 +107,15 @@ function resolveOptions(options) {
     if (mwList !== undefined && (!Array.isArray(mwList) || mwList.some((fn) => typeof fn !== "function"))) {
         issues.push({ path: "middleware", message: "must be a list of functions" });
     }
+    const cdStore = options.cooldownStore;
+    if (cdStore !== undefined &&
+        (typeof cdStore !== "object" ||
+            cdStore === null ||
+            typeof cdStore.reserve !== "function" ||
+            typeof cdStore.release !== "function" ||
+            typeof cdStore.remaining !== "function")) {
+        issues.push({ path: "cooldownStore", message: "must implement CooldownStore (reserve, release, remaining)" });
+    }
     if (issues.length)
         throw new errors_1.DefinitionError("Framework options are invalid", issues);
     return {
@@ -129,5 +138,6 @@ function resolveOptions(options) {
         drainTimeoutMs: options.drainTimeoutMs ?? 10_000,
         middleware: Object.freeze([...(options.middleware ?? [])]),
         now: options.now ?? (() => Date.now()),
+        cooldownStore: options.cooldownStore ?? null,
     };
 }

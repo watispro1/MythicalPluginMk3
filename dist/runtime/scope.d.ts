@@ -40,6 +40,8 @@ export declare class Scopes {
     get(name: string): PluginScope;
     /** Runs a handler of the plugin, tracked until it settles; failures go to report(). */
     run(plugin: Plugin, where: string, fn: () => unknown): Promise<void>;
+    /** Tracks an externally awaited promise (commands, context menus, components, autocomplete) in a plugin's inFlight set. */
+    track<T>(pluginName: string, promise: Promise<T>): Promise<T>;
     /** Waits until the plugins (all when omitted) have no handler running, or `timeoutMs` passed. True when idle. */
     idle(names?: readonly string[], timeoutMs?: number): Promise<boolean>;
     /** Binds the router (plugin null) or any other listener that isn't a plugin handler. */

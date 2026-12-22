@@ -40,6 +40,10 @@ export interface CommandRest {
         body: unknown;
     }): Promise<unknown>;
 }
+/** CommandRest extended with GET for fetching remote commands before diffing or deploying. */
+export interface ReadableCommandRest extends CommandRest {
+    get(route: `/${string}`): Promise<unknown>;
+}
 export type RegistrationTarget = {
     readonly scope: "global";
 } | {

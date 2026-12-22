@@ -23,6 +23,7 @@ export interface HostRuntime extends ContextRuntime {
         readonly drainTimeoutMs: number;
         readonly reservedCommands: readonly string[];
     };
+    removePluginMetrics?(name: string): void;
 }
 export declare class PluginHost {
     private readonly rt;

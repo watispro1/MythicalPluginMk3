@@ -15,7 +15,7 @@
  */
 import { type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import type { FrameworkHealth } from "./runtime/health.mjs";
-import type { FrameworkMetrics } from "./runtime/metrics.mjs";
+import { type FrameworkMetrics } from "./runtime/metrics.mjs";
 /** The two framework methods these helpers read. */
 export interface ObservabilitySource {
     health(): FrameworkHealth;
@@ -24,10 +24,18 @@ export interface ObservabilitySource {
 export interface PrometheusOptions {
     /** Metric name prefix; default "mythical". */
     readonly prefix?: string;
+    /** Optional framework health snapshot to append as Prometheus gauges/counters. */
+    readonly health?: FrameworkHealth;
 }
 /**
+ * Render framework.health() as Prometheus gauges and counters:
+ * overall `up`, per-plugin `plugin_up`, `plugin_running_handlers`, and `plugin_errors_total`.
+ */
+export declare function healthToPrometheus(health: FrameworkHealth, options?: Pick<PrometheusOptions, "prefix">): string;
+/**
  * Render framework.metrics() as Prometheus text exposition format 0.0.4:
- * counters for runs and errors plus average and max handler duration gauges.
+ * counters for runs and errors, plus a seconds-based duration histogram per handler.
+ * Pass `options.health` to append framework and per-plugin health metrics.
  */
 export declare function metricsToPrometheus(metrics: FrameworkMetrics, options?: PrometheusOptions): string;
 export interface ObservabilityHandlerOptions {

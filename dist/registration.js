@@ -117,6 +117,32 @@ function payloadKey(payload) {
     const name = typeof p?.name === "string" ? p.name : "";
     return type === 1 ? name : `${type === 2 ? "user" : type === 3 ? "message" : String(type)}:${name}`;
 }
+const SERVER_ONLY_FIELDS = new Set(["id", "application_id", "version", "guild_id", "default_permission", "handler"]);
+/** Strips Discord server-assigned and default-valued fields so remote GET responses compare cleanly with local payloads. */
+function normalizeCommandPayload(payload) {
+    if (!payload || typeof payload !== "object" || Array.isArray(payload))
+        return payload;
+    const src = payload;
+    const out = {};
+    for (const [key, value] of Object.entries(src)) {
+        if (SERVER_ONLY_FIELDS.has(key))
+            continue;
+        if (value === undefined)
+            continue;
+        if (key === "default_member_permissions" && value === null)
+            continue;
+        if (key === "dm_permission")
+            continue;
+        if (key === "nsfw" && value === false)
+            continue;
+        if (key === "options" && Array.isArray(value) && value.length === 0)
+            continue;
+        out[key] = value;
+    }
+    if (out["type"] === undefined)
+        out["type"] = 1;
+    return out;
+}
 /**
  * Compares two sets of command payloads by (type, name) and canonical JSON so
  * a host can log what changed before calling registerCommands().
@@ -124,10 +150,10 @@ function payloadKey(payload) {
 function diffCommands(previous, next) {
     const prevMap = new Map();
     for (const p of previous)
-        prevMap.set(payloadKey(p), canonical(p));
+        prevMap.set(payloadKey(p), canonical(normalizeCommandPayload(p)));
     const nextMap = new Map();
     for (const p of next)
-        nextMap.set(payloadKey(p), canonical(p));
+        nextMap.set(payloadKey(p), canonical(normalizeCommandPayload(p)));
     const added = [];
     const changed = [];
     const unchanged = [];

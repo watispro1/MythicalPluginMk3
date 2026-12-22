@@ -5,6 +5,7 @@ import type { CooldownInput } from "./cooldowns";
 import type { Level } from "./permissions";
 import type { EventKey, PluginEventHandler } from "./events";
 import type { ServiceKey } from "./services";
+import type { Middleware } from "./runtime/options";
 export type ComponentInteraction = ButtonInteraction | AnySelectMenuInteraction | ModalSubmitInteraction;
 export interface FrameworkLogger {
     debug(message: string, ...args: unknown[]): void;
@@ -37,6 +38,8 @@ interface BaseContext<S extends ConfigSchema> {
     readonly config: ConfigOf<S>;
     /** Stored config values that were ignored because they don't fit the schema. */
     readonly configIssues: readonly Issue[];
+    /** Save part of this guild's config for this plugin. Throws FrameworkError("guild_only") in DMs. */
+    setConfig(patch: Partial<ConfigOf<S>>): Promise<ConfigOf<S>>;
     /** The member's permission level in this guild. */
     readonly level: number;
     readonly branding: Branding;
@@ -47,7 +50,7 @@ interface BaseContext<S extends ConfigSchema> {
     /** Answer privately without throwing (reply, edit or follow-up as the interaction allows). */
     replyPrivately(content: string): Promise<boolean>;
     /** See LifecycleContext.useCooldown. */
-    useCooldown(key: string, ms: number): number | null;
+    useCooldown(key: string, ms: number): Promise<number | null>;
     /** Read a service exposed by another loaded plugin (undefined when not loaded, disabled or unset). */
     service<T = unknown>(key: ServiceKey<T> | string): T | undefined;
     /** Like service(), but throws FrameworkError("service_unavailable") when the service is not available. */
@@ -72,6 +75,37 @@ export interface ComponentContext<S extends ConfigSchema = ConfigSchema> extends
     /** The version the pressed customId was made with (may be older than the current one). */
     readonly version: number;
 }
+export interface ButtonContext<S extends ConfigSchema = ConfigSchema> extends BaseContext<S> {
+    readonly interaction: ButtonInteraction;
+    readonly args: readonly string[];
+    readonly version: number;
+}
+export interface SelectMenuContext<S extends ConfigSchema = ConfigSchema> extends BaseContext<S> {
+    readonly interaction: AnySelectMenuInteraction;
+    readonly args: readonly string[];
+    readonly version: number;
+}
+/** Auto-defer mode run after gates pass and before middleware/handler. */
+export type DeferMode = boolean | "ephemeral" | "update";
+export interface AutocompleteContext<S extends ConfigSchema = ConfigSchema> {
+    readonly plugin: string;
+    readonly guildId: string | null;
+    readonly userId: string;
+    /** This guild's config for the plugin (the defaults in DMs). */
+    readonly config: ConfigOf<S>;
+    /** Stored config values that were ignored because they don't fit the schema. */
+    readonly configIssues: readonly Issue[];
+    readonly branding: Branding;
+    readonly premium: PremiumAccess;
+    readonly log: FrameworkLogger;
+    readonly interaction: AutocompleteInteraction;
+    /** "ping", "tags add" for a subcommand, or "config channel set" for a subcommand in a group. */
+    readonly commandPath: string;
+    /** Read a service exposed by another loaded plugin (undefined when not loaded, disabled or unset). */
+    service<T = unknown>(key: ServiceKey<T> | string): T | undefined;
+    /** Like service(), but throws FrameworkError("service_unavailable") when the service is not available. */
+    requireService<T = unknown>(key: ServiceKey<T> | string): T;
+}
 export interface LifecycleContext<S extends ConfigSchema = ConfigSchema> {
     readonly plugin: string;
     readonly branding: Branding;
@@ -90,7 +124,7 @@ export interface LifecycleContext<S extends ConfigSchema = ConfigSchema> {
      * Returns null and starts the cooldown when `key` is free, otherwise the
      * whole seconds left. Keys are kept per plugin, so two plugins never share one.
      */
-    useCooldown(key: string, ms: number): number | null;
+    useCooldown(key: string, ms: number): Promise<number | null>;
     /**
      * Listen to a client event for as long as the plugin is loaded. The listener
      * comes off by itself when the plugin unloads, is reloaded or is turned off
@@ -139,6 +173,8 @@ interface Gated {
     readonly cooldown?: CooldownInput;
     /** Only guilds with Premium may use it. */
     readonly premiumOnly?: boolean;
+    /** Auto-defer the interaction after gates pass and before middleware/handler runs. */
+    readonly defer?: DeferMode;
 }
 export interface SubcommandDefinition<S extends ConfigSchema = ConfigSchema> extends Gated {
     readonly name: string;
@@ -149,6 +185,7 @@ export interface SubcommandDefinition<S extends ConfigSchema = ConfigSchema> ext
     readonly botPermissions?: readonly PermissionResolvable[];
     options?(builder: SlashCommandSubcommandBuilder): SlashCommandSubcommandBuilder;
     run(ctx: CommandContext<S>): Promise<void>;
+    autocomplete?(ctx: AutocompleteContext<S>): Promise<void>;
 }
 export interface SubcommandGroupDefinition<S extends ConfigSchema = ConfigSchema> extends Gated {
     readonly name: string;
@@ -175,9 +212,7 @@ export interface CommandDefinition<S extends ConfigSchema = ConfigSchema> extend
     run?(ctx: CommandContext<S>): Promise<void>;
     readonly subcommands?: readonly SubcommandDefinition<S>[];
     readonly subcommandGroups?: readonly SubcommandGroupDefinition<S>[];
-    autocomplete?(interaction: AutocompleteInteraction, ctx: {
-        readonly config: ConfigOf<S>;
-    }): Promise<void>;
+    autocomplete?(ctx: AutocompleteContext<S>): Promise<void>;
 }
 export interface ContextMenuDefinition<S extends ConfigSchema = ConfigSchema> extends Gated {
     /** Display name in Discord's right-click menu (1-32 characters). */
@@ -201,7 +236,17 @@ export interface ComponentDefinition<S extends ConfigSchema = ConfigSchema> exte
     readonly label?: string;
     /** Index of the customId argument holding the user who may press it; others are told it isn't theirs. */
     readonly ownerArg?: number;
+    /** Refused outside a guild. */
+    readonly guildOnly?: boolean;
+    /** Bot permissions required to run this component (checked against interaction.appPermissions when available). */
+    readonly botPermissions?: readonly PermissionResolvable[];
     run(ctx: ComponentContext<S>): Promise<void>;
+}
+export interface ButtonDefinition<S extends ConfigSchema = ConfigSchema> extends Omit<ComponentDefinition<S>, "run"> {
+    run(ctx: ButtonContext<S>): Promise<void>;
+}
+export interface SelectMenuDefinition<S extends ConfigSchema = ConfigSchema> extends Omit<ComponentDefinition<S>, "run"> {
+    run(ctx: SelectMenuContext<S>): Promise<void>;
 }
 export type PluginEvents<S extends ConfigSchema = ConfigSchema> = {
     readonly [K in keyof ClientEvents]?: (ctx: EventContext<S>, ...args: ClientEvents[K]) => Promise<void> | void;
@@ -225,6 +270,8 @@ export interface PluginDefinition<S extends ConfigSchema = ConfigSchema> {
     readonly dependsOn?: readonly string[];
     /** False keeps the plugin on in every guild (a settings plugin, say). Default true. */
     readonly canDisable?: boolean;
+    /** Per-plugin onion middleware running after global middleware and before handlers. */
+    readonly middleware?: readonly Middleware[];
     /**
      * Optional factory run right after onLoad to expose a service object to
      * dependents via ctx.service(key) and framework.service(key). Replaced
@@ -266,6 +313,10 @@ export declare function definePlugin<const S extends ConfigSchema = Record<never
 /** Identity helpers that give a separately written command or component its config type. */
 export declare function defineCommand<S extends ConfigSchema = Record<never, never>>(definition: CommandDefinition<S>): CommandDefinition<S>;
 export declare function defineComponent<S extends ConfigSchema = Record<never, never>>(definition: ComponentDefinition<S>): ComponentDefinition<S>;
+/** Define a versioned button handler with `ctx.interaction` narrowed to `ButtonInteraction`. */
+export declare function defineButton<S extends ConfigSchema = Record<never, never>>(definition: ButtonDefinition<S>): ComponentDefinition<S>;
+/** Define a versioned select-menu handler with `ctx.interaction` narrowed to `AnySelectMenuInteraction`. */
+export declare function defineSelectMenu<S extends ConfigSchema = Record<never, never>>(definition: SelectMenuDefinition<S>): ComponentDefinition<S>;
 export declare function defineContextMenu<S extends ConfigSchema = Record<never, never>>(definition: ContextMenuDefinition<S>): ContextMenuDefinition<S>;
 /** Tags a map of client event handlers for `createFramework({ app: { events } })` and `mythical validate`. */
 export declare function defineEvents<S extends ConfigSchema = ConfigSchema>(events: PluginEvents<S>): PluginEvents<S>;

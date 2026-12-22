@@ -4,5 +4,6 @@ import cjs from "./observability.js";
 export const {
   createObservabilityHandler,
   createObservabilityServer,
+  healthToPrometheus,
   metricsToPrometheus,
 } = cjs;

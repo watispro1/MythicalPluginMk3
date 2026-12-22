@@ -38,6 +38,9 @@ function checkGates(issues, path, def) {
     }
     if (def.premiumOnly !== undefined && typeof def.premiumOnly !== "boolean")
         issues.push({ path: `${path} > premiumOnly`, message: "must be true or false" });
+    if (def.defer !== undefined && typeof def.defer !== "boolean" && def.defer !== "ephemeral" && def.defer !== "update") {
+        issues.push({ path: `${path} > defer`, message: 'must be true, false, "ephemeral", or "update"' });
+    }
 }
 function checkSubcommand(issues, path, sub, seen) {
     const where = `${path} > subcommand ${String(sub.name)}`;
@@ -52,6 +55,8 @@ function checkSubcommand(issues, path, sub, seen) {
         issues.push({ path: where, message: "run must be a function" });
     if (sub.options !== undefined && typeof sub.options !== "function")
         issues.push({ path: where, message: "options must be a function of the subcommand builder" });
+    if (sub.autocomplete !== undefined && typeof sub.autocomplete !== "function")
+        issues.push({ path: where, message: "autocomplete must be a function" });
     checkGates(issues, where, sub);
 }
 function checkSubcommandGroup(issues, path, group, seenTop) {
@@ -134,6 +139,9 @@ function checkComponent(issues, path, component, pluginName) {
     if (component.ownerArg !== undefined && (!Number.isInteger(component.ownerArg) || component.ownerArg < 0)) {
         issues.push({ path: where, message: "ownerArg must be an argument index (0 or more)" });
     }
+    if (component.guildOnly !== undefined && typeof component.guildOnly !== "boolean") {
+        issues.push({ path: where, message: "guildOnly must be true or false" });
+    }
     if (typeof component.run !== "function")
         issues.push({ path: where, message: "run must be a function" });
     // A customId needs room for the prefix and at least one snowflake argument.
@@ -184,6 +192,9 @@ function validatePlugin(plugin) {
     for (const hook of ["provides", "onLoad", "onReady", "onUnload", "onEnable", "onDisable", "onConfigChange", "onError", "validateConfig"]) {
         if (def[hook] !== undefined && typeof def[hook] !== "function")
             issues.push({ path: `${path} > ${hook}`, message: "must be a function" });
+    }
+    if (def.middleware !== undefined && (!Array.isArray(def.middleware) || def.middleware.some((fn) => typeof fn !== "function"))) {
+        issues.push({ path: `${path} > middleware`, message: "must be a list of functions" });
     }
     issues.push(...(0, dependencies_1.checkDependencySpecs)(plugin, exports.PLUGIN_NAME));
     if (def.version !== undefined && (typeof def.version !== "string" || (0, semver_1.parseVersion)(def.version) === null)) {

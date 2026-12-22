@@ -1,6 +1,8 @@
 import type { ChatInputCommandInteraction, ContextMenuCommandInteraction } from "discord.js";
 import type { ConfigStore } from "../storage/types";
+import type { CooldownStore } from "../cooldowns";
 import type { LevelRules } from "../permissions";
+import type { ServiceKey } from "../services";
 import type { Branding, ComponentInteraction, FrameworkLogger, PremiumHooks } from "../types";
 import type { AppDefinition } from "../app";
 import type { ConfigSchema } from "../config/schema";
@@ -30,8 +32,13 @@ export interface MiddlewareContext {
     readonly guildId: string | null;
     readonly userId: string;
     readonly level: number;
+    readonly config: Readonly<Record<string, unknown>>;
+    readonly branding: Branding;
+    readonly log: FrameworkLogger;
     readonly interaction: ChatInputCommandInteraction | ContextMenuCommandInteraction | ComponentInteraction;
     readonly replyPrivately: (content: string) => Promise<boolean>;
+    service<T = unknown>(key: ServiceKey<T> | string): T | undefined;
+    requireService<T = unknown>(key: ServiceKey<T> | string): T;
 }
 /**
  * Wraps command, context-menu and component handlers after gates pass.
@@ -102,6 +109,8 @@ export interface FrameworkOptions<S extends ConfigSchema = ConfigSchema> {
     readonly middleware?: readonly Middleware[];
     /** Injectable clock in milliseconds since the epoch; default Date.now(). */
     readonly now?: () => number;
+    /** Custom cooldown backend (e.g. RedisCooldownStore); defaults to an in-memory CooldownTracker. */
+    readonly cooldownStore?: CooldownStore;
 }
 export interface ResolvedOptions {
     readonly branding: Branding;
@@ -126,6 +135,7 @@ export interface ResolvedOptions {
     readonly drainTimeoutMs: number;
     readonly middleware: readonly Middleware[];
     readonly now: () => number;
+    readonly cooldownStore: CooldownStore | null;
 }
 export declare function prefixFromName(name: string): string;
 /** Checks options and fills defaults. Throws one DefinitionError listing every bad option. */

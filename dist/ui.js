@@ -3,13 +3,11 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.readModalFields = readModalFields;
 exports.defineModal = defineModal;
 exports.pagedSelectMenu = pagedSelectMenu;
-exports.replyAndFollowUp = replyAndFollowUp;
 exports.confirmButtons = confirmButtons;
 exports.paginateItems = paginateItems;
 exports.paginationButtons = paginationButtons;
 const discord_js_1 = require("discord.js");
 const types_1 = require("./types");
-const reply_1 = require("./reply");
 const autocomplete_1 = require("./autocomplete");
 /** Read and validate modal text inputs against declarative field rules. */
 function readModalFields(interaction, rules) {
@@ -55,7 +53,7 @@ function defineModal(def) {
                 await ctx.replyPrivately(parsed.errors.join("\n"));
                 return;
             }
-            await def.run({ ...ctx, values: parsed.values });
+            await def.run({ ...ctx, interaction, values: parsed.values });
         },
     });
 }
@@ -70,15 +68,6 @@ function pagedSelectMenu(options, page = 0, pageSize = 25) {
         ...(o.description ? { description: (0, autocomplete_1.truncateText)(o.description, 100) } : {}),
     }));
     return { page: safePage, totalPages, options: slice };
-}
-/** Send an initial ephemeral reply and a follow-up message cleanly without throwing. */
-async function replyAndFollowUp(interaction, initial, followUp) {
-    const first = await (0, reply_1.safeReply)(interaction, initial);
-    if (!first)
-        return false;
-    if (!followUp)
-        return true;
-    return (0, reply_1.safeReply)(interaction, followUp);
 }
 /** Build an ActionRow with Confirm and Cancel buttons wired to versioned customIds. */
 function confirmButtons(confirmCustomId, cancelCustomId, options = {}) {

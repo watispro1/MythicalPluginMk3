@@ -1,16 +1,18 @@
 /** The context objects handed to plugin handlers and hooks. */
-import type { ChatInputCommandInteraction, Client, ContextMenuCommandInteraction } from "discord.js";
-import type { CooldownTracker } from "../cooldowns";
+import type { AutocompleteInteraction, ChatInputCommandInteraction, Client, ContextMenuCommandInteraction } from "discord.js";
+import type { ConfigSchema } from "../config/schema";
+import type { ResolvedConfig } from "../config/resolve";
+import type { CooldownStore } from "../cooldowns";
 import type { EventKey, PluginEventHandler } from "../events";
 import type { ServiceKey } from "../services";
-import type { ComponentInteraction, EventContext, FrameworkLogger, LifecycleContext, Plugin, PremiumAccess } from "../types";
+import type { AutocompleteContext, ComponentInteraction, EventContext, FrameworkLogger, LifecycleContext, Plugin, PremiumAccess } from "../types";
 import type { GatePass } from "./gates";
 import type { ResolvedOptions } from "./options";
 import type { Scopes } from "./scope";
 /** The parts of a Framework the contexts call back into. */
 export interface ContextRuntime {
     readonly options: ResolvedOptions;
-    readonly cooldowns: CooldownTracker;
+    readonly cooldowns: CooldownStore;
     customId(plugin: string, handler: string, ...args: string[]): string;
     pluginConfig(plugin: string, guildId: string | null): Promise<Readonly<Record<string, unknown>>>;
     setPluginConfig(plugin: string, guildId: string, patch: Readonly<Record<string, unknown>>): Promise<Readonly<Record<string, unknown>>>;
@@ -30,16 +32,18 @@ export declare function interactionContext(rt: ContextRuntime, plugin: Plugin, i
     userId: string;
     config: import("..").ConfigOf<Readonly<Record<string, import("..").Field<unknown>>>>;
     configIssues: readonly import("..").Issue[];
+    setConfig: (patch: Readonly<Record<string, unknown>>) => Promise<Readonly<Record<string, unknown>>>;
     level: number;
     branding: import("..").Branding;
     premium: PremiumAccess;
     log: FrameworkLogger;
     customId: (handler: string, ...args: string[]) => string;
     replyPrivately: (content: string) => Promise<boolean>;
-    useCooldown: (key: string, ms: number) => number | null;
+    useCooldown: (key: string, ms: number) => Promise<number | null>;
     service: <T = unknown>(key: ServiceKey<T> | string) => T | undefined;
     requireService: <T = unknown>(key: ServiceKey<T> | string) => T;
     emitEvent: <T>(key: EventKey<T> | string, payload: T) => Promise<number>;
 };
+export declare function autocompleteContext(rt: ContextRuntime, plugin: Plugin, interaction: AutocompleteInteraction, config: ResolvedConfig<ConfigSchema>, commandPath: string): AutocompleteContext;
 export declare function lifecycleContext(rt: ContextRuntime, plugin: Plugin): LifecycleContext;
 export declare function eventContext(rt: ContextRuntime, plugin: Plugin, client: Client): EventContext;

@@ -1,7 +1,10 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.Scheduler = exports.MAX_TIMER_DELAY_MS = void 0;
+exports.Scheduler = exports.MAX_TIMER_DELAY_MS = exports.createTokenBucket = exports.createConcurrencyLimiter = void 0;
 exports.createScheduler = createScheduler;
+var rateLimit_1 = require("./rateLimit");
+Object.defineProperty(exports, "createConcurrencyLimiter", { enumerable: true, get: function () { return rateLimit_1.createConcurrencyLimiter; } });
+Object.defineProperty(exports, "createTokenBucket", { enumerable: true, get: function () { return rateLimit_1.createTokenBucket; } });
 /** setTimeout can't wait longer than this (about 24.8 days); longer waits are split. */
 exports.MAX_TIMER_DELAY_MS = 2_147_483_647;
 const MIN_INTERVAL_MS = 10;

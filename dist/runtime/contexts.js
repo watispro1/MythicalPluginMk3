@@ -1,9 +1,11 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.interactionContext = interactionContext;
+exports.autocompleteContext = autocompleteContext;
 exports.lifecycleContext = lifecycleContext;
 exports.eventContext = eventContext;
 const reply_1 = require("../reply");
+const errors_1 = require("../errors");
 function premiumAccess(rt, guildId) {
     const hooks = rt.options.premium;
     return {
@@ -11,7 +13,7 @@ function premiumAccess(rt, guildId) {
         limit: async (key, free) => (guildId && hooks?.limit ? hooks.limit(guildId, key, free) : free),
     };
 }
-function useCooldown(rt, plugin, key, ms) {
+async function useCooldown(rt, plugin, key, ms) {
     if (typeof key !== "string" || !key)
         throw new TypeError("useCooldown needs a non-empty key");
     if (!Number.isFinite(ms) || ms < 0)
@@ -26,6 +28,12 @@ function interactionContext(rt, plugin, interaction, pass) {
         userId: interaction.user.id,
         config: pass.config.values,
         configIssues: pass.config.issues,
+        setConfig: (patch) => {
+            if (interaction.guildId === null) {
+                return Promise.reject(new errors_1.FrameworkError(errors_1.ERROR_CODES.guildOnly, "setConfig() requires a guild interaction"));
+            }
+            return rt.setPluginConfig(plugin.name, interaction.guildId, patch);
+        },
         level: pass.level,
         branding: rt.options.branding,
         premium: premiumAccess(rt, interaction.guildId),
@@ -36,6 +44,22 @@ function interactionContext(rt, plugin, interaction, pass) {
         service: (key) => rt.service(key),
         requireService: (key) => rt.requireService(key),
         emitEvent: (key, payload) => rt.emitEvent(key, payload),
+    };
+}
+function autocompleteContext(rt, plugin, interaction, config, commandPath) {
+    return {
+        plugin: plugin.name,
+        guildId: interaction.guildId,
+        userId: interaction.user.id,
+        config: config.values,
+        configIssues: config.issues,
+        branding: rt.options.branding,
+        premium: premiumAccess(rt, interaction.guildId),
+        log: rt.pluginLogger(plugin.name),
+        interaction,
+        commandPath,
+        service: (key) => rt.service(key),
+        requireService: (key) => rt.requireService(key),
     };
 }
 function lifecycleContext(rt, plugin) {

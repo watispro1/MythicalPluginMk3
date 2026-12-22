@@ -3,8 +3,11 @@
  * invocation counts, error counts, and average / max duration in milliseconds.
  */
 import type { MiddlewareKind } from "./options";
+export type HandlerKind = MiddlewareKind | "autocomplete";
+/** Default Prometheus histogram bucket upper bounds, in seconds. */
+export declare const DEFAULT_DURATION_BUCKETS_S: readonly number[];
 export interface HandlerMetrics {
-    readonly kind: MiddlewareKind;
+    readonly kind: HandlerKind;
     readonly plugin: string;
     readonly path: string;
     readonly runs: number;
@@ -12,6 +15,8 @@ export interface HandlerMetrics {
     readonly totalMs: number;
     readonly avgMs: number;
     readonly maxMs: number;
+    /** Cumulative observation counts per bucket upper bound (in seconds, plus "+Inf"). */
+    readonly buckets?: Readonly<Record<string, number>>;
 }
 export interface FrameworkMetrics {
     readonly totalRuns: number;
@@ -20,7 +25,9 @@ export interface FrameworkMetrics {
 }
 export declare class MetricsTracker {
     private readonly entries;
-    record(kind: MiddlewareKind, plugin: string, path: string, durationMs: number, failed: boolean): void;
+    record(kind: HandlerKind, plugin: string, path: string, durationMs: number, failed: boolean): void;
+    /** Remove all recorded metrics for an unloaded plugin. */
+    removePlugin(plugin: string): void;
     snapshot(): FrameworkMetrics;
     reset(): void;
 }

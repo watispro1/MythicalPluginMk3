@@ -1,5 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
+exports.healthToPrometheus = healthToPrometheus;
 exports.metricsToPrometheus = metricsToPrometheus;
 exports.createObservabilityHandler = createObservabilityHandler;
 exports.createObservabilityServer = createObservabilityServer;
@@ -19,7 +20,15 @@ exports.createObservabilityServer = createObservabilityServer;
  * put a reverse proxy in front when the endpoints must be reachable.
  */
 const node_http_1 = require("node:http");
+const metrics_1 = require("./runtime/metrics");
 const PREFIX = /^[a-zA-Z_:][a-zA-Z0-9_:]*$/;
+function checkPrefix(raw) {
+    const prefix = raw ?? "mythical";
+    if (typeof prefix !== "string" || !PREFIX.test(prefix)) {
+        throw new TypeError(`Prometheus prefix must match ${String(PREFIX)} (letters, digits, _ or :, not starting with a digit)`);
+    }
+    return prefix;
+}
 function escapeLabel(value) {
     return value.replace(/\\/g, "\\\\").replace(/\n/g, "\\n").replace(/"/g, '\\"');
 }
@@ -29,35 +38,77 @@ function metricName(prefix, name) {
 function compareText(a, b) {
     return a < b ? -1 : a > b ? 1 : 0;
 }
+function header(prefix, name, help, type) {
+    const full = metricName(prefix, name);
+    return `# HELP ${full} ${help}\n# TYPE ${full} ${type}\n`;
+}
+/**
+ * Render framework.health() as Prometheus gauges and counters:
+ * overall `up`, per-plugin `plugin_up`, `plugin_running_handlers`, and `plugin_errors_total`.
+ */
+function healthToPrometheus(health, options = {}) {
+    const prefix = checkPrefix(options.prefix);
+    const plugins = [...health.plugins].sort((a, b) => compareText(a.name, b.name));
+    const lines = [
+        header(prefix, "up", "1 when the framework health check is ok, 0 otherwise.", "gauge"),
+        `${metricName(prefix, "up")} ${health.ok ? 1 : 0}\n`,
+        header(prefix, "plugin_up", "1 when the plugin is loaded and enabled, 0 otherwise.", "gauge"),
+    ];
+    for (const p of plugins) {
+        const up = p.status === "loaded" && p.enabled ? 1 : 0;
+        lines.push(`${metricName(prefix, "plugin_up")}{plugin="${escapeLabel(p.name)}"} ${up}\n`);
+    }
+    lines.push(header(prefix, "plugin_running_handlers", "Currently executing handlers for each plugin.", "gauge"));
+    for (const p of plugins) {
+        lines.push(`${metricName(prefix, "plugin_running_handlers")}{plugin="${escapeLabel(p.name)}"} ${p.running}\n`);
+    }
+    lines.push(header(prefix, "plugin_errors_total", "Total errors recorded for each plugin.", "counter"));
+    for (const p of plugins) {
+        lines.push(`${metricName(prefix, "plugin_errors_total")}{plugin="${escapeLabel(p.name)}"} ${p.errors}\n`);
+    }
+    return lines.join("");
+}
 /**
  * Render framework.metrics() as Prometheus text exposition format 0.0.4:
- * counters for runs and errors plus average and max handler duration gauges.
+ * counters for runs and errors, plus a seconds-based duration histogram per handler.
+ * Pass `options.health` to append framework and per-plugin health metrics.
  */
 function metricsToPrometheus(metrics, options = {}) {
-    const prefix = options.prefix ?? "mythical";
-    if (typeof prefix !== "string" || !PREFIX.test(prefix)) {
-        throw new TypeError(`Prometheus prefix must match ${String(PREFIX)} (letters, digits, _ or :, not starting with a digit)`);
-    }
-    const lines = [];
-    const header = (name, help, type) => {
-        const full = metricName(prefix, name);
-        return `# HELP ${full} ${help}\n# TYPE ${full} ${type}\n`;
-    };
-    lines.push(header("runs_total", "Total handler runs recorded.", "counter"), `${metricName(prefix, "runs_total")} ${metrics.totalRuns}\n`, header("errors_total", "Total handler errors recorded.", "counter"), `${metricName(prefix, "errors_total")} ${metrics.totalErrors}\n`);
-    const handlers = [...metrics.handlers].sort((a, b) => compareText(a.kind, b.kind) || compareText(a.plugin, b.plugin) || compareText(a.path, b.path));
-    const labels = (plugin, kind, path) => `{kind="${escapeLabel(kind)}",plugin="${escapeLabel(plugin)}",path="${escapeLabel(path)}"}`;
-    const families = [
-        { name: "handler_runs_total", help: "Handler runs by plugin, kind and path.", type: "counter", value: (h) => h.runs },
-        { name: "handler_errors_total", help: "Handler errors by plugin, kind and path.", type: "counter", value: (h) => h.errors },
-        { name: "handler_duration_ms_avg", help: "Average handler duration in milliseconds.", type: "gauge", value: (h) => h.avgMs },
-        { name: "handler_duration_ms_max", help: "Maximum handler duration in milliseconds.", type: "gauge", value: (h) => h.maxMs },
+    const prefix = checkPrefix(options.prefix);
+    const lines = [
+        header(prefix, "runs_total", "Total handler runs recorded.", "counter"),
+        `${metricName(prefix, "runs_total")} ${metrics.totalRuns}\n`,
+        header(prefix, "errors_total", "Total handler errors recorded.", "counter"),
+        `${metricName(prefix, "errors_total")} ${metrics.totalErrors}\n`,
     ];
-    for (const family of families) {
-        const full = metricName(prefix, family.name);
-        lines.push(header(family.name, family.help, family.type));
-        for (const h of handlers) {
-            lines.push(`${full}${labels(h.plugin, h.kind, h.path)} ${family.value(h)}\n`);
+    const handlers = [...metrics.handlers].sort((a, b) => compareText(a.kind, b.kind) || compareText(a.plugin, b.plugin) || compareText(a.path, b.path));
+    const baseLabels = (plugin, kind, path) => `kind="${escapeLabel(kind)}",plugin="${escapeLabel(plugin)}",path="${escapeLabel(path)}"`;
+    const runsName = metricName(prefix, "handler_runs_total");
+    lines.push(header(prefix, "handler_runs_total", "Handler runs by plugin, kind and path.", "counter"));
+    for (const h of handlers) {
+        lines.push(`${runsName}{${baseLabels(h.plugin, h.kind, h.path)}} ${h.runs}\n`);
+    }
+    const errName = metricName(prefix, "handler_errors_total");
+    lines.push(header(prefix, "handler_errors_total", "Handler errors by plugin, kind and path.", "counter"));
+    for (const h of handlers) {
+        lines.push(`${errName}{${baseLabels(h.plugin, h.kind, h.path)}} ${h.errors}\n`);
+    }
+    const durName = metricName(prefix, "handler_duration_seconds");
+    lines.push(header(prefix, "handler_duration_seconds", "Handler duration in seconds.", "histogram"));
+    for (const h of handlers) {
+        const lbl = baseLabels(h.plugin, h.kind, h.path);
+        const buckets = h.buckets;
+        for (const bound of metrics_1.DEFAULT_DURATION_BUCKETS_S) {
+            const key = String(bound);
+            const count = buckets && key in buckets ? buckets[key] : h.maxMs / 1000 <= bound ? h.runs : 0;
+            lines.push(`${durName}_bucket{${lbl},le="${key}"} ${count}\n`);
         }
+        lines.push(`${durName}_bucket{${lbl},le="+Inf"} ${h.runs}\n`);
+        lines.push(`${durName}_sum{${lbl}} ${Number((h.totalMs / 1000).toFixed(6))}\n`);
+        lines.push(`${durName}_count{${lbl}} ${h.runs}\n`);
+    }
+    if (options.health) {
+        lines.push(healthToPrometheus(options.health, { prefix }));
     }
     return lines.join("");
 }
@@ -111,7 +162,7 @@ function createObservabilityHandler(options) {
                     send(res, 200, "application/json; charset=utf-8", `${JSON.stringify(framework.metrics())}\n`);
                 }
                 else {
-                    send(res, 200, "text/plain; version=0.0.4; charset=utf-8", metricsToPrometheus(framework.metrics()));
+                    send(res, 200, "text/plain; version=0.0.4; charset=utf-8", metricsToPrometheus(framework.metrics(), { health: framework.health() }));
                 }
                 return;
             }

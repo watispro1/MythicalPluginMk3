@@ -14,8 +14,16 @@ export interface CooldownIds {
 }
 /** "ping:user:123". Outside a guild, guild and channel scopes fall back to the user so DMs never share a bucket. */
 export declare function cooldownKey(path: string, scope: CooldownScope, ids: CooldownIds): string;
+/** Storage backend for command, component and plugin cooldowns (in-memory by default, or Redis/custom). */
+export interface CooldownStore {
+    reserve(key: string, ms: number, now?: number): Promise<number | null> | number | null;
+    release(key: string): Promise<void> | void;
+    remaining(key: string, now?: number): Promise<number> | number;
+    clear?(prefix?: string): Promise<number> | number;
+    readonly size?: number;
+}
 /** In-memory cooldowns: key -> time the next use is allowed. */
-export declare class CooldownTracker {
+export declare class CooldownTracker implements CooldownStore {
     private readonly until;
     private lastSweep;
     /**

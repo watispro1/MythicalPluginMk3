@@ -27,12 +27,13 @@ const app_1 = require("../app");
 class Framework {
     options;
     config;
-    cooldowns = new cooldowns_1.CooldownTracker();
+    cooldowns;
     host;
     metricsTracker = new metrics_1.MetricsTracker();
     loggers = new Map();
     constructor(options) {
         this.options = (0, options_1.resolveOptions)(options);
+        this.cooldowns = this.options.cooldownStore ?? new cooldowns_1.CooldownTracker();
         this.config = new configService_1.ConfigService(this.options.store, { ttlMs: this.options.configCacheTtlMs });
         const plugins = [...(options.plugins ?? [])];
         const app = (0, app_1.buildAppPlugin)(options.app, plugins);
@@ -243,7 +244,7 @@ class Framework {
     diagnostics() {
         const { attached, registry, disabled, lifecycleFailures: recentLifecycleFailures } = this.host;
         const pluginStatus = Object.fromEntries(registry.plugins.map((p) => [p.name, this.host.statusOf(p.name)]));
-        return (0, diagnostics_1.buildDiagnostics)({ attached, registry, disabled, recentLifecycleFailures, configCacheSize: this.config.cacheSize, activeCooldowns: this.cooldowns.size, pluginStatus });
+        return (0, diagnostics_1.buildDiagnostics)({ attached, registry, disabled, recentLifecycleFailures, configCacheSize: this.config.cacheSize, activeCooldowns: this.cooldowns.size ?? 0, pluginStatus });
     }
     /** Per-plugin status, listeners, running handlers and errors, plus an overall ok. See formatHealth() for a text version. */
     health() {
@@ -279,6 +280,7 @@ class Framework {
                 plugin: plugin.name,
                 onError: (error) => fw.report(plugin, error, `eventBus ${(0, events_1.eventKeyName)(key)}`, true),
             }),
+            removePluginMetrics: (plugin) => fw.metricsTracker.removePlugin(plugin),
         });
     }
     disp = null;

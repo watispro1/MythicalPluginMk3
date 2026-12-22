@@ -3,4 +3,5 @@ import cjs from "./redis.js";
 
 export const {
   RedisConfigStore,
+  RedisCooldownStore,
 } = cjs;
