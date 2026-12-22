@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en">
 <head><!-- docs:head:start -->
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -41,7 +41,7 @@
     <a class="brand" href="./" aria-label="MythicalPluginMk3 home">
       <img src="favicon.svg" alt="" width="28" height="28" />
       <span class="brand-name">MythicalPluginMk3</span>
-      <span class="badge">v0.8.0</span>
+      <span class="badge">v0.9.0</span>
     </a>
     <nav class="mainnav" id="mainnav" aria-label="Main">
       <a href="docs.html" data-nav="docs">Docs</a>
@@ -61,7 +61,7 @@
     <button class="icon-btn menu-btn" id="menu-btn" type="button" aria-label="Open menu" aria-controls="mainnav" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
   </div>
 </header>
-<dialog class="palette" id="palette" aria-label="Search the docs">
+<dialog class="palette" id="palette" closedby="any" aria-label="Search the docs">
   <div class="palette-head">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
     <label class="sr-only" for="palette-q">Search pages, guides and the API</label>
@@ -75,122 +75,49 @@
 <!-- docs:header:end -->
 
 <main id="content" tabindex="-1">
-  <div class="wrap">
-    <header class="page-head">
-      <h1>Documentation</h1>
-      <p>Everything the framework does, from install to the changelog. The reference sections come straight from the README and the guides from <code>docs/*.md</code>, so they never drift from the repository.</p>
-    </header>
-    <div class="doc-layout">
-      <nav class="toc" aria-label="On this page">
-        <p class="toc-label">Start</p>
-        <a href="#install">Installation</a>
-        <a href="#whats-new">New in 0.8</a>
-        <p class="toc-label">Reference</p>
-        <a href="#contexts">Contexts</a>
-        <a href="#app">Commands without plugins</a>
-        <a href="#config">Config</a>
-        <a href="#permissions">Permissions</a>
-        <a href="#components">Components &amp; customIds</a>
-        <a href="#registration">Command registration</a>
-        <a href="#existing-bot">Inside an existing bot</a>
-        <a href="#errors">Errors</a>
-        <p class="toc-label">Plugin runtime</p>
-        <a href="#hot-reload">Hot reload &amp; scoped resources</a>
-        <a href="#versions">Dependency versions</a>
-        <a href="#health">Health &amp; onError</a>
-        <a href="#testing">Testing plugins</a>
-        <p class="toc-label">Helpers</p>
-        <a href="#scheduler">Scheduler</a>
-        <a href="#lifecycle">Guild lifecycle</a>
-        <a href="#ergonomics">Modals &amp; selects</a>
-        <a href="#ratelimit">Rate limits</a>
-        <a href="#diagnostics">Diagnostics</a>
-        <a href="#helpers">Autocomplete &amp; sharding</a>
-        <p class="toc-label">More</p>
-        <a href="#guides">Guides</a>
-        <a href="#changelog">Changelog</a>
-        <a href="#examples">Examples</a>
-      </nav>
+  <header class="page-head">
+    <div class="wrap">
+      <p class="kicker">Documentation</p>
+      <h1>MythicalPluginMk3 Docs</h1>
+      <p>Complete reference and guides for plugins, standalone apps, typed config, permissions, components, storage adapters, observability, testing, and the CLI.</p>
+    </div>
+  </header>
 
-      <div class="content">
-        <details class="toc-mobile">
-          <summary>On this page</summary>
-          <nav aria-label="On this page (mobile)">
-            <a href="#install">Installation</a>
-            <a href="#whats-new">New in 0.8</a>
-            <a href="#contexts">Contexts</a>
-            <a href="#app">Commands without plugins</a>
-            <a href="#config">Config</a>
-            <a href="#permissions">Permissions</a>
-            <a href="#components">Components &amp; customIds</a>
-            <a href="#registration">Command registration</a>
-            <a href="#existing-bot">Inside an existing bot</a>
-            <a href="#errors">Errors</a>
-            <a href="#hot-reload">Hot reload &amp; scoped resources</a>
-            <a href="#versions">Dependency versions</a>
-            <a href="#health">Health &amp; onError</a>
-            <a href="#testing">Testing plugins</a>
-            <a href="#scheduler">Scheduler</a>
-            <a href="#lifecycle">Guild lifecycle</a>
-            <a href="#ergonomics">Modals &amp; selects</a>
-            <a href="#ratelimit">Rate limits</a>
-            <a href="#diagnostics">Diagnostics</a>
-            <a href="#helpers">Autocomplete &amp; sharding</a>
-            <a href="#guides">Guides</a>
-            <a href="#changelog">Changelog</a>
-            <a href="#examples">Examples</a>
-          </nav>
-        </details>
+  <div class="wrap docs-shell">
+    <aside class="docs-sidebar" aria-label="Documentation navigation">
+      <!-- docs:docs-sidebar:start --><nav class="docs-sidebar-nav" aria-label="Documentation sections">
+  <div class="sidebar-group">
+    <p class="sidebar-title">Core Reference</p>
+    <ul><li><a href="#contexts">Contexts</a></li><li><a href="#app">Commands without a plugin</a></li><li><a href="#config">Config</a></li><li><a href="#permissions">Permissions</a></li><li><a href="#components">Components and customIds</a></li><li><a href="#registration">Command registration</a></li><li><a href="#existing-bot">Using it inside an existing bot</a></li><li><a href="#errors">Errors</a></li><li><a href="#hot-reload">Hot reload and scoped resources</a></li><li><a href="#versions">Dependency versions</a></li><li><a href="#health">Health and errors in plugins</a></li><li><a href="#testing">Testing your plugins</a></li></ul>
+  </div>
+  <div class="sidebar-group">
+    <p class="sidebar-title">Guides</p>
+    <ul><li><a href="#guide-cli">CLI</a></li><li><a href="#guide-observability">Observability export</a></li><li><a href="#guide-plugins">Dependencies, switches and config hooks</a></li><li><a href="#guide-services-and-events">Services and the event bus</a></li><li><a href="#guide-standalone">Commands and handlers without plugins</a></li><li><a href="#guide-storage">Storage</a></li></ul>
+  </div>
+  <div class="sidebar-group">
+    <p class="sidebar-title">More</p>
+    <ul>
+      <li><a href="api.html">API Reference</a></li>
+      <li><a href="generator.html">Starter Generator</a></li>
+      <li><a href="migration.html">Migration 0.8 → 0.9</a></li>
+      <li><a href="changelog.html">Changelog</a></li>
+    </ul>
+  </div>
+</nav><!-- docs:docs-sidebar:end -->
+    </aside>
 
-        <section class="doc-section" id="install">
-          <h2>Installation</h2>
-          <p>Install from npm. The package ships compiled CommonJS plus an ES module entry, with TypeScript types for both: <code>require</code> and <code>import</code> both work, including <code>"moduleResolution": "NodeNext"</code> in an ES module bot. No runtime dependencies.</p>
-          <div class="tabs">
-            <div class="tablist" role="tablist" aria-label="Package manager" data-tab-group="pm">
-              <button type="button" role="tab" id="d-npm" data-key="npm" aria-controls="d-npm-p" aria-selected="true">npm</button>
-              <button type="button" role="tab" id="d-pnpm" data-key="pnpm" aria-controls="d-pnpm-p" aria-selected="false" tabindex="-1">pnpm</button>
-              <button type="button" role="tab" id="d-yarn" data-key="yarn" aria-controls="d-yarn-p" aria-selected="false" tabindex="-1">yarn</button>
-              <button type="button" role="tab" id="d-bun" data-key="bun" aria-controls="d-bun-p" aria-selected="false" tabindex="-1">bun</button>
-            </div>
-            <div role="tabpanel" id="d-npm-p" aria-labelledby="d-npm"><pre data-lang="bash"><code class="language-bash">npm install mythicalpluginmk3 discord.js</code></pre></div>
-            <div role="tabpanel" id="d-pnpm-p" aria-labelledby="d-pnpm" hidden><pre data-lang="bash"><code class="language-bash">pnpm add mythicalpluginmk3 discord.js</code></pre></div>
-            <div role="tabpanel" id="d-yarn-p" aria-labelledby="d-yarn" hidden><pre data-lang="bash"><code class="language-bash">yarn add mythicalpluginmk3 discord.js</code></pre></div>
-            <div role="tabpanel" id="d-bun-p" aria-labelledby="d-bun" hidden><pre data-lang="bash"><code class="language-bash">bun add mythicalpluginmk3 discord.js</code></pre></div>
-          </div>
-          <p>or in <code>package.json</code>:</p>
-          <!-- docs:pkgjson:start --><pre data-lang="json"><code class="language-json">"dependencies": {
+    <div class="docs-content">
+      <section class="doc-section" id="install">
+        <h2>Installation</h2>
+        <p>Requires Node.js 22 or newer and <code>discord.js</code> v14 as a peer dependency. Zero runtime dependencies.</p>
+<pre data-lang="bash"><code class="language-bash">npm install mythicalpluginmk3 discord.js</code></pre>
+        <!-- docs:pkgjson:start --><pre data-lang="json"><code class="language-json">"dependencies": {
   "discord.js": "^14.28.1",
-  "mythicalpluginmk3": "^0.8.0"
+  "mythicalpluginmk3": "^0.9.0"
 }</code></pre><!-- docs:pkgjson:end -->
-          <p class="muted">Node.js 22 or newer, and <code>discord.js</code> ^14.20.0 as a peer dependency. New here? The <a href="./#quickstart">quick start</a> builds a working bot in one file.</p>
-        </section>
+      </section>
 
-        <section class="doc-section" id="whats-new">
-          <h2>New in 0.8</h2>
-          <p>0.8.0 lets you write commands and handlers without a plugin, adds CLI generators for those handlers, and exports a config schema as JSON Schema. Nothing from 0.7 was removed; upgrading? Read the <a href="migration.html">migration guide</a>, or the <a href="changelog.html">changelog</a> for everything.</p>
-          <ul>
-            <li><strong>Commands without a plugin:</strong> pass <code>app</code> to <code>createFramework</code> (or <code>createTestHarness</code>) with <code>defineApp({ commands, components, contextMenus, events, config })</code>. The app runs under the name <code>app</code> with the same gates, config, cooldowns and customIds as a plugin. See <a href="#app">Commands without plugins</a> and <a href="standalone.html">the standalone guide</a>.</li>
-            <li><strong>CLI handler commands:</strong> <code>mythical create-command</code>, <code>create-component</code>, <code>create-context-menu</code> and <code>create-event</code> write standalone handler files. <code>mythical init</code> starts with a standalone <code>ping</code> command, and <code>mythical validate</code> checks exported handlers and app config modules. See <a href="cli.html">the CLI guide</a>.</li>
-            <li><strong>JSON Schema export:</strong> <code>configJsonSchema(schema, { title, description })</code> returns a JSON Schema draft 2020-12 object with every field's type, limits, choices and default, for editors and admin panels. See <a href="#config">Config</a>.</li>
-          </ul>
-<pre data-check><code class="language-ts">import { definePlugin, formatHealth } from "mythicalpluginmk3";
-import { createTestHarness } from "mythicalpluginmk3/testing";
-
-const ping = definePlugin({
-  name: "ping",
-  version: "1.0.0",
-  commands: [{ name: "ping", description: "Pong", run: async (ctx) => void (await ctx.replyPrivately("pong")) }],
-  onLoad: (ctx) => void ctx.setInterval(() => ctx.log.debug("tick"), 60_000),
-});
-
-const h = await createTestHarness({ plugins: [ping] });
-await h.advance(60_000);
-const res = await h.command("ping");
-console.log(res.lastReply, formatHealth(h.framework.health()));
-await h.dispose();</code></pre>
-        </section>
-
-<!-- docs:readme:start --><section class="doc-section" id="contexts">
+      <!-- docs:readme:start --><section class="doc-section" id="contexts">
 <h2>Contexts</h2>
 <p>Commands get <code>CommandContext</code>, components get <code>ComponentContext</code>:</p>
 <div class="table-wrap"><table><thead><tr><th scope="col">Field</th><th scope="col">What it is</th></tr></thead><tbody><tr><td><code>interaction</code></td><td>The discord.js interaction.</td></tr><tr><td><code>config</code></td><td>This guild's config, typed from the schema (defaults in DMs).</td></tr><tr><td><code>configIssues</code></td><td>Stored values that were ignored because they don't fit the schema.</td></tr><tr><td><code>level</code></td><td>The member's permission level.</td></tr><tr><td><code>premium</code></td><td><code>isPremium()</code> and <code>limit(key, free)</code> from the host's Premium hooks.</td></tr><tr><td><code>customId(handler, ...args)</code></td><td>A customId for one of this plugin's components.</td></tr><tr><td><code>replyPrivately(text)</code></td><td>Reply, edit or follow up as the interaction allows; never throws; never pings.</td></tr><tr><td><code>useCooldown(key, ms)</code></td><td>A cooldown the plugin keeps itself: <code>null</code> when free (and starts it), else seconds left.</td></tr><tr><td><code>args</code>, <code>version</code></td><td>Components only: the customId arguments and the version it was made with.</td></tr></tbody></table></div>
@@ -355,97 +282,9 @@ test(&quot;/hello greets&quot;, async () =&gt; {
 </section>
 <!-- docs:readme:end -->
 
-        <section class="doc-section" id="scheduler">
-          <h2>Scheduler</h2>
-          <p>One-shot and recurring jobs with optional <code>SchedulerStore</code> persistence and <code>restore()</code>. Delays longer than <code>setTimeout</code> allows are split, so a 30-day reminder fires after 30 days.</p>
-<pre data-check><code class="language-ts">import { createScheduler } from "mythicalpluginmk3";
-
-const scheduler = createScheduler();
-await scheduler.scheduleOnce("unlock-123", 60_000, async () =&gt; {
-  // unlock the channel after a minute
-});
-await scheduler.scheduleInterval("heartbeat", 300_000, async () =&gt; {
-  // every five minutes
-});
-await scheduler.cancel("heartbeat");
-
-// Inspect jobs, and skip a tick while the last run is still going.
-const strict = createScheduler({ allowOverlap: false });
-scheduler.has("unlock-123"); // true
-scheduler.get("unlock-123")?.runAt;
-console.log(scheduler.size, strict.size);</code></pre>
-        </section>
-
-        <section class="doc-section" id="lifecycle">
-          <h2>Guild lifecycle</h2>
-          <p><code>guildCreate</code> and <code>guildDelete</code> wiring that clears the guild's cache when the bot leaves, and with <code>purgeOnLeave</code> deletes what it stored.</p>
-<pre data-check><code class="language-ts">import { attachGuildLifecycle } from "mythicalpluginmk3";
-
-const detach = attachGuildLifecycle(client, framework, {
-  onGuildJoin: (guild) =&gt; console.log("Joined", guild.id),
-  onGuildLeave: (guild) =&gt; console.log("Cleaned up", guild.id),
-  purgeOnLeave: true, // delete the guild's stored config when the bot is removed
-});
-// later: detach();</code></pre>
-        </section>
-
-        <section class="doc-section" id="ergonomics">
-          <h2>Modals, paged selects &amp; follow-ups</h2>
-          <p><code>defineModal</code> checks required fields and lengths before your handler runs; <code>pagedSelectMenu</code> slices options into Discord's 25-per-page limit.</p>
-<pre data-check><code class="language-ts">import { defineModal, pagedSelectMenu, replyAndFollowUp } from "mythicalpluginmk3";
-
-const appealModal = defineModal({
-  name: "appeal",
-  version: 1,
-  fields: [{ id: "reason", required: true, minLength: 10, maxLength: 500 }],
-  async run(ctx) {
-    await replyAndFollowUp(ctx.interaction, "Appeal received.", `Saved: ${ctx.values.reason ?? ""}`);
-  },
-});
-
-const page = pagedSelectMenu(options, 0); // { page, totalPages, options }</code></pre>
-        </section>
-
-        <section class="doc-section" id="ratelimit">
-          <h2>Rate limits &amp; concurrency</h2>
-<pre data-check><code class="language-ts">import { createConcurrencyLimiter, createTokenBucket } from "mythicalpluginmk3";
-
-const limiter = createConcurrencyLimiter(3);
-const apiBucket = createTokenBucket({ capacity: 10, refillPerSecond: 2 });
-
-await limiter.run(async () =&gt; {
-  if (!apiBucket.take()) throw new Error(`Rate limited; retry in ${apiBucket.msUntil()} ms`);
-  // call the external API
-});</code></pre>
-        </section>
-
-        <section class="doc-section" id="diagnostics">
-          <h2>Diagnostics, error codes &amp; categories</h2>
-<pre data-check><code class="language-ts">import { ERROR_CODES, formatHealth } from "mythicalpluginmk3";
-
-const snap = framework.diagnostics();
-// { plugins, enabledPlugins, disabledPlugins, pluginStatus, commandCount, componentCount,
-//   configCacheSize, activeCooldowns, recentLifecycleFailures, ... }
-
-const health = framework.health(); // per plugin: status, listeners, timers, running, errors, lastError
-if (!health.ok) console.warn(formatHealth(health));
-
-const byCategory = framework.commandsByCategory(); // grouped by meta.category, for help pages
-console.log(snap, byCategory, ERROR_CODES);</code></pre>
-        </section>
-
-        <section class="doc-section" id="helpers">
-          <h2>Autocomplete, migrations &amp; sharding</h2>
-          <ul>
-            <li><strong>Autocomplete:</strong> <code>filterChoices</code>, <code>memberChoices</code>, <code>roleChoices</code>, <code>channelChoices</code> keep to Discord's 25 choices and 100 characters, never splitting an emoji.</li>
-            <li><strong>Config migrations:</strong> <code>migrateConfig({ currentVersion, migrations, values })</code> upgrades stored config step by step and leaves config from a newer version alone.</li>
-            <li><strong>Sharding:</strong> <code>shardInfo(client)</code> and <code>isPrimaryShard(client)</code> run once-per-bot work on one shard only.</li>
-          </ul>
-        </section>
-
-        <section class="doc-section" id="guides">
-          <h2>Guides</h2>
-<!-- docs:guides:start --><p class="muted">The guides in <a href="https://github.com/watispro1/MythicalPluginMk3/tree/main/docs"><code>docs/</code></a>, rendered here. Each one also opens on GitHub.</p>
+      <section class="doc-section" id="guides">
+        <h2>In-Depth Guides</h2>
+        <!-- docs:guides:start --><p class="muted">The guides in <a href="https://github.com/watispro1/MythicalPluginMk3/tree/main/docs"><code>docs/</code></a>, rendered here. Each one also opens on GitHub.</p>
 <div class="chips"><a class="chip" href="#guide-cli">CLI</a><a class="chip" href="#guide-observability">Observability export</a><a class="chip" href="#guide-plugins">Dependencies, switches and config hooks</a><a class="chip" href="#guide-services-and-events">Services and the event bus</a><a class="chip" href="#guide-standalone">Commands and handlers without plugins</a><a class="chip" href="#guide-storage">Storage</a></div>
 <article class="guide" id="guide-cli"><header class="guide-head"><h3>CLI</h3><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/docs/cli.md">docs/cli.md</a></header>
 <p>The package ships a zero-dependency command line tool, <code>mythical</code>. It scaffolds a TypeScript bot, adds a plugin or standalone handler, and checks definitions without starting a Discord client.</p>
@@ -503,6 +342,15 @@ export const pingCommand = defineCommand({ /* ... */ });</code></pre>
 <h3 id="cli-exit-codes-and-output">Exit codes and output</h3>
 <ul><li><code>0</code>: the command worked, or the plugins are valid.</li><li><code>1</code>: bad arguments, a refused write, a module that failed to load, or validation problems. Errors go to stderr and list every problem.</li></ul>
 <p><code>mythical --help</code> prints usage, <code>mythical --version</code> prints the framework version. The commands are flag-driven and never prompt, so they work the same in scripts, CI and a terminal.</p>
+<h3 id="cli-diffing-and-deploying-commands">Diffing and deploying commands</h3>
+<p>Compare your local commands and context menus against what Discord currently has registered without modifying anything:</p>
+<pre data-lang="bash"><code class="language-bash">mythical diff --guild &quot;$DEV_GUILD_ID&quot;
+mythical diff --global</code></pre>
+<p>Deploy commands to Discord (skips the <code>PUT</code> call when remote commands already match, unless <code>--force</code> is passed):</p>
+<pre data-lang="bash"><code class="language-bash">mythical deploy --guild &quot;$DEV_GUILD_ID&quot; --dry-run
+mythical deploy --guild &quot;$DEV_GUILD_ID&quot;
+mythical deploy --global --force</code></pre>
+<p>Flags: <code>--config &lt;file&gt;</code>, <code>--global</code>, <code>--guild &lt;id&gt;</code> (defaults to <code>DEV_GUILD_ID</code>), <code>--app-id &lt;id&gt;</code> (defaults to <code>DISCORD_APPLICATION_ID</code>), <code>--token &lt;token&gt;</code> (defaults to <code>DISCORD_TOKEN</code>), <code>--dry-run</code>, and <code>--force</code>.</p>
 </article>
 <article class="guide" id="guide-observability"><header class="guide-head"><h3>Observability export</h3><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/docs/observability.md">docs/observability.md</a></header>
 <p>The framework keeps health and metrics in memory:</p>
@@ -536,6 +384,9 @@ await obs.close();</code></pre>
 <p>There is no built-in authentication or CORS. Keep the default localhost bind and put a reverse proxy in front when the endpoints must be reachable from another machine. Only expose them to a network that should see plugin names and error messages.</p>
 <h3 id="observability-testing">Testing</h3>
 <p>The test harness works with the helpers directly. For example, start a server on port 0, <code>fetch</code> it, and call <code>close()</code> in a <code>finally</code> block. The observability types are exported for both CommonJS and ES modules, like the rest of the package.</p>
+<h3 id="observability-prometheus-histograms-and-health-gauges-0-9-0">Prometheus histograms and health gauges (0.9.0+)</h3>
+<p><code>metricsToPrometheus()</code> exports handler latencies as seconds-based Prometheus histograms (<code>&lt;prefix&gt;_handler_duration_seconds_bucket</code>, <code>_sum</code>, <code>_count</code>) so you can compute percentiles and rolling averages in PromQL with <code>histogram_quantile()</code> and <code>rate()</code>.</p>
+<p>Use <code>healthToPrometheus(framework.health())</code> — or pass <code>{ health: framework.health() }</code> to <code>metricsToPrometheus()</code> — to export framework and per-plugin health gauges (<code>&lt;prefix&gt;_up</code>, <code>&lt;prefix&gt;_plugin_up</code>, <code>&lt;prefix&gt;_plugin_running_handlers</code>, <code>&lt;prefix&gt;_plugin_errors_total</code>). <code>createObservabilityHandler()</code> includes health metrics automatically on <code>GET /metrics</code>.</p>
 </article>
 <article class="guide" id="guide-plugins"><header class="guide-head"><h3>Dependencies, switches and config hooks</h3><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/docs/plugins.md">docs/plugins.md</a></header>
 <p>Everything here arrived in 0.2.0; the last section covers what 0.4.0 added for cooldowns.</p>
@@ -815,83 +666,30 @@ if (result.fromNewerVersion) log.warn(&quot;Config is from a newer bot version; 
 else if (result.migrated) await save(result.values);</code></pre>
 <h3 id="storage-writing-your-own-adapter">Writing your own adapter</h3>
 <p>Anything that implements the three <code>ConfigStore</code> calls works. The built-in SQLite, Redis and Postgres stores are small examples to copy. Call <code>assertStoreKey(guildId, plugin)</code> at the top of each method so bad ids never reach your database, copy values in and out so callers can't mutate what is stored, and never put guild ids, plugin keys or values into SQL or key text. <code>test/storage.test.ts</code> shows the behaviour the framework expects.</p>
+<h3 id="storage-mongodb-subpath-distributed-redis-cooldowns-0-9-0">MongoDB subpath &amp; distributed Redis cooldowns (0.9.0+)</h3>
+<p>Starting in <code>0.9.0</code>, <code>MongoConfigStore</code> lives at <code>mythicalpluginmk3/storage/mongo</code> alongside <code>sqlite</code>, <code>redis</code>, and <code>postgres</code>:</p>
+<pre data-lang="ts"><code class="language-ts">import { MongoConfigStore } from &quot;mythicalpluginmk3/storage/mongo&quot;;</code></pre>
+<p>For multi-process or sharded bots, pass <code>RedisCooldownStore</code> from <code>mythicalpluginmk3/storage/redis</code> as <code>cooldownStore</code> to <code>createFramework()</code>:</p>
+<pre data-lang="ts"><code class="language-ts">import Redis from &quot;ioredis&quot;;
+import { createFramework } from &quot;mythicalpluginmk3&quot;;
+import { RedisConfigStore, RedisCooldownStore } from &quot;mythicalpluginmk3/storage/redis&quot;;
+
+const redis = new Redis(process.env.REDIS_URL!);
+const framework = createFramework({
+  branding: { name: &quot;MyBot&quot; },
+  store: new RedisConfigStore(redis),
+  cooldownStore: new RedisCooldownStore(redis),
+  plugins: [...],
+});</code></pre>
 </article>
 <!-- docs:guides:end -->
-        </section>
-
-        <section class="doc-section" id="changelog">
-          <h2>Changelog</h2>
-          <p class="muted">From <a href="https://github.com/watispro1/MythicalPluginMk3/blob/main/CHANGELOG.md"><code>CHANGELOG.md</code></a>. Before 1.0 a minor release may change the API; the changelog says when it does.</p>
-<!-- docs:changelog:start --><details class="release" id="v0-8-0" open><summary><span class="rel-v">0.8.0</span><time datetime="2026-12-22">2026-12-22</time><span class="tag-new">latest</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/releases/tag/v0.8.0">release</a></summary>
-<div class="release-body"><p>Write commands and handlers without a plugin, generate standalone handler files from the CLI, and export config schemas as JSON Schema. Nothing from 0.7.0 was removed, and there are still no runtime dependencies.</p>
-<h4 id="v080-added">Added</h4>
-<ul><li><strong>Standalone app (<code>app</code> option).</strong> <code>createFramework({ app })</code> and <code>createTestHarness({ app })</code> run commands, components, context menus and client events without a plugin wrapper. <code>defineApp({ name, config, commands, contextMenus, components, events })</code> groups them and marks the object so <code>mythical validate</code> finds it. <code>defineEvents({ ... })</code> defines event handlers. The app is stored as a plugin named <code>app</code> (<code>APP_NAME</code>), so gates, config, cooldowns, customIds, middleware, health and config helpers work the same as for a plugin. <code>plugins</code> is now optional, and <code>FrameworkOptions&lt;S&gt;</code> and <code>TestHarnessOptions&lt;S&gt;</code> pass the app's config type to its handlers. An <code>app.name</code> that matches a plugin throws a <code>DefinitionError</code>. New exports: <code>defineApp</code>, <code>defineEvents</code>, <code>APP_NAME</code>, <code>isAppDefinition</code>, <code>isCommandDefinition</code>, <code>isComponentDefinition</code>, <code>isContextMenuDefinition</code>, <code>isEventsDefinition</code> and <code>PluginEvents</code>.</li><li><strong>CLI handler commands.</strong> <code>mythical create-command</code>, <code>mythical create-component</code>, <code>mythical create-context-menu</code> and <code>mythical create-event</code> write standalone handler files in TypeScript, ESM or CommonJS, with an optional <code>--test</code> file. They write to <code>src/commands</code>, <code>src/components</code>, <code>src/context-menus</code> and <code>src/events</code> by default, and the test file uses <code>createTestHarness({ app })</code>. <code>mythical init</code> now starts with a standalone <code>ping</code> command wired through <code>app</code>. <code>mythical validate</code> finds exported handlers and config modules that export <code>app</code>, <code>plugins</code>, <code>commands</code>, <code>components</code>, <code>contextMenus</code> or <code>events</code>.</li><li><strong>JSON Schema export.</strong> <code>configJsonSchema(schema, { title, description })</code> returns a JSON Schema draft 2020-12 object for a config schema, with every field's type, limits, choices and default. Unknown properties are</li></ul>
-<p>disallowed. Limits that JSON Schema cannot express are left out (regex flags other than none, and defaults JSON cannot carry). New exports: <code>configJsonSchema</code>, <code>JSON_SCHEMA_DIALECT</code>, <code>ConfigJsonSchema</code> and <code>ConfigJsonSchemaOptions</code>.</p>
-<ul><li><strong>Docs.</strong> New guide <code>docs/standalone.md</code>, a &quot;Commands without a plugin&quot; section in the README, new CLI sections in <code>docs/cli.md</code>, and API reference entries for the new exports.</li></ul>
-<h4 id="v080-changed">Changed</h4>
-<ul><li><code>FrameworkOptions.plugins</code> is optional when <code>app</code> is given.</li><li><code>field</code> definitions record their JSON Schema constraints and validate limits when the schema is built.</li></ul></div></details>
-<details class="release" id="v0-7-0"><summary><span class="rel-v">0.7.0</span><time datetime="2026-12-21">2026-12-21</time><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/releases/tag/v0.7.0">release</a></summary>
-<div class="release-body"><p>An official CLI, a richer test harness with a virtual clock and interaction sessions, metrics and health export helpers in a new observability subpath, SQLite, Redis and Postgres config store adapters, and new guides. Nothing from 0.6.0 was removed, and there are still no runtime dependencies.</p>
-<h4 id="v070-added">Added</h4>
-<ul><li><strong>CLI (<code>mythical</code>).</strong> The package now has a <code>bin</code> entry (<code>dist/cli.js</code>): <code>mythical init [dir]</code> scaffolds a TypeScript bot (package.json, tsconfig, <code>.env.example</code>, <code>.gitignore</code>, <code>src/index.ts</code>, one example plugin); <code>mythical create-plugin &lt;name&gt;</code> writes a TypeScript, ESM or CommonJS plugin (plus a <code>node:test</code> file with <code>--test</code>, which runs with <code>node --test</code>); <code>mythical validate [files...]</code> loads a <code>mythical.config.ts/.js/.mjs/.cjs</code> or plugin files and reports every problem from <code>validatePlugin</code> and <code>validateRegistry</code> without a client or network. Bad names, existing files and non-empty folders fail loudly before anything is written. Zero runtime dependencies; flags only.</li><li><strong>Test harness virtual clock.</strong> <code>createTestClock()</code> provides <code>now()</code>, <code>advance(ms)</code>, <code>setTimeout</code>/<code>clearTimeout</code> and <code>pending</code>. The harness exposes <code>h.clock</code>, <code>h.now()</code> and <code>await h.advance(ms)</code>. Framework option <code>now</code> (default <code>Date.now</code>) drives cooldowns and guild data export timestamps; <code>SchedulerOptions.timers</code> accepts injected timer functions.</li><li><strong>Interaction sessions.</strong> <code>h.session(defaults)</code> runs command, menu, button, select and modal steps with shared user/guild/permission defaults, tracks <code>session.last</code>, and adds <code>session.pressFromReply()</code> with the new <code>customIdInReply()</code> helper.</li><li><strong>Payload snapshots.</strong> <code>h.payloads()</code> and <code>snapshotPayloads()</code> return sorted, key-stable copies of command and context-menu registration payloads.</li><li><strong>Observability subpath (<code>mythicalpluginmk3/observability</code>).</strong> <code>metricsToPrometheus(metrics, { prefix })</code> renders Prometheus text 0.0.4; <code>createObservabilityHandler({ framework })</code> serves <code>GET /health</code> (200/503 JSON), <code>GET /metrics</code> (Prometheus text or JSON), 404 and 405; <code>createObservabilityServer()</code> starts a localhost-bound <code>node:http</code> server with <code>close()</code>. Uses only <code>node:http</code>; no auto-start and no built-in auth.</li><li><strong>Storage adapters (<code>mythicalpluginmk3/storage/*</code>).</strong> Three zero-dependency <code>ConfigStore</code> implementations that take an injected client: <code>SqliteConfigStore</code> (<code>/storage/sqlite</code>, works with better-sqlite3 and node:sqlite), <code>RedisConfigStore</code> (<code>/storage/redis</code>, one hash per guild) and <code>PostgresConfigStore</code> with <code>ensurePostgresSchema</code> (<code>/storage/postgres</code>, values in JSONB). All reject bad guild ids, plugin keys and non-identifier table names, and copy values in and out.</li><li><strong>Docs.</strong> New guides: <code>docs/services-and-events.md</code>, <code>docs/cli.md</code> and <code>docs/observability.md</code>, plus README sections for the CLI, harness additions, storage adapters and observability export. The API reference now covers the <code>/observability</code> and <code>/storage/*</code> subpath exports too.</li></ul>
-<h4 id="v070-changed">Changed</h4>
-<ul><li><code>FrameworkOptions</code> accepts <code>now?: () =&gt; number</code> for tests; <code>SchedulerOptions</code> accepts <code>timers?: SchedulerTimers</code>. Defaults keep the previous behaviour.</li></ul></div></details>
-<details class="release" id="v0-6-0"><summary><span class="rel-v">0.6.0</span><time datetime="2026-12-18">2026-12-18</time><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/releases/tag/v0.6.0">release</a></summary>
-<div class="release-body"><p>Typed inter-plugin services and event bus, subcommand groups, user and message context menus, automatic bot-permission checks, composable middleware, runtime telemetry metrics, Discord native localizations, UI confirmation/pagination helpers, a zero-dependency JSON file config store, and smart command sync + diffing. Nothing from 0.5.0 was removed.</p>
-<h4 id="v060-added">Added</h4>
-<ul><li><strong>Typed inter-plugin services.</strong> Plugins can expose a service via <code>provides(ctx)</code> (run right after <code>onLoad</code>, refreshed automatically on <code>reloadPlugin</code>, and cleared on unload). Export a typed handle with <code>defineServiceKey&lt;T&gt;(plugin)</code> and read it from any lifecycle, event, command, context-menu or component context via <code>ctx.service(key)</code> / <code>ctx.requireService(key)</code> (or <code>framework.service(key)</code> / <code>framework.requireService(key)</code>). Adds <code>ERROR_CODES.serviceUnavailable</code>.</li><li><strong>Typed inter-plugin event bus.</strong> Define typed event keys with <code>defineEventKey&lt;T&gt;(name)</code>, emit with <code>ctx.emitEvent(key, payload)</code> / <code>framework.emitEvent(key, payload)</code>, and subscribe with <code>ctx.onEvent(key, handler)</code> / <code>framework.onEvent(key, handler)</code>. Plugin subscriptions are removed automatically on unload/reload, paused while a plugin is disabled, and errors are isolated to <code>onError</code>.</li><li><strong>Subcommand groups.</strong> <code>CommandDefinition.subcommandGroups</code> supports full three-level Discord slash commands (<code>/config channel set</code>) with gate inheritance (<code>subcommand -&gt; group -&gt; command</code>), validation, registration, autocomplete, <code>declaredLevel</code>, and shorthand <code>&quot;config channel set&quot;</code> in <code>mythicalpluginmk3/testing</code>.</li><li><strong>User &amp; message context menus.</strong> Plugins can declare <code>contextMenus</code> (with <code>defineContextMenu</code>), built via <code>buildContextMenu</code> / <code>contextMenuPayloads</code> / <code>framework.contextMenuPayloads()</code> / <code>framework.allCommandPayloads()</code>, routed automatically by <code>attach(client, { interactions: true })</code>, <code>runContextMenu</code>, and <code>handleContextMenu</code>, and testable via <code>h.userMenu()</code> / <code>h.messageMenu()</code> and <code>mockContextMenu</code>. <code>registerCommands</code> now enforces Discord's <code>MAX_USER_CONTEXT_MENUS</code> (5) and <code>MAX_MESSAGE_CONTEXT_MENUS</code> (5) limits.</li><li><strong>Bot permission enforcement.</strong> <code>botPermissions</code> on commands, subcommands, subcommand groups and context menus are now checked automatically against <code>interaction.appPermissions</code> in guilds, replying with the new <code>messages.missingBotPermissions(permissions)</code> message instead of failing at the Discord API.</li><li><strong>Composable middleware.</strong> <code>createFramework({ middleware: [...] })</code> wraps commands, context menus and components in onion order after gates pass, for telemetry, timing, maintenance mode, blacklists or audit logging.</li><li><strong>Runtime telemetry metrics.</strong> <code>framework.metrics()</code> tracks per-handler invocation counts, error counts, and average/max latency in milliseconds; <code>formatMetrics(metrics)</code> formats a readable summary and <code>framework.resetMetrics()</code> clears counters.</li><li><strong>Native Discord localizations.</strong> <code>nameLocalizations</code> and <code>descriptionLocalizations</code> on commands, subcommands, subcommand groups and context menus are forwarded into Discord registration payloads.</li><li><strong>UI confirmation &amp; pagination helpers.</strong> <code>confirmButtons()</code>, <code>paginateItems()</code>, and <code>paginationButtons()</code> in the ergonomics module build ready-to-send Discord button rows with auto-disabled bounds.</li><li><strong>JSON file storage adapter.</strong> <code>JsonFileConfigStore(filePath)</code> persists per-guild config to disk with zero external dependencies, serialized writes, and atomic temp-file renames.</li><li><strong>Smart command sync &amp; diffing.</strong> <code>diffCommands(previous, next)</code> returns <code>{ added, removed, changed, unchanged }</code> across slash commands and context menus, and <code>syncCommands(rest, applicationId, payloads, target, options)</code> hashes, diffs, and skips Discord REST registration when nothing changed.</li></ul>
-<h4 id="v060-fixed">Fixed</h4>
-<ul><li>Windows test compatibility: <code>test/package-types.test.ts</code> and <code>test/docs-site.test.ts</code> now use NTFS directory junctions (<code>&quot;junction&quot;</code>) on Windows instead of symlinks that require elevated privileges.</li></ul></div></details>
-<details class="release" id="v0-5-0"><summary><span class="rel-v">0.5.0</span><time datetime="2026-12-12">2026-12-12</time><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/releases/tag/v0.5.0">release</a></summary>
-<div class="release-body"><p>Hot reload, scoped resources, dependency version ranges, plugin health, a test harness, and proper ES module types. A minor release: nothing was removed, and the changes in behaviour are bug fixes listed under Fixed.</p>
-<h4 id="v050-added">Added</h4>
-<ul><li><strong>ES module types.</strong> The package now ships <code>.d.mts</code> types and an <code>.mjs</code> entry next to the CommonJS build, chosen by the <code>import</code>/<code>require</code> conditions of the exports map. Under <code>&quot;moduleResolution&quot;: &quot;NodeNext&quot;</code> an ES module bot's discord.js <code>Client</code> and the framework's are now the same type, so <code>framework.attach(client)</code> type-checks (it failed with &quot;Client is not assignable to Client&quot; in 0.4). <code>import</code> and <code>require</code> share one instance.</li><li><strong>Hot reload.</strong> <code>framework.reloadPlugin(name, replacement?)</code> swaps a plugin for a new version (or restarts it); plugins that depend on it are unloaded first and loaded again after it. A replacement that fails the definition checks throws before anything is torn down. <code>framework.loadPlugin(plugin)</code> and <code>framework.unloadPlugin(name)</code> add and remove plugins at runtime. All three return <code>{ plugins, commandsChanged }</code> so the host knows when to register commands again.</li><li><strong>Scoped resources.</strong> <code>ctx.on(event, handler)</code>, <code>ctx.setTimeout</code>, <code>ctx.setInterval</code> and <code>ctx.onCleanup(fn)</code> on every lifecycle and event context. They are released automatically when the plugin unloads or is reloaded; <code>ctx.on</code> listeners also follow <code>disablePlugin</code>/<code>enablePlugin</code>.</li><li><strong>Dependency version ranges.</strong> Plugins can declare <code>version: &quot;1.2.0&quot;</code>, and <code>dependsOn</code> entries can carry a semver range: <code>&quot;economy@^1.2.0&quot;</code>. A range the dependency doesn't satisfy is a <code>DefinitionError</code> at startup. The matcher (<code>satisfies</code>, <code>parseVersion</code>, <code>compareVersions</code>, <code>isValidRange</code>, <code>parseDependency</code>) is exported and has no dependencies.</li><li><strong>Lifecycle hooks.</strong> <code>onError(ctx, error, { where })</code> on a plugin hears about failures of its commands, components, events, scoped listeners, timers and cleanups. <code>validateConfig(values)</code> checks a whole config across fields before it is saved and rejects it with a <code>ConfigValidationError</code>.</li><li><strong>Scoped logger.</strong> <code>ctx.log</code> is now the host logger scoped to the plugin: <code>child({ plugin })</code> for loggers that have it (pino, winston), otherwise a <code>[name] </code> prefix. <code>framework.pluginLogger(name)</code> and <code>createScopedLogger</code>.</li><li><strong>Health.</strong> <code>framework.health()</code> gives each plugin's status (registered, loaded, failed, unloaded), listeners, timers, running handlers, error count and last error, plus an overall <code>ok</code> and readable <code>problems</code>; <code>formatHealth(health)</code> prints it for an owner-only status command. <code>framework.pluginStatus(name)</code>, <code>framework.idle()</code> and <code>diagnostics().pluginStatus</code>.</li><li><strong>Testing helper.</strong> <code>mythicalpluginmk3/testing</code>: <code>createTestHarness({ plugins })</code> runs plugins through a real framework with a <code>MockClient</code>, and <code>h.command()</code>, <code>h.press()</code>, <code>h.select()</code>, <code>h.submitModal()</code>, <code>h.autocomplete()</code> and <code>h.emit()</code> return the replies they produced. The mocks (<code>mockCommand</code>, <code>mockButton</code>, <code>mockSelect</code>, <code>mockModal</code>, <code>mockAutocomplete</code>) and <code>recordingLogger</code> are exported too.</li><li>Config: <code>field.custom(default, check)</code> for your own rules and <code>field.integer(default, rules)</code>.</li><li><code>drainTimeoutMs</code> option: how long unloading waits for running handlers (default 10 seconds).</li></ul>
-<h4 id="v050-fixed">Fixed</h4>
-<ul><li><code>load()</code> called twice ran every <code>onLoad</code> twice; it now loads only plugins that aren't loaded yet and retries the ones that failed. Concurrent calls run once.</li><li><code>unload()</code> ran <code>onUnload</code> for plugins whose <code>onLoad</code> failed, and ran it again on a second <code>unload()</code>.</li><li>A plugin whose <code>onLoad</code> failed still received events and <code>onReady</code>; its listeners now stay off until a later <code>load()</code> succeeds.</li><li>Listeners were removed from the most recent client: after <code>ready(otherClient)</code>, <code>disablePlugin</code> and <code>unload</code> left the original client's listeners attached. Each listener now comes off the client it was added to.</li><li><code>unload()</code> ran <code>onUnload</code> while event handlers were still running; it now waits for them (up to <code>drainTimeoutMs</code>).</li><li>Lifecycle operations (<code>load</code>, <code>ready</code>, <code>unload</code>, <code>enablePlugin</code>, <code>disablePlugin</code> and the hot-reload calls) could interleave; they now run one at a time, and a hook that starts another one doesn't deadlock.</li><li>A <code>field.list</code> or <code>field.record</code> default was shared and mutable: a handler pushing to it changed the default of every guild. Defaults are frozen copies.</li><li><code>onConfigChange</code> reported a record as changed when only its key order differed.</li><li><code>setPluginConfig(plugin, guild, null)</code> threw a <code>TypeError</code>; a patch that isn't an object is now a <code>ConfigValidationError</code>.</li><li>Scheduler: a <code>cancel()</code> while a <code>scheduleOnce</code>/<code>scheduleInterval</code> store save was in flight was undone when the save finished; the cancel now wins, and of two racing schedules of one id the later one wins.</li></ul>
-<h4 id="v050-changed">Changed</h4>
-<ul><li><code>dependsOn</code> errors name the bad entry. <code>diagnostics()</code> has a <code>pluginStatus</code> field. The package's <code>exports</code> map has <code>import</code> and <code>require</code> conditions and a <code>./testing</code> subpath (<code>typesVersions</code> covers older <code>moduleResolution</code> settings).</li></ul></div></details>
-<details class="release" id="v0-4-1"><summary><span class="rel-v">0.4.1</span><time datetime="2026-12-10">2026-12-10</time><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/releases/tag/v0.4.1">release</a></summary>
-<div class="release-body"><p>Published to npm; exports map; install docs.</p>
-<h4 id="v041-changed">Changed</h4>
-<ul><li>Published to npm as <code>mythicalpluginmk3</code>: <code>npm install mythicalpluginmk3 discord.js</code>. Installing from a git tag still works.</li><li><code>package.json</code> has an <code>exports</code> map (<code>.</code> and <code>./package.json</code>) and <code>sideEffects: false</code>. The code and API are unchanged from 0.4.0.</li><li>The README, the docs site and the example bot install from npm.</li></ul></div></details>
-<details class="release" id="v0-4-0"><summary><span class="rel-v">0.4.0</span><time datetime="2026-12-09">2026-12-09</time><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/releases/tag/v0.4.0">release</a></summary>
-<div class="release-body"><p>A hardening release: edge-case fixes across the 0.3.0 helpers and the core, plus a few small additions. Nothing from 0.3.0 was removed; the changes in behaviour are listed under Changed and Fixed.</p>
-<h4 id="v040-added">Added</h4>
-<ul><li><code>field.nullable(inner, def = null)</code>: a config field that is the inner field's value or <code>null</code>.</li><li><code>framework.exportGuildData(guildId)</code> (also exported as <code>exportGuildData</code>): every plugin's stored config, the permission overrides and the plugin switches of a guild, as saved. <code>framework.config.stored(guildId, plugin)</code> reads one stored entry.</li><li><code>attachGuildLifecycle(..., { purgeOnLeave: true })</code> deletes a guild's stored data when the bot is removed. Off by default.</li><li>Scheduler: <code>has(id)</code>, <code>get(id)</code>, <code>size</code>, the <code>allowOverlap</code> option (default <code>true</code>; <code>false</code> skips a recurring tick while the last run is going) and an injectable <code>now</code> clock. <code>MAX_TIMER_DELAY_MS</code> is exported.</li><li><code>tokenBucket.msUntil(n)</code>, <code>limiter.pending</code>, <code>CooldownTracker.remaining(key)</code> and <code>CooldownTracker.clear(prefix?)</code>.</li><li><code>commandPayloadHash(payloads)</code>: a stable, order-independent sha256 of the command payloads, for skipping registration when nothing changed.</li><li><code>MAX_SLASH_COMMANDS</code> (100) and <code>truncateText(text, max)</code> are exported.</li><li>Diagnostics report <code>enabledPlugins</code>, <code>componentCount</code>, <code>configCacheSize</code> and <code>activeCooldowns</code>.</li><li><code>ERROR_CODES</code> lists every code the framework throws (<code>dependency_failed</code>, <code>cannot_disable</code>, <code>already_attached</code>, <code>invalid_custom_id</code>, <code>custom_id_too_long</code>, <code>too_many_commands</code>). <code>FrameworkError</code> takes a <code>cause</code> and has <code>toJSON()</code>; <code>LifecycleError</code> sets <code>cause</code> to the first failure.</li><li><code>registry.allComponents()</code>.</li></ul>
-<h4 id="v040-changed">Changed</h4>
-<ul><li><code>registerCommands</code> throws <code>too_many_commands</code> for more than 100 slash commands in one scope, and a <code>TypeError</code> for an application or guild id that isn't a Discord id, before calling Discord.</li><li><code>migrateConfig</code> returns config stamped with a newer version untouched, with the new <code>fromNewerVersion: true</code>, instead of stamping it with the older version. A migration step that doesn't return an object throws, and so does a <code>currentVersion</code> that isn't a whole number.</li><li>Leaving a guild clears all of its cache entries, including <code>_permissions</code> and <code>_plugins</code>, not only plugin config.</li><li>The config cache evicts expired entries first, then the least recently used.</li><li><code>createFramework</code> checks more options up front (<code>onError</code>, <code>newErrorId</code>, <code>configCacheTtlMs</code>, <code>onConfigReadError</code>, <code>levelRules</code>, <code>premium</code>, <code>messages</code>), and a <code>messages</code> entry set to <code>undefined</code> keeps its default.</li><li>Config fields with <code>min</code> above <code>max</code>, or limits that aren't numbers, throw when the schema is built.</li><li>Plugin validation reports non-function <code>options</code> and <code>autocomplete</code>, a non-boolean <code>guildOnly</code>, and a version listed twice in <code>accepts</code>.</li><li>Error ids are drawn from <code>crypto.randomBytes</code> with an alphabet that has no I, L, O or U.</li><li><code>framework.autocomplete()</code> looks the command up once.</li></ul>
-<h4 id="v040-fixed">Fixed</h4>
-<ul><li><code>safeReply</code> (and so <code>replyPrivately</code> and the framework's error reply) sent <code>editReply</code> after a component's <code>deferUpdate()</code>, overwriting the message the button was on. It now sends an ephemeral follow-up.</li><li>An <code>onError</code> hook that threw (or rejected) stopped the member from getting the error reply. It is now logged and the reply is sent.</li><li>A <code>pattern</code> or <code>keyPattern</code> with the <code>g</code> or <code>y</code> flag made the same value pass and fail in turns. The flags are dropped.</li><li>Scheduler: delays over about 24.8 days fired at once (Node's <code>setTimeout</code> limit); they are now split. A one-shot handler that rescheduled its own id had the new record removed from the store. Two schedules of one id racing a slow store save could leave two timers. NaN or non-number delays and intervals fired at once; they now throw. Malformed stored records are skipped on <code>restore()</code> with a warning.</li><li><code>createConcurrencyLimiter(NaN)</code> blocked every call forever; it throws now. <code>createTokenBucket</code> rejects a non-finite capacity, NaN refill and non-positive token counts.</li><li><code>readModalFields</code> reported length errors for an optional field left empty. <code>defineModal</code> answers a non-modal interaction instead of throwing.</li><li>Autocomplete and select-menu text cut at 100 characters could split an emoji, which Discord rejects. <code>memberChoices</code> keeps the member id when a long name is cut. Empty choices are dropped.</li><li><code>pagedSelectMenu</code> and <code>filterChoices</code> handled NaN page sizes and limits badly.</li></ul></div></details>
-<details class="release" id="v0-3-0"><summary><span class="rel-v">0.3.0</span><time datetime="2026-12-07">2026-12-07</time><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/releases/tag/v0.3.0">release</a></summary>
-<div class="release-body"><p>Practical additions for real-world bots while keeping the core lightweight and unopinionated. Nothing from 0.2.0 was removed.</p>
-<h4 id="v030-added">Added</h4>
-<ul><li>Built-in pluggable scheduler (<code>createScheduler</code>, <code>Scheduler</code>) supporting one-shot and recurring jobs with optional <code>SchedulerStore</code> persistence and restore.</li><li>Guild lifecycle helpers (<code>attachGuildLifecycle</code>) for <code>guildCreate</code> and <code>guildDelete</code> with automatic per-guild config cache invalidation.</li><li>Interaction ergonomics: <code>defineModal</code>, <code>readModalFields</code>, <code>pagedSelectMenu</code>, and <code>replyAndFollowUp</code>.</li><li>Rate-limit and concurrency primitives: <code>createConcurrencyLimiter</code> and <code>createTokenBucket</code>.</li><li>Diagnostics and structured errors: <code>ERROR_CODES</code>, <code>framework.diagnostics()</code>, recent lifecycle failure tracking, and <code>framework.commandsByCategory()</code>.</li><li>Autocomplete helpers (<code>filterChoices</code>, <code>memberChoices</code>, <code>roleChoices</code>, <code>channelChoices</code>), config schema migrations (<code>migrateConfig</code>), and sharding awareness (<code>shardInfo</code>, <code>isPrimaryShard</code>).</li><li>New example bots (<code>examples/moderation-bot</code>, <code>examples/utility-scheduler-bot</code>) and GitHub Pages documentation.</li></ul></div></details>
-<details class="release" id="v0-2-0"><summary><span class="rel-v">0.2.0</span><time datetime="2026-12-02">2026-12-02</time><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/releases/tag/v0.2.0">release</a></summary>
-<div class="release-body"><p>Plugins can now depend on each other and be switched off at runtime, bot-wide or per server. Nothing from 0.1.0 was removed; the changes in behaviour are listed under Changed.</p>
-<h4 id="v020-added">Added</h4>
-<ul><li><code>dependsOn</code> on a plugin. The registry orders plugins so dependencies come first, and reports unknown dependencies, self-dependencies and cycles (with the cycle spelled out) in the startup <code>DefinitionError</code>. <code>registry.dependencies()</code> and <code>registry.dependents()</code> answer who needs whom, and <code>orderPlugins</code> is exported for hosts that want the order themselves.</li><li><code>onLoad</code> and <code>onReady</code> skip a plugin whose dependency failed in the same stage and list it in the <code>LifecycleError</code> as skipped (code <code>dependency_failed</code>), instead of running it against a half-started dependency.</li><li><code>framework.disablePlugin(name)</code> and <code>enablePlugin(name)</code> turn a plugin off and on without a restart. Its event listeners come off and go back on, its commands and components answer with the new <code>pluginDisabled</code> message, and the new <code>onDisable</code> / <code>onEnable</code> hooks run. Turning off a plugin that an enabled plugin depends on is refused, and so is turning one on while its dependency is off. <code>isPluginEnabled(name)</code> reads the state, and the <code>disabledPlugins</code> option starts plugins off.</li><li>Per-server switches: <code>setPluginEnabledIn(plugin, guildId, enabled)</code>, <code>pluginEnabledIn(plugin, guildId)</code> and <code>disabledPluginsIn(guildId)</code>, stored under the reserved <code>_plugins</code> key next to the permission overrides. A plugin with <code>canDisable: false</code> stays on everywhere. Commands, components and autocomplete respect the switch; event handlers can check <code>ctx.enabledIn(guildId)</code>.</li><li><code>onConfigChange(ctx, { guildId, values, previous, changed })</code>, called after this framework saves a config change that actually changed something. Errors in it are logged; the save stands.</li><li><code>overrideConfig</code> option: a hook that adjusts a guild's config as plugins see it, without saving, for example to cap a limit for servers without Premium. What it returns is checked against the schema; keys that don't fit are dropped and listed in <code>configIssues</code>.</li><li><code>reservedCommands</code> option: command names the host bot registers itself. A plugin that uses one fails at startup with a message naming the plugin and the host.</li><li><code>ctx.useCooldown(key, ms)</code> on every context, for cooldowns a plugin keeps itself (one XP grant per user per minute, say). Keys are kept apart per plugin.</li><li><code>ConfigService.update()</code>, which returns the previous config with the saved one and accepts a function of the current config that runs in the guild's write queue.</li></ul>
-<h4 id="v020-changed">Changed</h4>
-<ul><li><code>onUnload</code> now runs in reverse dependency order (dependents first). With no <code>dependsOn</code> this is the reverse of the plugin list, where 0.1.0 used the list order.</li><li>Duplicate errors name both sides: <code>/ping is defined by both plugin one and plugin two</code>, and a repeated plugin name gives the two positions in the plugin list. Code that matched the old message text needs updating.</li><li><code>pluginConfig()</code> and <code>ctx.config()</code> in lifecycle and event handlers return the config with <code>overrideConfig</code> applied. <code>setPluginConfig()</code> and <code>ctx.setConfig()</code> still return what was saved.</li><li><code>Messages</code> has a new <code>pluginDisabled(label, scope)</code> entry. The <code>messages</code> option takes a partial object, so existing options keep working; code that builds a complete <code>Messages</code> object of its own has to add it.</li></ul>
-<h4 id="v020-fixed">Fixed</h4>
-<ul><li><code>attach()</code> refused a second call only when the first one had added a listener; a framework whose plugins had no events could be attached twice.</li></ul></div></details>
-<details class="release" id="v0-1-0"><summary><span class="rel-v">0.1.0</span><time datetime="2026-12-02">2026-12-02</time><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/releases/tag/v0.1.0">release</a></summary>
-<div class="release-body"><p>First public release.</p>
-<h4 id="v010-added">Added</h4>
-<ul><li><code>definePlugin</code>, <code>defineCommand</code> and <code>defineComponent</code>: plugins with commands, subcommands, components, client events and <code>onLoad</code>/<code>onReady</code>/<code>onUnload</code> hooks, with the config type carried into every handler.</li><li>Plugin validation and a registry that report every problem in one <code>DefinitionError</code> (names, descriptions, levels, cooldowns, versions, duplicates within and across plugins).</li><li>Typed per-guild config: <code>field.boolean/number/string/choice/snowflake/list/record</code>, defaults, fallback for bad stored values, and patch checks that reject unknown, unsafe or invalid keys.</li><li><code>ConfigStore</code> with <code>MemoryConfigStore</code> and <code>MongoConfigStore</code>, and a <code>ConfigService</code> with a TTL cache and shared in-flight reads. Writes and resets for a guild run one after another, a reset waits for a save already on its way, and <code>invalidate()</code> detaches reads in flight so they can't put an old value back in the cache.</li><li>Permission levels (everyone, moderator, admin, owner, developer) from Discord permissions, with per-guild user, role and command overrides. Overrides that can't be read refuse the run.</li><li>Autocomplete checks the command's (or subcommand's) level, overrides included, before calling the plugin; members below it get no choices.</li><li>Cooldowns per command, subcommand and component, scoped to user, channel, guild or global, given back when a handler fails.</li><li>Versioned customIds (<code>prefix:plugin:handler:vN:args</code>) with escaping, a 100-character check, accepted older versions, owner-only buttons and a stale-button reply.</li><li><code>safeReply</code>, which never throws and never pings.</li><li>Slash-command payloads and <code>registerCommands</code> for global or per-guild registration.</li><li><code>declaredLevel</code> and <code>levelFromPermissions</code> for help pages.</li><li>Fork options: branding, customId prefix, owner ids, Premium hooks, replaceable member-facing messages, logger and error hook.</li><li><code>examples/basic-bot</code>, a complete small bot built on the framework.</li></ul></div></details>
-<!-- docs:changelog:end -->
-        </section>
-
-        <section class="doc-section" id="examples">
-          <h2>Examples</h2>
-          <div class="cards">
-            <a class="card" href="https://github.com/watispro1/MythicalPluginMk3/tree/main/examples/basic-bot"><strong>basic-bot</strong><span>A complete bot with greet and notes plugins, ready to copy out and run.</span></a>
-            <a class="card" href="https://github.com/watispro1/MythicalPluginMk3/tree/main/examples/moderation-bot"><strong>moderation-bot</strong><span>Category metadata, typed config and concurrency limiting.</span></a>
-            <a class="card" href="https://github.com/watispro1/MythicalPluginMk3/tree/main/examples/utility-scheduler-bot"><strong>utility-scheduler-bot</strong><span>Scheduler, guild lifecycle cleanup and a primary-shard guard.</span></a>
-            <a class="card" href="generator.html"><strong>Plugin generator</strong><span>Make a starter plugin file in your browser.</span></a>
-          </div>
-        </section>
-      </div>
+      </section>
     </div>
+
+    <aside class="docs-toc" aria-label="On this page">
+      <p class="sidebar-title">On this page</p>
+      <ul id="docs-toc-list"></ul>
+    </aside>
   </div>
 </main>
 
@@ -907,7 +705,7 @@ else if (result.migrated) await save(result.values);</code></pre>
       <div><h2>Build</h2><ul><li><a href="generator.html">Plugin generator</a></li><li><a href="https://github.com/watispro1/MythicalPluginMk3/tree/main/examples">Example bots</a></li><li><a href="./#showcase">Showcase</a></li><li><a href="changelog.html">Changelog</a></li></ul></div>
       <div><h2>Project</h2><ul><li><a href="https://github.com/watispro1/MythicalPluginMk3">GitHub</a></li><li><a href="https://www.npmjs.com/package/mythicalpluginmk3">npm</a></li><li><a href="https://github.com/watispro1/MythicalPluginMk3/releases">Releases</a></li><li><a href="https://github.com/watispro1/MythicalPluginMk3/issues">Issues</a></li><li><a href="https://github.com/watispro1/MythicalPluginMk3/blob/main/CONTRIBUTING.md">Contributing</a></li></ul></div>
     </div>
-    <p class="foot-legal">MythicalPluginMk3 v0.8.0 · MIT licensed · Not affiliated with Discord or discord.js. This site sets no cookies and loads nothing from third parties except the live version and download counts from npm.</p>
+    <p class="foot-legal">MythicalPluginMk3 v0.9.0 · MIT licensed · Not affiliated with Discord or discord.js. This site sets no cookies and loads nothing from third parties except the live version and download counts from npm.</p>
   </div>
 </footer>
 <!-- docs:footer:end -->

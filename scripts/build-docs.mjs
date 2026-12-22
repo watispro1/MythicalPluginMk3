@@ -46,8 +46,8 @@ const PAGES = {
     description: "Pick a name, commands, cooldown, permission level and config fields, and get a ready MythicalPluginMk3 plugin file in TypeScript or JavaScript." },
   "faq.html": { nav: "faq", url: "faq.html", title: "FAQ & troubleshooting · MythicalPluginMk3", short: "FAQ",
     description: "Answers to common MythicalPluginMk3 questions: gateway intents, registering slash commands, CommonJS vs ESM, and the discord.js peer version." },
-  "migration.html": { nav: "migration", url: "migration.html", title: "Migrating to 0.8 · MythicalPluginMk3", short: "Migration 0.7 → 0.8",
-    description: "Upgrade a bot to MythicalPluginMk3 0.8 (and earlier): standalone commands and handlers with defineApp, CLI handler generators, the JSON Schema export, and the 0.7 CLI, harness, observability and storage additions." },
+  "migration.html": { nav: "migration", url: "migration.html", title: "Migrating to 0.9 · MythicalPluginMk3", short: "Migration 0.8 → 0.9",
+    description: "Upgrade a bot to MythicalPluginMk3 0.9: subpath moves (ui, scheduler, storage/mongo), AutocompleteContext, async useCooldown, Prometheus histograms, ctx.setConfig, defineButton/defineSelectMenu, defer and CLI diff/deploy." },
   "changelog.html": { nav: "changelog", url: "changelog.html", title: "Changelog · MythicalPluginMk3", short: "Changelog",
     description: "Every MythicalPluginMk3 release, newest first: what was added, changed and fixed in each version, from CHANGELOG.md." },
   "404.html": { nav: "", url: null, title: "Page not found · MythicalPluginMk3", short: "Not found",
@@ -138,16 +138,25 @@ const repoLink = (from) => (href) => {
 // ---------------------------------------------------------------- API
 const GROUPS = {
   meta: "Meta", errors: "Errors", "config/schema": "Config schema", "config/jsonSchema": "Config schema", "config/resolve": "Config schema",
-  "config/migrate": "Config schema", app: "Commands & handlers", "storage/types": "Storage", "storage/memory": "Storage", "storage/mongo": "Storage",
-  "storage/configService": "Storage", permissions: "Permissions", cooldowns: "Cooldowns", customId: "Components & customIds",
-  reply: "Replies", validate: "Plugins & registry", registry: "Plugins & registry", dependencies: "Plugins & registry",
-  registration: "Command registration", "runtime/framework": "Framework", "runtime/guildData": "Framework",
-  diagnostics: "Diagnostics", scheduler: "Scheduler", guildLifecycle: "Guild lifecycle", ergonomics: "Modals & selects",
-  rateLimit: "Rate limits", autocomplete: "Autocomplete", sharding: "Sharding", "runtime/options": "Framework",
-  "runtime/pluginState": "Plugins & registry", types: "Defining plugins",
-  semver: "Plugins & registry", logger: "Framework", "runtime/health": "Diagnostics", "runtime/host": "Framework", "runtime/scope": "Diagnostics",
+  "config/migrate": "Config schema", app: "Commands & handlers", "storage/types": "Storage", "storage/memory": "Storage",
+  "storage/jsonFile": "Storage", "storage/configService": "Storage", permissions: "Permissions", cooldowns: "Cooldowns",
+  customId: "Components & customIds", reply: "Replies", validate: "Plugins & registry", registry: "Plugins & registry",
+  dependencies: "Plugins & registry", registration: "Command registration", "runtime/framework": "Framework",
+  "runtime/guildData": "Framework", diagnostics: "Diagnostics", guildLifecycle: "Guild lifecycle",
+  autocomplete: "Autocomplete", "runtime/options": "Framework", "runtime/pluginState": "Plugins & registry",
+  types: "Defining plugins", semver: "Plugins & registry", logger: "Framework", "runtime/health": "Diagnostics",
+  "runtime/metrics": "Diagnostics", "runtime/host": "Framework", "runtime/scope": "Diagnostics",
+  services: "Services & events", events: "Services & events",
+  ui: "UI helpers (mythicalpluginmk3/ui)",
+  scheduler: "Scheduler & rate limits (mythicalpluginmk3/scheduler)",
+  rateLimit: "Scheduler & rate limits (mythicalpluginmk3/scheduler)",
   testing: "Testing (mythicalpluginmk3/testing)",
+  "testing/harness": "Testing (mythicalpluginmk3/testing)",
+  "testing/mocks": "Testing (mythicalpluginmk3/testing)",
+  "testing/clock": "Testing (mythicalpluginmk3/testing)",
+  "testing/payloads": "Testing (mythicalpluginmk3/testing)",
   observability: "Observability (mythicalpluginmk3/observability)",
+  "storage/mongo": "Storage adapters (mythicalpluginmk3/storage/*)",
   "storage/sqlite": "Storage adapters (mythicalpluginmk3/storage/*)",
   "storage/redis": "Storage adapters (mythicalpluginmk3/storage/*)",
   "storage/postgres": "Storage adapters (mythicalpluginmk3/storage/*)",
@@ -155,76 +164,78 @@ const GROUPS = {
 
 // Entry points whose exports appear in the API reference, in this order.
 const API_ENTRIES = [
-  "src/index.ts",
-  "src/testing.ts",
-  "src/observability.ts",
-  "src/storage/sqlite.ts",
-  "src/storage/redis.ts",
-  "src/storage/postgres.ts",
+  ["src/index.ts", "core", "mythicalpluginmk3"],
+  ["src/ui.ts", "ui", "/ui"],
+  ["src/scheduler.ts", "scheduler", "/scheduler"],
+  ["src/testing.ts", "testing", "/testing"],
+  ["src/observability.ts", "observability", "/observability"],
+  ["src/storage/mongo.ts", "storage", "/storage/*"],
+  ["src/storage/sqlite.ts", "storage", "/storage/*"],
+  ["src/storage/redis.ts", "storage", "/storage/*"],
+  ["src/storage/postgres.ts", "storage", "/storage/*"],
 ];
 
 function apiEntries() {
-  const program = ts.createProgram(API_ENTRIES.map((file) => join(root, file)), { strict: true, target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, skipLibCheck: true, types: [] });
+  const program = ts.createProgram(API_ENTRIES.map(([file]) => join(root, file)), { strict: true, target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, skipLibCheck: true, types: [] });
   const checker = program.getTypeChecker();
   const fmt = ts.TypeFormatFlags.NoTruncation;
   const printer = ts.createPrinter({ removeComments: true });
   const entries = [];
   const clip = (s, n = 600) => (s.length > n ? s.slice(0, n).replace(/\s+\S*$/, "") + " …" : s);
 
-  // Every entry point's exports, in API_ENTRIES order.
   const exported = [];
-  for (const file of API_ENTRIES) {
+  for (const [file, entryKey, entryLabel] of API_ENTRIES) {
     const sf = program.getSourceFile(join(root, file));
-    for (const sym of checker.getExportsOfModule(checker.getSymbolAtLocation(sf))) exported.push({ file, sym });
+    for (const sym of checker.getExportsOfModule(checker.getSymbolAtLocation(sf))) exported.push({ file, entryKey, entryLabel, sym });
   }
-  for (const { file: entryFile, sym: exportSym } of exported) {
-    {
-      const sym = exportSym.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(exportSym) : exportSym;
-      const decl = sym?.declarations?.[0];
-      if (!sym || !decl) continue;
-      const mod = relative(join(root, "src"), decl.getSourceFile().fileName).replace(/\\/g, "/").replace(/\.ts$/, "");
-      const name = exportSym.name;
-      let kind = "const";
-      let sig = "";
-      const src = decl.getSourceFile();
-      // Printed declarations keep their line breaks; long ones are cut after a few lines.
-      const text = (node) => {
-        const lines = printer.printNode(ts.EmitHint.Unspecified, node, src).replace(/    /g, "  ").trim().split("\n");
-        return lines.length > 16 ? [...lines.slice(0, 14), "  // … see the source", lines[lines.length - 1]].join("\n") : lines.join("\n");
-      };
-      if (ts.isFunctionDeclaration(decl)) {
+  const seen = new Set();
+  for (const { entryKey, entryLabel, sym: exportSym } of exported) {
+    const sym = exportSym.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(exportSym) : exportSym;
+    const decl = sym?.declarations?.[0];
+    if (!sym || !decl) continue;
+    const mod = relative(join(root, "src"), decl.getSourceFile().fileName).replace(/\\/g, "/").replace(/\.ts$/, "");
+    const name = exportSym.name;
+    if (seen.has(`${entryKey}:${name}`)) continue;
+    seen.add(`${entryKey}:${name}`);
+    let kind = "const";
+    let sig = "";
+    const src = decl.getSourceFile();
+    const text = (node) => {
+      const lines = printer.printNode(ts.EmitHint.Unspecified, node, src).replace(/    /g, "  ").trim().split("\n");
+      return lines.length > 16 ? [...lines.slice(0, 14), "  // … see the source", lines[lines.length - 1]].join("\n") : lines.join("\n");
+    };
+    if (ts.isFunctionDeclaration(decl)) {
+      kind = "function";
+      const type = checker.getTypeOfSymbolAtLocation(sym, decl);
+      sig = type.getCallSignatures().map((s) => `${name}${checker.signatureToString(s, undefined, fmt)}`).join("\n");
+    } else if (ts.isClassDeclaration(decl)) {
+      kind = "class";
+      const members = decl.members
+        .filter((m) => m.name && !(ts.getCombinedModifierFlags(m) & (ts.ModifierFlags.Private | ts.ModifierFlags.Protected)) && !(m.name && ts.isPrivateIdentifier(m.name)))
+        .map((m) => (ts.isMethodDeclaration(m) ? `${m.name.getText(src)}()` : m.name.getText(src)));
+      const ctor = decl.members.find(ts.isConstructorDeclaration);
+      sig = `class ${name}${ctor ? `(${ctor.parameters.map((p) => p.getText(src).replace(/\s+/g, " ").replace(/^(private|public|protected|readonly)\s+(readonly\s+)?/, "")).join(", ")})` : ""}`;
+      if (members.length) sig += `\n  ${[...new Set(members)].join(", ")}`;
+    } else if (ts.isInterfaceDeclaration(decl)) {
+      kind = "interface";
+      sig = text(decl).replace(/^export /, "");
+    } else if (ts.isTypeAliasDeclaration(decl)) {
+      kind = "type";
+      sig = text(decl).replace(/^export /, "");
+    } else if (ts.isVariableDeclaration(decl)) {
+      kind = "const";
+      const type = checker.getTypeOfSymbolAtLocation(sym, decl);
+      const fns = type.getCallSignatures();
+      if (fns.length && !decl.initializer?.getText(src).startsWith("{")) {
         kind = "function";
-        const type = checker.getTypeOfSymbolAtLocation(sym, decl);
-        sig = type.getCallSignatures().map((s) => `${name}${checker.signatureToString(s, undefined, fmt)}`).join("\n");
-      } else if (ts.isClassDeclaration(decl)) {
-        kind = "class";
-        const members = decl.members
-          .filter((m) => m.name && !(ts.getCombinedModifierFlags(m) & (ts.ModifierFlags.Private | ts.ModifierFlags.Protected)) && !(m.name && ts.isPrivateIdentifier(m.name)))
-          .map((m) => (ts.isMethodDeclaration(m) ? `${m.name.getText(src)}()` : m.name.getText(src)));
-        const ctor = decl.members.find(ts.isConstructorDeclaration);
-        sig = `class ${name}${ctor ? `(${ctor.parameters.map((p) => p.getText(src).replace(/\s+/g, " ").replace(/^(private|public|protected|readonly)\s+(readonly\s+)?/, "")).join(", ")})` : ""}`;
-        if (members.length) sig += `\n  ${[...new Set(members)].join(", ")}`;
-      } else if (ts.isInterfaceDeclaration(decl)) {
-        kind = "interface";
-        sig = text(decl).replace(/^export /, "");
-      } else if (ts.isTypeAliasDeclaration(decl)) {
-        kind = "type";
-        sig = text(decl).replace(/^export /, "");
-      } else if (ts.isVariableDeclaration(decl)) {
-        kind = "const";
-        const type = checker.getTypeOfSymbolAtLocation(sym, decl);
-        const fns = type.getCallSignatures();
-        if (fns.length && !decl.initializer?.getText(src).startsWith("{")) {
-          kind = "function";
-          sig = fns.map((s) => `${name}${checker.signatureToString(s, undefined, fmt)}`).join("\n");
-        } else {
-          sig = clip(`const ${name}: ${checker.typeToString(type, undefined, fmt)}`, 400);
-        }
+        sig = fns.map((s) => `${name}${checker.signatureToString(s, undefined, fmt)}`).join("\n");
+      } else {
+        sig = clip(`const ${name}: ${checker.typeToString(type, undefined, fmt)}`, 400);
       }
-      const doc = ts.displayPartsToString(sym.getDocumentationComment(checker)).replace(/\r\n/g, "\n").trim();
-      const group = GROUPS[mod] ?? "Other";
-      entries.push({ name, kind, sig, doc, group, file: relative(root, src.fileName).replace(/\\/g, "/") });
     }
+    const doc = ts.displayPartsToString(sym.getDocumentationComment(checker)).replace(/\r\n/g, "\n").trim();
+    const group = GROUPS[mod] ?? "Other";
+    entries.push({ name, kind, sig, doc, group, entryKey, entryLabel, file: relative(root, src.fileName).replace(/\\/g, "/") });
   }
   return entries;
 }
@@ -237,13 +248,25 @@ function api() {
   const groups = new Map();
   for (const e of ENTRIES) groups.set(e.group, [...(groups.get(e.group) ?? []), e]);
   const kinds = [...new Set(ENTRIES.map((e) => e.kind))].sort((a, b) => KIND_ORDER[a] - KIND_ORDER[b]);
+  const entryTabs = [
+    ["all", "All entry points"],
+    ["core", "mythicalpluginmk3"],
+    ["ui", "/ui"],
+    ["scheduler", "/scheduler"],
+    ["testing", "/testing"],
+    ["observability", "/observability"],
+    ["storage", "/storage/*"],
+  ];
   let html = `<div class="api-tools">
 <div class="api-filter" role="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-<label class="sr-only" for="api-q">Filter the API by keyword</label><input id="api-q" type="search" placeholder="Filter by keyword: cooldown, customId…" autocomplete="off" spellcheck="false" aria-describedby="api-count" /></div>
+<label class="sr-only" for="api-q">Filter the API by keyword</label><input id="api-q" type="search" placeholder="Filter by keyword: cooldown, defineButton, setConfig…" autocomplete="off" spellcheck="false" aria-describedby="api-count" /></div>
+<div class="api-filters-row">
+<div class="chips" role="group" aria-label="Filter by entry point">${entryTabs.map(([k, label], idx) => `<button type="button" class="chip" data-entry-filter="${k}" aria-pressed="${idx === 0 ? "true" : "false"}">${esc(label)}</button>`).join("")}</div>
 <div class="chips" role="group" aria-label="Filter by kind"><button type="button" class="chip" data-kind-filter="all" aria-pressed="true">All</button>${kinds.map((k) => `<button type="button" class="chip" data-kind-filter="${k}" aria-pressed="false">${k}</button>`).join("")}</div>
+</div>
 <p class="api-count" id="api-count" aria-live="polite">${ENTRIES.length} exports</p>
 </div>
-<p class="muted">Generated from <a href="${REPO}/blob/main/src/index.ts"><code>src/index.ts</code></a>: ${ENTRIES.length} exports in ${groups.size} groups. Every entry has a link (#) and its source file.</p>
+<p class="muted">Generated from the TypeScript source across all package entry points: ${ENTRIES.length} exports in ${groups.size} groups. Every symbol has a deep link and source link.</p>
 <nav class="chips" aria-label="API groups">${[...groups.keys()].map((g) => `<a class="chip" href="#api-g-${slug(g)}">${esc(g)}</a>`).join("")}</nav>
 `;
   for (const [group, list] of groups) {
@@ -252,8 +275,9 @@ function api() {
     for (const e of list) {
       const id = `api-${e.name}`;
       const doc = e.doc ? markdown(e.doc, { link: repoLink(e.file) }).html : "";
-      html += `<article class="api-item" id="${id}" data-name="${esc(e.name)}" data-kind="${e.kind}" data-search="${esc(`${e.name} ${e.kind} ${group}`)}">` +
+      html += `<article class="api-item" id="${id}" data-name="${esc(e.name)}" data-kind="${e.kind}" data-entry="${e.entryKey}" data-search="${esc(`${e.name} ${e.kind} ${e.entryLabel} ${group}`)}">` +
         `<header><h4><a href="#${id}"><code>${esc(e.name)}</code></a></h4><span class="kind kind-${e.kind}">${e.kind}</span>` +
+        `<span class="entry-tag">${esc(e.entryLabel)}</span>` +
         `<a class="src" href="${REPO}/blob/main/${e.file}" aria-label="Source of ${esc(e.name)}: ${esc(e.file)}">${esc(e.file)}</a></header>` +
         (e.sig ? `<pre class="sig"><code class="language-ts">${esc(e.sig)}</code></pre>` : "") +
         (doc ? `<div class="doc">${doc}</div>` : "") +
@@ -344,7 +368,38 @@ const migrationChanges050 = () => releaseBody("0.5.0");
 const migrationChanges060 = () => releaseBody("0.6.0");
 const migrationChanges070 = () => releaseBody("0.7.0");
 const migrationChanges080 = () => releaseBody("0.8.0");
+const migrationChanges090 = () => releaseBody("0.9.0");
 const versionLabel = () => `v${VERSION}`;
+
+function docsSidebar() {
+  const guideFiles = readdirSync(join(root, "docs")).filter((f) => f.endsWith(".md")).sort();
+  const guideLinks = guideFiles.map((f) => {
+    const src = read(`docs/${f}`);
+    const title = /^# (.*)$/m.exec(src)?.[1] ?? f;
+    const base = f.replace(/\.md$/, "");
+    return `<li><a href="#guide-${base}">${esc(title)}</a></li>`;
+  });
+  const refLinks = README_SECTIONS.map(([title, id]) => `<li><a href="#${id}">${esc(title)}</a></li>`);
+  return `<nav class="docs-sidebar-nav" aria-label="Documentation sections">
+  <div class="sidebar-group">
+    <p class="sidebar-title">Core Reference</p>
+    <ul>${refLinks.join("")}</ul>
+  </div>
+  <div class="sidebar-group">
+    <p class="sidebar-title">Guides</p>
+    <ul>${guideLinks.join("")}</ul>
+  </div>
+  <div class="sidebar-group">
+    <p class="sidebar-title">More</p>
+    <ul>
+      <li><a href="api.html">API Reference</a></li>
+      <li><a href="generator.html">Starter Generator</a></li>
+      <li><a href="migration.html">Migration 0.8 → 0.9</a></li>
+      <li><a href="changelog.html">Changelog</a></li>
+    </ul>
+  </div>
+</nav>`;
+}
 
 const pkgjson = () =>
   `<pre data-lang="json"><code class="language-json">"dependencies": {\n  "discord.js": "^14.28.1",\n  "mythicalpluginmk3": "^${VERSION}"\n}</code></pre>`;
@@ -391,7 +446,7 @@ function header() {
     <button class="icon-btn menu-btn" id="menu-btn" type="button" aria-label="Open menu" aria-controls="mainnav" aria-expanded="false">${ICON.menu}</button>
   </div>
 </header>
-<dialog class="palette" id="palette" aria-label="Search the docs">
+<dialog class="palette" id="palette" closedby="any" aria-label="Search the docs">
   <div class="palette-head">
     ${ICON.search}
     <label class="sr-only" for="palette-q">Search pages, guides and the API</label>
@@ -533,7 +588,7 @@ function sitemap() {
 }
 
 // ---------------------------------------------------------------- write
-const MAKERS = { header, footer, api, readme, guides, changelog, "migration-changes": migrationChanges, "migration-changes-050": migrationChanges050, "migration-changes-060": migrationChanges060, "migration-changes-070": migrationChanges070, "migration-changes-080": migrationChanges080, version: versionLabel, pkgjson };
+const MAKERS = { header, footer, api, readme, guides, changelog, "docs-sidebar": docsSidebar, "migration-changes": migrationChanges, "migration-changes-050": migrationChanges050, "migration-changes-060": migrationChanges060, "migration-changes-070": migrationChanges070, "migration-changes-080": migrationChanges080, "migration-changes-090": migrationChanges090, version: versionLabel, pkgjson };
 const outputs = new Map();
 const pageHtml = [];
 for (const file of Object.keys(PAGES)) {

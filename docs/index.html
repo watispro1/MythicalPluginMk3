@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en">
 <head><!-- docs:head:start -->
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -31,7 +31,7 @@
   <meta name="twitter:description" content="Build discord.js v14 bots out of typed plugins: per-guild config, permission levels, cooldowns, versioned buttons, a scheduler and diagnostics. On npm as mythicalpluginmk3." />
   <meta name="twitter:image" content="https://watispro1.github.io/MythicalPluginMk3/og.png" />
   <meta name="twitter:image:alt" content="MythicalPluginMk3: a typed plugin framework for discord.js v14" />
-  <script type="application/ld+json">[{"@context":"https://schema.org","@type":"WebSite","name":"MythicalPluginMk3","url":"https://watispro1.github.io/MythicalPluginMk3/","description":"Build discord.js v14 bots out of typed plugins: per-guild config, permission levels, cooldowns, versioned buttons, a scheduler and diagnostics. On npm as mythicalpluginmk3.","potentialAction":{"@type":"SearchAction","target":"https://watispro1.github.io/MythicalPluginMk3/api.html?q={search_term_string}","query-input":"required name=search_term_string"}},{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"MythicalPluginMk3","description":"A plugin framework for discord.js bots: typed plugins with per-guild config, dependencies with version ranges, hot reload, permission levels, cooldowns, versioned component routing and a test harness.","codeRepository":"https://github.com/watispro1/MythicalPluginMk3","programmingLanguage":"TypeScript","runtimePlatform":"Node.js 22+","license":"https://opensource.org/licenses/MIT","version":"0.8.0","url":"https://watispro1.github.io/MythicalPluginMk3/","sameAs":["https://www.npmjs.com/package/mythicalpluginmk3","https://github.com/watispro1/MythicalPluginMk3"],"author":{"@type":"Person","name":"Alteric Turner","url":"https://github.com/watispro1"}}]</script>
+  <script type="application/ld+json">[{"@context":"https://schema.org","@type":"WebSite","name":"MythicalPluginMk3","url":"https://watispro1.github.io/MythicalPluginMk3/","description":"Build discord.js v14 bots out of typed plugins: per-guild config, permission levels, cooldowns, versioned buttons, a scheduler and diagnostics. On npm as mythicalpluginmk3.","potentialAction":{"@type":"SearchAction","target":"https://watispro1.github.io/MythicalPluginMk3/api.html?q={search_term_string}","query-input":"required name=search_term_string"}},{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"MythicalPluginMk3","description":"A plugin framework for discord.js bots: typed plugins with per-guild config, dependencies with version ranges, hot reload, permission levels, cooldowns, versioned component routing and a test harness.","codeRepository":"https://github.com/watispro1/MythicalPluginMk3","programmingLanguage":"TypeScript","runtimePlatform":"Node.js 22+","license":"https://opensource.org/licenses/MIT","version":"0.9.0","url":"https://watispro1.github.io/MythicalPluginMk3/","sameAs":["https://www.npmjs.com/package/mythicalpluginmk3","https://github.com/watispro1/MythicalPluginMk3"],"author":{"@type":"Person","name":"Alteric Turner","url":"https://github.com/watispro1"}}]</script>
   <!-- docs:head:end --></head>
 <body data-page="home">
 <!-- docs:header:start -->
@@ -41,7 +41,7 @@
     <a class="brand" href="./" aria-label="MythicalPluginMk3 home">
       <img src="favicon.svg" alt="" width="28" height="28" />
       <span class="brand-name">MythicalPluginMk3</span>
-      <span class="badge">v0.8.0</span>
+      <span class="badge">v0.9.0</span>
     </a>
     <nav class="mainnav" id="mainnav" aria-label="Main">
       <a href="docs.html" data-nav="docs">Docs</a>
@@ -61,7 +61,7 @@
     <button class="icon-btn menu-btn" id="menu-btn" type="button" aria-label="Open menu" aria-controls="mainnav" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
   </div>
 </header>
-<dialog class="palette" id="palette" aria-label="Search the docs">
+<dialog class="palette" id="palette" closedby="any" aria-label="Search the docs">
   <div class="palette-head">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
     <label class="sr-only" for="palette-q">Search pages, guides and the API</label>
@@ -78,9 +78,15 @@
   <section class="hero" aria-labelledby="hero-title">
     <div class="wrap hero-grid">
       <div>
-        <p class="eyebrow"><span class="pill"><span class="dot" aria-hidden="true"></span><span data-npm="version"><!-- docs:version:start -->v0.8.0<!-- docs:version:end --></span> on npm</span> discord.js v14 · TypeScript · MIT</p>
-        <h1 id="hero-title">Build discord.js bots out of <span class="grad">typed plugins</span>.</h1>
-        <p class="lede">MythicalPluginMk3 is a small plugin layer for discord.js v14. Plugins bring their own commands, buttons and events, and the framework handles per-guild config, permission levels, cooldowns and buttons that keep working after a redeploy. Handlers get the real discord.js interaction, so nothing Discord offers is hidden.</p>
+        <p class="eyebrow">
+          <span class="pill"><span class="dot" aria-hidden="true"></span><span data-npm="version"><!-- docs:version:start -->v0.9.0<!-- docs:version:end --></span> on npm</span>
+          discord.js v14 · Zero runtime deps · MIT
+        </p>
+        <h1 id="hero-title">Typed plugin architecture for <span class="accent-text">discord.js v14</span>.</h1>
+        <p class="lede">
+          Organize commands, typed buttons, modals, events, and per-guild config into composable plugins or standalone handlers.
+          Built-in permission levels, distributed cooldowns, declarative auto-defer, hot reload, Prometheus observability, and a zero-Discord test harness.
+        </p>
 
         <div class="install-box tabs" id="install-tabs">
           <div class="tablist" role="tablist" aria-label="Package manager" data-tab-group="pm">
@@ -100,23 +106,30 @@
         </div>
 
         <ul class="badges" aria-label="Package facts">
-          <li><span class="npm-badge" title="Latest version on npm"><span class="k">npm</span><span class="v" data-npm="version"><!-- docs:version:start -->v0.8.0<!-- docs:version:end --></span></span></li>
-          <li><span class="npm-badge" title="Downloads in the last week, from npm"><span class="k">downloads</span><span class="v alt" data-npm="downloads">new</span></span></li>
+          <li><span class="npm-badge"><span class="k">npm</span><span class="v" data-npm="version"><!-- docs:version:start -->v0.9.0<!-- docs:version:end --></span></span></li>
+          <li><span class="npm-badge"><span class="k">downloads</span><span class="v alt" data-npm="downloads">new</span></span></li>
           <li><span class="npm-badge"><span class="k">node</span><span class="v">≥ 22</span></span></li>
           <li><span class="npm-badge"><span class="k">discord.js</span><span class="v">^14.20</span></span></li>
-          <li><span class="npm-badge"><span class="k">license</span><span class="v">MIT</span></span></li>
+          <li><span class="npm-badge"><span class="k">deps</span><span class="v">0</span></span></li>
         </ul>
 
         <div class="cta">
-          <a class="btn btn-primary" href="#quickstart">Quick start</a>
-          <a class="btn" href="https://github.com/watispro1/MythicalPluginMk3"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.4-5.27 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>GitHub</a>
-          <a class="btn" href="https://www.npmjs.com/package/mythicalpluginmk3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5V8z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>npm</a>
+          <a class="btn btn-primary" href="#quickstart">Get started</a>
+          <a class="btn" href="docs.html">Read the docs</a>
+          <a class="btn" href="generator.html">Starter generator</a>
         </div>
       </div>
 
-      <div class="hero-code" aria-label="A plugin">
+      <div class="hero-code tabs" aria-label="Interactive code examples">
         <div class="window">
-          <div class="window-bar"><i></i><i></i><i></i><span>plugins/greet.ts</span></div>
+          <div class="tablist" role="tablist" aria-label="Example">
+            <button type="button" role="tab" id="ex-plugin" data-key="plugin" aria-controls="ex-plugin-p" aria-selected="true">Plugin + setConfig</button>
+            <button type="button" role="tab" id="ex-button" data-key="button" aria-controls="ex-button-p" aria-selected="false" tabindex="-1">Typed Button + defer</button>
+            <button type="button" role="tab" id="ex-app" data-key="app" aria-controls="ex-app-p" aria-selected="false" tabindex="-1">Standalone App</button>
+            <button type="button" role="tab" id="ex-test" data-key="test" aria-controls="ex-test-p" aria-selected="false" tabindex="-1">Test Harness</button>
+          </div>
+
+          <div role="tabpanel" id="ex-plugin-p" aria-labelledby="ex-plugin">
 <pre data-check><code class="language-ts">import { definePlugin, field } from "mythicalpluginmk3";
 
 export const greet = definePlugin({
@@ -126,26 +139,157 @@ export const greet = definePlugin({
     {
       name: "hello",
       description: "Say hello",
-      cooldown: 3000, // per user
+      cooldown: 3000,
       async run(ctx) {
-        // ctx.config.greeting is typed: string
         await ctx.replyPrivately(`${ctx.config.greeting}!`);
       },
     },
     {
       name: "set-greeting",
-      description: "Change this server's greeting",
+      description: "Update this server's greeting",
       level: "admin",
-      options: (b) =&gt; b.addStringOption((o) =&gt; o
-        .setName("text").setDescription("New greeting")),
+      guildOnly: true,
+      options: (b) =&gt; b.addStringOption((o) =&gt; o.setName("text").setDescription("New greeting").setRequired(true)),
       async run(ctx) {
-        // save it: framework.setPluginConfig(...)
-        await ctx.replyPrivately("Saved.");
+        const text = ctx.interaction.options.getString("text", true);
+        const saved = await ctx.setConfig({ greeting: text });
+        await ctx.replyPrivately(`Saved: ${saved.greeting}`);
       },
     },
   ],
 });</code></pre>
+          </div>
+
+          <div role="tabpanel" id="ex-button-p" aria-labelledby="ex-button" hidden>
+<pre data-check><code class="language-ts">import { defineButton, definePlugin } from "mythicalpluginmk3";
+
+const confirm = defineButton({
+  name: "confirm",
+  version: 1,
+  guildOnly: true,
+  ownerArg: 0,
+  defer: "ephemeral",
+  async run(ctx) {
+    // ctx.interaction is narrowed to ButtonInteraction
+    await ctx.interaction.editReply(`Confirmed by &lt;@${ctx.userId}&gt; (${ctx.interaction.customId})`);
+  },
+});
+
+export const actions = definePlugin({
+  name: "actions",
+  components: [confirm],
+});</code></pre>
+          </div>
+
+          <div role="tabpanel" id="ex-app-p" aria-labelledby="ex-app" hidden>
+<pre data-check><code class="language-ts">import { MemoryConfigStore, createFramework, defineApp, defineCommand, field } from "mythicalpluginmk3";
+
+const config = { prefix: field.string("Pong") };
+const ping = defineCommand&lt;typeof config&gt;({
+  name: "ping",
+  description: "Ping the bot",
+  defer: "ephemeral",
+  async run(ctx) {
+    await ctx.interaction.editReply(`${ctx.config.prefix}!`);
+  },
+});
+
+export const app = defineApp({ config, commands: [ping] });
+export const fw = createFramework({ branding: { name: "MyBot" }, store: new MemoryConfigStore(), app });</code></pre>
+          </div>
+
+          <div role="tabpanel" id="ex-test-p" aria-labelledby="ex-test" hidden>
+<pre data-check><code class="language-ts">import { definePlugin, field } from "mythicalpluginmk3";
+import { createTestHarness } from "mythicalpluginmk3/testing";
+
+const greet = definePlugin({
+  name: "greet",
+  config: { word: field.string("Hello") },
+  commands: [{ name: "hi", description: "Say hi", async run(ctx) { await ctx.replyPrivately(ctx.config.word); } }],
+});
+
+export async function verify() {
+  const h = await createTestHarness({ plugins: [greet] });
+  const res = await h.command("hi");
+  await h.dispose();
+  return res.lastReply;
+}</code></pre>
+          </div>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="pipe-title">
+    <div class="wrap">
+      <div class="band-head">
+        <p class="kicker">Predictable execution</p>
+        <h2 id="pipe-title">Every interaction runs through one deterministic pipeline</h2>
+        <p>Gates fail closed and answer privately. In-flight handlers are tracked so hot reloads and shutdowns drain cleanly.</p>
+      </div>
+      <div class="pipeline">
+        <div class="pipe-step">
+          <span class="pipe-num">1</span>
+          <h3>Route &amp; Version</h3>
+          <p>Resolves commands, subcommand groups, context menus, autocomplete, or versioned <code>customId</code>s.</p>
+        </div>
+        <div class="pipe-step">
+          <span class="pipe-num">2</span>
+          <h3>Gates</h3>
+          <p>Enforces <code>guildOnly</code>, plugin switches, permission levels &amp; overrides, Premium, <code>botPermissions</code>, and cooldowns.</p>
+        </div>
+        <div class="pipe-step">
+          <span class="pipe-num">3</span>
+          <h3>Auto-Defer</h3>
+          <p>Optional declarative <code>defer: true | "ephemeral" | "update"</code> beats Discord's 3-second timeout.</p>
+        </div>
+        <div class="pipe-step">
+          <span class="pipe-num">4</span>
+          <h3>Middleware</h3>
+          <p>Global and per-plugin onion middleware with typed access to <code>config</code>, <code>log</code>, and <code>service()</code>.</p>
+        </div>
+        <div class="pipe-step">
+          <span class="pipe-num">5</span>
+          <h3>Handler &amp; Metrics</h3>
+          <p>Runs with full context (<code>ctx.setConfig</code>, services, events), tracks in-flight drain, and records Prometheus histograms.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band band-alt" id="showcase" aria-labelledby="cap-title">
+    <div class="wrap">
+      <div class="band-head">
+        <p class="kicker">Modular by design</p>
+        <h2 id="cap-title">Clean core, focused subpaths</h2>
+        <p>Only what every bot needs lives in the root export. UI builders, schedulers, database adapters, testing, and observability stay in dedicated subpaths.</p>
+      </div>
+      <div class="bento">
+        <article class="card span-2">
+          <span class="card-tag">Core runtime</span>
+          <h3>Typed plugins, hot reload &amp; scoped resources</h3>
+          <p>Declare <code>dependsOn</code> with semver ranges, expose typed services with <code>provides()</code>, communicate on the typed event bus, and hot-swap plugins at runtime. Listeners, timers, and cleanups release automatically after in-flight handlers drain.</p>
+        </article>
+        <article class="card">
+          <span class="card-tag">Per-guild config</span>
+          <h3>Validated schemas + JSON Schema</h3>
+          <p>Define fields with defaults and constraints, update via <code>ctx.setConfig(patch)</code>, and export Draft 2020-12 JSON Schema for dashboards.</p>
+        </article>
+        <article class="card">
+          <span class="card-tag">mythicalpluginmk3/storage/*</span>
+          <h3>Multi-database + Redis cooldowns</h3>
+          <p>Adapters for Memory, JSON file, MongoDB, SQLite, Postgres, and Redis — plus pluggable <code>CooldownStore</code> and <code>RedisCooldownStore</code> for sharded bots.</p>
+        </article>
+        <article class="card">
+          <span class="card-tag">mythicalpluginmk3/observability</span>
+          <h3>Prometheus histograms &amp; probes</h3>
+          <p>Zero-dependency HTTP <code>/health</code> and <code>/metrics</code> endpoints with seconds-based duration histograms and per-plugin health gauges.</p>
+        </article>
+        <article class="card">
+          <span class="card-tag">CLI tooling</span>
+          <h3>init, validate, diff &amp; deploy</h3>
+          <p>Scaffold bots and handlers, validate every definition offline, diff live Discord commands, and deploy only when payloads change.</p>
+        </article>
       </div>
     </div>
   </section>
@@ -155,34 +299,32 @@ export const greet = definePlugin({
       <div class="band-head">
         <p class="kicker">Quick start in 60 seconds</p>
         <h2 id="qs-title">From empty folder to a working slash command</h2>
-        <p>One file, one plugin, one command. Use TypeScript, or plain JavaScript with <code>import</code> or <code>require</code>: the package ships CommonJS with types, and named imports work from ES modules too.</p>
+        <p>Works in TypeScript, ES modules, and CommonJS with full <code>NodeNext</code> typings and zero runtime dependencies.</p>
       </div>
       <ol class="steps">
         <li>
-          <h3>Install</h3>
-          <p>Node 22 or newer. discord.js is a peer dependency, so your bot picks its version.</p>
+          <h3>Install or scaffold</h3>
+          <p>Requires Node.js 22 or newer. Use <code>npx mythical init my-bot</code> or install manually:</p>
 <pre data-lang="bash"><code class="language-bash">mkdir my-bot &amp;&amp; cd my-bot &amp;&amp; npm init -y
 npm install mythicalpluginmk3 discord.js</code></pre>
           <details class="disclose">
             <summary>Or in package.json</summary>
             <div class="answer"><!-- docs:pkgjson:start --><pre data-lang="json"><code class="language-json">"dependencies": {
   "discord.js": "^14.28.1",
-  "mythicalpluginmk3": "^0.8.0"
+  "mythicalpluginmk3": "^0.9.0"
 }</code></pre><!-- docs:pkgjson:end --></div>
           </details>
         </li>
         <li>
-          <h3>Write the bot</h3>
-          <p>Create a <code>.env</code> with <code>DISCORD_TOKEN=…</code> and, while testing, <code>DEV_GUILD_ID=…</code> so commands show up in your server at once.</p>
+          <h3>Define a plugin and attach the framework</h3>
           <div class="tabs">
             <div class="tablist" role="tablist" aria-label="Language" data-tab-group="lang">
               <button type="button" role="tab" id="qs-ts" data-key="ts" aria-controls="qs-ts-p" aria-selected="true">TypeScript</button>
               <button type="button" role="tab" id="qs-esm" data-key="esm" aria-controls="qs-esm-p" aria-selected="false" tabindex="-1">JavaScript (ESM)</button>
               <button type="button" role="tab" id="qs-cjs" data-key="cjs" aria-controls="qs-cjs-p" aria-selected="false" tabindex="-1">JavaScript (CommonJS)</button>
             </div>
-            <div role="tabpanel" id="qs-ts-p" aria-labelledby="qs-ts" tabindex="0">
-<pre data-check><code class="language-ts">// bot.ts
-import { Client, Events, GatewayIntentBits, REST } from "discord.js";
+            <div role="tabpanel" id="qs-ts-p" aria-labelledby="qs-ts">
+<pre data-check><code class="language-ts">import { Client, Events, GatewayIntentBits, REST } from "discord.js";
 import { MemoryConfigStore, createFramework, definePlugin, field, registerCommands } from "mythicalpluginmk3";
 
 const greet = definePlugin({
@@ -201,48 +343,7 @@ const greet = definePlugin({
 });
 
 const framework = createFramework({
-  branding: { name: "My Bot" },
-  store: new MemoryConfigStore(),
-  plugins: [greet],
-});
-
-const client = new Client({ intents: [GatewayIntentBits.Guilds] });
-framework.attach(client, { interactions: true }); // answers commands, buttons and modals
-
-client.once(Events.ClientReady, async (ready) =&gt; {
-  await framework.load();
-  await framework.ready(ready);
-  const rest = new REST().setToken(process.env.DISCORD_TOKEN!);
-  const guildId = process.env.DEV_GUILD_ID;
-  await registerCommands(rest, ready.user.id, framework.commandPayloads(),
-    guildId ? { scope: "guild", guildId } : { scope: "global" });
-  console.log(`Ready as ${ready.user.tag}`);
-});
-
-void client.login(process.env.DISCORD_TOKEN);</code></pre>
-            </div>
-            <div role="tabpanel" id="qs-esm-p" aria-labelledby="qs-esm" tabindex="0" hidden>
-<pre data-check="esm"><code class="language-js">// bot.mjs
-import { Client, Events, GatewayIntentBits, REST } from "discord.js";
-import { MemoryConfigStore, createFramework, definePlugin, field, registerCommands } from "mythicalpluginmk3";
-
-const greet = definePlugin({
-  name: "greet",
-  config: { greeting: field.string("Hello", { maxLength: 100 }) },
-  commands: [
-    {
-      name: "hello",
-      description: "Say hello",
-      cooldown: 3000,
-      async run(ctx) {
-        await ctx.interaction.reply(`${ctx.config.greeting}, ${ctx.interaction.user}!`);
-      },
-    },
-  ],
-});
-
-const framework = createFramework({
-  branding: { name: "My Bot" },
+  branding: { name: "MyBot" },
   store: new MemoryConfigStore(),
   plugins: [greet],
 });
@@ -250,21 +351,50 @@ const framework = createFramework({
 const client = new Client({ intents: [GatewayIntentBits.Guilds] });
 framework.attach(client, { interactions: true });
 
-client.once(Events.ClientReady, async (ready) =&gt; {
-  await framework.load();
-  await framework.ready(ready);
-  const rest = new REST().setToken(process.env.DISCORD_TOKEN ?? "");
-  const guildId = process.env.DEV_GUILD_ID;
-  await registerCommands(rest, ready.user.id, framework.commandPayloads(),
-    guildId ? { scope: "guild", guildId } : { scope: "global" });
-  console.log(`Ready as ${ready.user.tag}`);
+client.once(Events.ClientReady, (c) =&gt; {
+  void (async () =&gt; {
+    await framework.load();
+    await framework.ready(c);
+    const rest = new REST().setToken(process.env.DISCORD_TOKEN!);
+    const target = process.env.DEV_GUILD_ID
+      ? { scope: "guild" as const, guildId: process.env.DEV_GUILD_ID }
+      : { scope: "global" as const };
+    await registerCommands(rest, c.user.id, framework.allCommandPayloads(), target);
+  })();
+});</code></pre>
+            </div>
+            <div role="tabpanel" id="qs-esm-p" aria-labelledby="qs-esm" hidden>
+<pre data-check="esm"><code class="language-js">import { Client, Events, GatewayIntentBits, REST } from "discord.js";
+import { MemoryConfigStore, createFramework, definePlugin, field, registerCommands } from "mythicalpluginmk3";
+
+const greet = definePlugin({
+  name: "greet",
+  config: { greeting: field.string("Hello", { maxLength: 100 }) },
+  commands: [
+    {
+      name: "hello",
+      description: "Say hello",
+      async run(ctx) {
+        await ctx.interaction.reply(`${ctx.config.greeting}, ${ctx.interaction.user}!`);
+      },
+    },
+  ],
 });
 
-await client.login(process.env.DISCORD_TOKEN);</code></pre>
+const framework = createFramework({ branding: { name: "MyBot" }, store: new MemoryConfigStore(), plugins: [greet] });
+const client = new Client({ intents: [GatewayIntentBits.Guilds] });
+framework.attach(client, { interactions: true });
+client.once(Events.ClientReady, (c) =&gt; {
+  void (async () =&gt; {
+    await framework.load();
+    await framework.ready(c);
+    const rest = new REST().setToken(process.env.DISCORD_TOKEN || "");
+    await registerCommands(rest, c.user.id, framework.allCommandPayloads(), { scope: "global" });
+  })();
+});</code></pre>
             </div>
-            <div role="tabpanel" id="qs-cjs-p" aria-labelledby="qs-cjs" tabindex="0" hidden>
-<pre data-check="cjs"><code class="language-js">// bot.js
-const { Client, Events, GatewayIntentBits, REST } = require("discord.js");
+            <div role="tabpanel" id="qs-cjs-p" aria-labelledby="qs-cjs" hidden>
+<pre data-check="cjs"><code class="language-js">const { Client, Events, GatewayIntentBits, REST } = require("discord.js");
 const { MemoryConfigStore, createFramework, definePlugin, field, registerCommands } = require("mythicalpluginmk3");
 
 const greet = definePlugin({
@@ -274,7 +404,6 @@ const greet = definePlugin({
     {
       name: "hello",
       description: "Say hello",
-      cooldown: 3000,
       async run(ctx) {
         await ctx.interaction.reply(`${ctx.config.greeting}, ${ctx.interaction.user}!`);
       },
@@ -282,330 +411,142 @@ const greet = definePlugin({
   ],
 });
 
-const framework = createFramework({
-  branding: { name: "My Bot" },
-  store: new MemoryConfigStore(),
-  plugins: [greet],
-});
-
+const framework = createFramework({ branding: { name: "MyBot" }, store: new MemoryConfigStore(), plugins: [greet] });
 const client = new Client({ intents: [GatewayIntentBits.Guilds] });
 framework.attach(client, { interactions: true });
-
-client.once(Events.ClientReady, async (ready) =&gt; {
-  await framework.load();
-  await framework.ready(ready);
-  const rest = new REST().setToken(process.env.DISCORD_TOKEN ?? "");
-  const guildId = process.env.DEV_GUILD_ID;
-  await registerCommands(rest, ready.user.id, framework.commandPayloads(),
-    guildId ? { scope: "guild", guildId } : { scope: "global" });
-  console.log(`Ready as ${ready.user.tag}`);
-});
-
-void client.login(process.env.DISCORD_TOKEN);</code></pre>
+client.once(Events.ClientReady, (c) =&gt; {
+  void (async () =&gt; {
+    await framework.load();
+    await framework.ready(c);
+    const rest = new REST().setToken(process.env.DISCORD_TOKEN || "");
+    await registerCommands(rest, c.user.id, framework.allCommandPayloads(), { scope: "global" });
+  })();
+});</code></pre>
             </div>
           </div>
         </li>
         <li>
-          <h3>Run it</h3>
-          <div class="tabs">
-            <div class="tablist" role="tablist" aria-label="Language" data-tab-group="lang">
-              <button type="button" role="tab" id="run-ts" data-key="ts" aria-controls="run-ts-p" aria-selected="true">TypeScript</button>
-              <button type="button" role="tab" id="run-esm" data-key="esm" aria-controls="run-esm-p" aria-selected="false" tabindex="-1">JavaScript (ESM)</button>
-              <button type="button" role="tab" id="run-cjs" data-key="cjs" aria-controls="run-cjs-p" aria-selected="false" tabindex="-1">JavaScript (CommonJS)</button>
-            </div>
-            <div role="tabpanel" id="run-ts-p" aria-labelledby="run-ts" tabindex="0"><pre data-lang="bash"><code class="language-bash">npm install -D tsx
-npx tsx --env-file=.env bot.ts</code></pre></div>
-            <div role="tabpanel" id="run-esm-p" aria-labelledby="run-esm" tabindex="0" hidden><pre data-lang="bash"><code class="language-bash">node --env-file=.env bot.mjs</code></pre></div>
-            <div role="tabpanel" id="run-cjs-p" aria-labelledby="run-cjs" tabindex="0" hidden><pre data-lang="bash"><code class="language-bash">node --env-file=.env bot.js</code></pre></div>
-          </div>
-          <p>Invite the bot with the <code>bot</code> and <code>applications.commands</code> scopes and type <code>/hello</code>. Commands not showing up? See the <a href="faq.html#commands-not-showing">FAQ</a>.</p>
+          <h3>Validate, diff, and deploy from the CLI</h3>
+<pre data-lang="bash"><code class="language-bash">npx mythical validate
+npx mythical diff --guild "$DEV_GUILD_ID"
+npx mythical deploy --guild "$DEV_GUILD_ID"</code></pre>
         </li>
       </ol>
     </div>
   </section>
 
-  <section class="band alt" id="features" aria-labelledby="features-title">
+  <section class="band band-alt" aria-labelledby="recipes-title">
     <div class="wrap">
       <div class="band-head">
-        <p class="kicker">Features</p>
-        <h2 id="features-title">The parts every bot rewrites, done once</h2>
-        <p>Before a handler runs, the framework checks, in order:</p>
-        <ol class="gates" aria-label="Checks before a handler runs">
-          <li><span>Guild-only</span></li><li><span>Plugin switched on</span></li><li><span>Member level</span></li><li><span>Premium</span></li><li><span>Button owner</span></li><li><span>Bot permissions</span></li><li><span>Cooldown</span></li><li><span>Middleware</span></li>
-        </ol>
-        <p>The first check that fails answers the member privately, and the handler isn't called. Every snippet below is type-checked against the real API in CI.</p>
+        <p class="kicker">Production patterns</p>
+        <h2 id="recipes-title">Verified recipes across every subpath</h2>
+        <p>Every snippet below is type-checked against the real TypeScript source in CI.</p>
       </div>
-      <div class="feature-grid">
-        <article class="feature" id="feature-plugins">
-          <h3><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg></span>Plugins</h3>
-          <p>Commands, subcommands, components, client events and lifecycle hooks in one definition. <code>dependsOn</code> sets the start order, and every problem in every plugin is reported in one error at startup.</p>
-<pre data-check><code class="language-ts">import { definePlugin } from "mythicalpluginmk3";
+      <div class="diff-grid">
+        <div class="card">
+          <span class="card-tag">AutocompleteContext</span>
+          <h3>Subcommand autocomplete with services</h3>
+<pre data-check><code class="language-ts">import { definePlugin, defineServiceKey, filterChoices } from "mythicalpluginmk3";
 
-export const shop = definePlugin({
-  name: "shop",
-  dependsOn: ["economy"], // loads after economy, unloads before it
-  commands: [
-    {
-      name: "buy",
-      description: "Buy an item",
-      guildOnly: true,
-      options: (b) =&gt; b.addStringOption((o) =&gt;
-        o.setName("item").setDescription("What to buy").setRequired(true)),
-      async run(ctx) {
-        const item = ctx.interaction.options.getString("item", true);
-        await ctx.replyPrivately(`You bought ${item}.`);
-      },
-    },
-  ],
-  events: {
-    guildCreate: (ctx, guild) =&gt; ctx.log.info(`Joined ${guild.name}`),
-  },
-  onReady: (ctx) =&gt; ctx.log.info(`${ctx.plugin} is ready`),
-});</code></pre>
-          <p class="feature-more"><a href="docs.html#guide-plugins">Dependencies, switches and hooks →</a></p>
-        </article>
-
-        <article class="feature" id="feature-config">
-          <h3><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h10M4 18h7"/><path d="m17 15 2 2 3-4"/></svg></span>Per-guild config</h3>
-          <p>A typed schema with defaults. Stored values that don't fit fall back to the default, and a write with any bad key saves nothing. MongoDB and in-memory stores are included.</p>
-<pre data-check><code class="language-ts">import { definePlugin, field } from "mythicalpluginmk3";
-
-export const welcome = definePlugin({
-  name: "welcome",
-  config: {
-    message: field.string("Welcome, {user}!", { maxLength: 200 }),
-    channelId: field.snowflake(), // string | null
-    style: field.choice(["plain", "embed"], "plain"),
-  },
-  commands: [
-    {
-      name: "welcome-preview",
-      description: "Preview this server's welcome message",
-      async run(ctx) {
-        // typed: { message: string; channelId: string | null; style: "plain" | "embed" }
-        await ctx.replyPrivately(ctx.config.message.replace("{user}", `&lt;@${ctx.userId}&gt;`));
-      },
-    },
-  ],
-});
-
-// Checked against the schema; a ConfigValidationError saves nothing.
-await framework.setPluginConfig("welcome", guildId, { style: "embed" });</code></pre>
-          <p class="feature-more"><a href="docs.html#config">Config fields →</a></p>
-        </article>
-
-        <article class="feature" id="feature-permissions">
-          <h3><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3z"/></svg></span>Permission levels</h3>
-          <p>Levels from <code>everyone</code> (0) to <code>developer</code> (1000), worked out from Discord permissions. Each server can override them by user, role and command; the guild owner can't be locked out.</p>
-<pre data-check><code class="language-ts">import { definePlugin } from "mythicalpluginmk3";
-
-export const mod = definePlugin({
-  name: "mod",
-  commands: [
-    {
-      name: "purge",
-      description: "Delete recent messages",
-      level: "moderator", // Kick, Ban, Manage Messages or Timeout Members
-      guildOnly: true,
-      async run(ctx) {
-        await ctx.replyPrivately(`Your level is ${ctx.level}.`);
-      },
-    },
-  ],
-});
-
-// In one server: this role counts as moderator, /purge needs admin.
-await framework.setPermissionOverrides(guildId, {
-  roles: { "123456789012345678": 50 },
-  commands: { purge: 100 },
-});</code></pre>
-          <p class="feature-more"><a href="docs.html#permissions">Levels and overrides →</a></p>
-        </article>
-
-        <article class="feature" id="feature-cooldowns">
-          <h3><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg></span>Cooldowns</h3>
-          <p>Per command, subcommand or component, shared per user, channel, guild or the whole bot. A slot is given back when the handler throws. Plugins can keep their own with <code>useCooldown</code>.</p>
-<pre data-check><code class="language-ts">import { defineCommand, definePlugin } from "mythicalpluginmk3";
-
-const daily = defineCommand({
-  name: "daily",
-  description: "Claim your daily reward",
-  cooldown: { ms: 24 * 60 * 60 * 1000, scope: "user" },
-  async run(ctx) {
-    await ctx.replyPrivately("Claimed!");
-  },
-});
-
-export const rewards = definePlugin({
-  name: "rewards",
-  commands: [daily],
-  events: {
-    messageCreate: async (ctx, message) =&gt; {
-      if (!message.guildId || message.author.bot) return;
-      if (!(await ctx.enabledIn(message.guildId))) return;
-      // null: the slot was free and is now taken for a minute
-      if (ctx.useCooldown(`xp:${message.author.id}`, 60_000) === null) {
-        ctx.log.debug(`XP for ${message.author.id}`);
-      }
-    },
-  },
-});</code></pre>
-          <p class="feature-more"><a href="docs.html#guide-plugins">Cooldowns in the plugins guide →</a></p>
-        </article>
-
-        <article class="feature wide" id="feature-components">
-          <h3><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="10" rx="3"/><path d="M8 12h8"/></svg></span>Versioned component routing</h3>
-          <p>customIds look like <code>prefix:plugin:handler:vN:args</code>. Bump <code>version</code> when the arguments change meaning and list the old ones in <code>accepts</code>: buttons on months-old messages keep working, and an unknown or malformed one gets a friendly "run the command again" instead of "This interaction failed".</p>
-<pre data-check><code class="language-ts">import { ButtonBuilder, ButtonStyle, ComponentType } from "discord.js";
-import { defineComponent, definePlugin } from "mythicalpluginmk3";
-
-const vote = defineComponent({
-  name: "vote",
-  version: 2, // v2 added the poll id as argument 0
-  accepts: [1], // v1 buttons on old messages still route here
-  label: "/poll",
-  async run(ctx) {
-    const pollId = ctx.version === 1 ? "legacy" : (ctx.args[0] ?? "unknown");
-    await ctx.replyPrivately(`Vote counted for ${pollId}.`);
-  },
-});
-
-export const polls = definePlugin({
-  name: "polls",
-  components: [vote],
-  commands: [
-    {
-      name: "poll",
-      description: "Start a poll",
-      async run(ctx) {
-        const button = new ButtonBuilder()
-          .setCustomId(ctx.customId("vote", "poll-42")) // "&lt;prefix&gt;:polls:vote:v2:poll-42"
-          .setLabel("Vote")
-          .setStyle(ButtonStyle.Primary);
-        await ctx.interaction.reply({
-          content: "Cast your vote:",
-          components: [{ type: ComponentType.ActionRow, components: [button] }],
-        });
-      },
-    },
-  ],
-});</code></pre>
-          <p class="feature-more"><a href="docs.html#components">Components and customIds →</a></p>
-        </article>
-        <article class="feature" id="feature-services-events">
-          <h3><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="M8.5 8.5 15.5 15.5M18 6a3 3 0 1 0-3 3"/></svg></span>Services &amp; event bus <span class="tag-new">0.6</span></h3>
-          <p>Share typed APIs between plugins with <code>provides</code> and <code>defineServiceKey</code>, or decouple them with <code>defineEventKey</code> pub/sub. Both refresh on hot reload and clean up on unload.</p>
-<pre data-check><code class="language-ts">import { defineEventKey, definePlugin, defineServiceKey } from "mythicalpluginmk3";
-
-interface EconomyApi { balance(userId: string): number }
-const ECONOMY = defineServiceKey&lt;EconomyApi&gt;("economy");
-const PAID = defineEventKey&lt;{ userId: string; amount: number }&gt;("economy:paid");
-
-export const economy = definePlugin({
-  name: "economy",
-  provides: () =&gt; ({ balance: () =&gt; 100 }),
+const TAGS = defineServiceKey&lt;{ list(): string[] }&gt;("tags");
+export const tagCmd = definePlugin({
+  name: "tag-cmd",
+  dependsOn: ["tags"],
   commands: [{
-    name: "pay",
-    description: "Send coins",
-    async run(ctx) {
-      await ctx.emitEvent(PAID, { userId: ctx.userId, amount: 10 });
-      await ctx.replyPrivately(`Balance: ${ctx.requireService(ECONOMY).balance(ctx.userId)}`);
-    },
+    name: "tag",
+    description: "Manage tags",
+    subcommands: [{
+      name: "show",
+      description: "Show a tag",
+      async run(ctx) { await ctx.replyPrivately("ok"); },
+      async autocomplete(ctx) {
+        const items = ctx.requireService(TAGS).list().map((t) =&gt; ({ name: t, value: t }));
+        await ctx.interaction.respond(filterChoices(items, ctx.interaction.options.getFocused()));
+      },
+    }],
   }],
 });</code></pre>
-          <p class="feature-more"><a href="api.html#api-defineServiceKey">Service &amp; event bus API →</a></p>
-        </article>
+        </div>
+        <div class="card">
+          <span class="card-tag">mythicalpluginmk3/ui</span>
+          <h3>Typed modals, confirm &amp; pagination</h3>
+<pre data-check><code class="language-ts">import { defineModal, confirmButtons, paginateItems, paginationButtons } from "mythicalpluginmk3/ui";
 
-        <article class="feature" id="feature-menus-middleware">
-          <h3><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h6"/></svg></span>Context menus, groups &amp; middleware <span class="tag-new">0.6</span></h3>
-          <p>Declare 3-level <code>subcommandGroups</code>, right-click user/message <code>contextMenus</code>, enforced <code>botPermissions</code>, and onion <code>middleware</code> for telemetry or maintenance mode.</p>
-<pre data-check><code class="language-ts">import { PermissionFlagsBits } from "discord.js";
-import { defineContextMenu, definePlugin } from "mythicalpluginmk3";
-
-const report = defineContextMenu({
-  name: "Report Message",
-  kind: "message",
-  guildOnly: true,
-  botPermissions: [PermissionFlagsBits.ManageMessages],
+export const feedbackModal = defineModal({
+  name: "feedback",
+  version: 1,
+  fields: [{ id: "message", required: true, minLength: 5, maxLength: 500 }],
   async run(ctx) {
-    await ctx.replyPrivately(`Reported message ${ctx.interaction.targetId}.`);
+    await ctx.replyPrivately(`Received: ${ctx.values["message"]}`);
   },
 });
 
-export const moderation = definePlugin({
-  name: "moderation",
-  contextMenus: [report],
-});</code></pre>
-          <p class="feature-more"><a href="migration.html">Migration guide →</a></p>
-        </article>
-      </div>
-
-      <div class="mini-grid">
-        <div class="mini"><h3>Smart command sync <span class="tag-new">0.6</span></h3><p><code>syncCommands</code> and <code>diffCommands</code> skip unchanged sets and report added/changed/removed commands. <a href="api.html#api-syncCommands">More</a></p></div>
-        <div class="mini"><h3>JSON file store <span class="tag-new">0.6</span></h3><p><code>JsonFileConfigStore</code> persists per-guild config to disk with atomic writes and zero dependencies. <a href="api.html#api-JsonFileConfigStore">More</a></p></div>
-        <div class="mini"><h3>Telemetry metrics <span class="tag-new">0.6</span></h3><p><code>framework.metrics()</code> and <code>formatMetrics()</code> track runs, errors and latency per handler. <a href="api.html#api-formatMetrics">More</a></p></div>
-        <div class="mini"><h3>Localizations &amp; UI helpers <span class="tag-new">0.6</span></h3><p>Native Discord <code>nameLocalizations</code> / <code>descriptionLocalizations</code>, plus <code>confirmButtons</code> and <code>paginationButtons</code>. <a href="api.html#api-confirmButtons">More</a></p></div>
-        <div class="mini"><h3>Command registration</h3><p>Global or per guild, with a hash to skip unchanged sets. <a href="docs.html#registration">More</a></p></div>
-        <div class="mini"><h3>Scheduler</h3><p>One-shot and recurring jobs with persistence and restore. <a href="docs.html#scheduler">More</a></p></div>
-        <div class="mini"><h3>Runtime switches</h3><p>Turn a plugin off bot-wide or let a server turn it off. <a href="docs.html#guide-plugins">More</a></p></div>
-        <div class="mini"><h3>Guild data</h3><p>Export, purge on leave and reset everything a server stored. <a href="docs.html#guide-storage">More</a></p></div>
-        <div class="mini"><h3>Rate limits</h3><p>Token buckets and concurrency limiters. <a href="docs.html#ratelimit">More</a></p></div>
-        <div class="mini"><h3>Diagnostics</h3><p>Plugin state, counts, cache size and recent failures. <a href="docs.html#diagnostics">More</a></p></div>
-        <div class="mini"><h3>Hot reload <span class="tag-new">0.5</span></h3><p>Swap, add or remove plugins while the bot runs; scoped listeners and timers clean up after themselves. <a href="docs.html#hot-reload">More</a></p></div>
-        <div class="mini"><h3>Health <span class="tag-new">0.5</span></h3><p>Per-plugin status, listeners, running handlers and errors. <a href="docs.html#health">More</a></p></div>
-        <div class="mini"><h3>Version ranges <span class="tag-new">0.5</span></h3><p><code>dependsOn: ["economy@^1.2"]</code>, checked at startup. <a href="docs.html#versions">More</a></p></div>
-        <div class="mini"><h3>Test harness <span class="tag-new">0.5</span></h3><p>Run plugins with a mock client from <code>mythicalpluginmk3/testing</code>. <a href="docs.html#testing">More</a></p></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="band" id="generator-cta" aria-labelledby="gen-cta-title">
-    <div class="wrap">
-      <div class="cta-band">
-        <div>
-          <p class="kicker">New</p>
-          <h2 id="gen-cta-title">Generate a plugin starter</h2>
-          <p>Pick a name, commands, cooldown, permission level and config fields, choose TypeScript or JavaScript, and copy or download a ready plugin file. It runs in your browser and the output is type-checked in CI.</p>
+export const page = paginateItems(["a", "b", "c"], 0, 2);
+export const row = confirmButtons("mybot:ui:yes:v1", "mybot:ui:no:v1");
+export const pager = paginationButtons("mybot:ui:prev:v1", "mybot:ui:next:v1", page.page, page.totalPages);</code></pre>
         </div>
-        <a class="btn btn-primary" href="generator.html">Open the generator</a>
-      </div>
-    </div>
-  </section>
+        <div class="card">
+          <span class="card-tag">mythicalpluginmk3/scheduler</span>
+          <h3>Persistent jobs &amp; rate limiters</h3>
+<pre data-check><code class="language-ts">import { createConcurrencyLimiter, createScheduler, createTokenBucket } from "mythicalpluginmk3/scheduler";
 
-  <section class="band alt" id="showcase" aria-labelledby="showcase-title">
-    <div class="wrap">
-      <div class="band-head">
-        <p class="kicker">Community showcase</p>
-        <h2 id="showcase-title">Built with MythicalPluginMk3</h2>
-        <p>Bots and tools people have built on the framework. Have one? Add it.</p>
-      </div>
-      <div class="showcase-grid">
-        <article class="show-card">
-          <h3>Thalor</h3>
-          <p>A Discord bot built on MythicalPluginMk3.</p>
-          <a class="btn" href="https://aegis-d7af.fadehost.app" rel="noopener">Visit Thalor</a>
-        </article>
-        <article class="show-card add">
-          <h3>Your project</h3>
-          <p>Built something with MythicalPluginMk3? Open a showcase issue with a link and a line about it.</p>
-          <a class="btn btn-primary" href="https://github.com/watispro1/MythicalPluginMk3/issues/new?template=showcase.yml">Submit yours</a>
-        </article>
-      </div>
-      <p class="note">The showcase lists community projects in the order they were submitted. Each project is built and run by its own authors; a listing isn't an endorsement, and the framework itself stays bot-neutral.</p>
-    </div>
-  </section>
+export const scheduler = createScheduler({ allowOverlap: false });
+export const limiter = createConcurrencyLimiter(4);
+export const bucket = createTokenBucket({ capacity: 10, refillPerSecond: 2 });</code></pre>
+        </div>
+        <div class="card">
+          <span class="card-tag">mythicalpluginmk3/storage/*</span>
+          <h3>MongoDB, Redis config &amp; distributed cooldowns</h3>
+<pre data-check><code class="language-ts">import { createFramework } from "mythicalpluginmk3";
+import { MongoConfigStore, type MongoConfigCollection } from "mythicalpluginmk3/storage/mongo";
+import { RedisCooldownStore, type RedisCooldownClient } from "mythicalpluginmk3/storage/redis";
 
-  <section class="band" id="explore" aria-labelledby="explore-title">
-    <div class="wrap">
-      <div class="band-head"><h2 id="explore-title">Keep going</h2></div>
-      <div class="cards">
-        <a class="card" href="docs.html"><strong>Docs</strong><span>Contexts, config, permissions, components, registration, helpers and guides.</span></a>
-        <a class="card" href="api.html"><strong>API reference</strong><span>Every export with its signature, generated from the source.</span></a>
-        <a class="card" href="faq.html"><strong>FAQ &amp; troubleshooting</strong><span>Intents, registering commands, CJS vs ESM, discord.js versions.</span></a>
-        <a class="card" href="migration.html"><strong>Migrate to 0.8</strong><span>What changed in 0.8, 0.7 and earlier, and what to check.</span></a>
-        <a class="card" href="changelog.html"><strong>Changelog</strong><span>Every release, newest first: standalone commands, CLI handler commands and the JSON Schema export in 0.8.0.</span></a>
-        <a class="card" href="https://github.com/watispro1/MythicalPluginMk3/tree/main/examples/basic-bot"><strong>basic-bot</strong><span>A complete bot to copy: greet and notes plugins.</span></a>
-        <a class="card" href="https://github.com/watispro1/MythicalPluginMk3/tree/main/examples"><strong>More examples</strong><span>Moderation and scheduler example bots.</span></a>
+export function makeShardedFramework(col: MongoConfigCollection, redis: RedisCooldownClient) {
+  return createFramework({
+    branding: { name: "ShardedBot" },
+    store: new MongoConfigStore(col),
+    cooldownStore: new RedisCooldownStore(redis),
+    plugins: [],
+  });
+}</code></pre>
+        </div>
+        <div class="card">
+          <span class="card-tag">mythicalpluginmk3/observability</span>
+          <h3>Prometheus histograms &amp; health endpoint</h3>
+<pre data-check><code class="language-ts">import { createObservabilityServer, healthToPrometheus, metricsToPrometheus } from "mythicalpluginmk3/observability";
+
+export async function startMetrics() {
+  const prom = metricsToPrometheus(framework.metrics(), { health: framework.health() });
+  const healthOnly = healthToPrometheus(framework.health());
+  const server = await createObservabilityServer({ framework, host: "127.0.0.1", port: 9100 });
+  return { prom, healthOnly, server };
+}</code></pre>
+        </div>
+        <div class="card">
+          <span class="card-tag">Middleware &amp; select menus</span>
+          <h3>Per-plugin middleware + defineSelectMenu</h3>
+<pre data-check><code class="language-ts">import { definePlugin, defineSelectMenu } from "mythicalpluginmk3";
+
+const pick = defineSelectMenu({
+  name: "role-pick",
+  version: 1,
+  guildOnly: true,
+  async run(ctx) {
+    await ctx.replyPrivately(`Picked: ${ctx.interaction.values.join(", ")}`);
+  },
+});
+
+export const roles = definePlugin({
+  name: "roles",
+  middleware: [
+    async (ctx, next) =&gt; {
+      ctx.log.debug(`Running ${ctx.path}`);
+      await next();
+    },
+  ],
+  components: [pick],
+});</code></pre>
+        </div>
       </div>
     </div>
   </section>
@@ -623,7 +564,7 @@ export const moderation = definePlugin({
       <div><h2>Build</h2><ul><li><a href="generator.html">Plugin generator</a></li><li><a href="https://github.com/watispro1/MythicalPluginMk3/tree/main/examples">Example bots</a></li><li><a href="./#showcase">Showcase</a></li><li><a href="changelog.html">Changelog</a></li></ul></div>
       <div><h2>Project</h2><ul><li><a href="https://github.com/watispro1/MythicalPluginMk3">GitHub</a></li><li><a href="https://www.npmjs.com/package/mythicalpluginmk3">npm</a></li><li><a href="https://github.com/watispro1/MythicalPluginMk3/releases">Releases</a></li><li><a href="https://github.com/watispro1/MythicalPluginMk3/issues">Issues</a></li><li><a href="https://github.com/watispro1/MythicalPluginMk3/blob/main/CONTRIBUTING.md">Contributing</a></li></ul></div>
     </div>
-    <p class="foot-legal">MythicalPluginMk3 v0.8.0 · MIT licensed · Not affiliated with Discord or discord.js. This site sets no cookies and loads nothing from third parties except the live version and download counts from npm.</p>
+    <p class="foot-legal">MythicalPluginMk3 v0.9.0 · MIT licensed · Not affiliated with Discord or discord.js. This site sets no cookies and loads nothing from third parties except the live version and download counts from npm.</p>
   </div>
 </footer>
 <!-- docs:footer:end -->

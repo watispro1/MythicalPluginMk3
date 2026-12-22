@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en">
 <head><!-- docs:head:start -->
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -41,7 +41,7 @@
     <a class="brand" href="./" aria-label="MythicalPluginMk3 home">
       <img src="favicon.svg" alt="" width="28" height="28" />
       <span class="brand-name">MythicalPluginMk3</span>
-      <span class="badge">v0.8.0</span>
+      <span class="badge">v0.9.0</span>
     </a>
     <nav class="mainnav" id="mainnav" aria-label="Main">
       <a href="docs.html" data-nav="docs">Docs</a>
@@ -61,7 +61,7 @@
     <button class="icon-btn menu-btn" id="menu-btn" type="button" aria-label="Open menu" aria-controls="mainnav" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
   </div>
 </header>
-<dialog class="palette" id="palette" aria-label="Search the docs">
+<dialog class="palette" id="palette" closedby="any" aria-label="Search the docs">
   <div class="palette-head">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
     <label class="sr-only" for="palette-q">Search pages, guides and the API</label>
@@ -75,95 +75,99 @@
 <!-- docs:header:end -->
 
 <main id="content" tabindex="-1">
-  <div class="wrap">
-    <header class="page-head">
-      <h1>Plugin starter generator</h1>
-      <p>Choose a few things and get a ready plugin file. Everything runs in your browser; nothing is sent anywhere. The output uses the real API and is type-checked in CI in all three languages.</p>
-    </header>
-
-    <div class="gen">
-      <form id="gen-form" novalidate aria-describedby="gen-help">
-        <p class="sr-only" id="gen-help">The plugin file on this page updates as you type.</p>
-        <fieldset>
-          <legend>Plugin</legend>
-          <div class="gen-2">
-            <div class="gen-cell"><label for="gen-name">Name</label><input type="text" id="gen-name" value="greet" autocomplete="off" spellcheck="false" maxlength="32" aria-describedby="gen-name-hint" /><span class="muted" id="gen-name-hint">Lowercase letters, digits and dashes.</span></div>
-            <div class="gen-cell"><label for="gen-desc">Description (optional)</label><input type="text" id="gen-desc" value="Greets members" autocomplete="off" maxlength="100" /></div>
-            <div class="gen-cell"><label for="gen-version">Plugin version</label><input type="text" id="gen-version" value="1.0.0" autocomplete="off" spellcheck="false" maxlength="20" inputmode="decimal" aria-describedby="gen-version-hint" /><span class="muted" id="gen-version-hint">Semver, so other plugins can depend on a range of it.</span></div>
-          </div>
-          <label class="check"><input type="checkbox" id="gen-timer" checked /> Add a scoped timer and event listener (cleaned up on unload)</label>
-        </fieldset>
-
-        <fieldset>
-          <legend>Commands</legend>
-          <ul class="gen-list" id="gen-commands"></ul>
-          <button type="button" class="btn" id="gen-add-cmd">+ Add a command</button>
-        </fieldset>
-
-        <fieldset>
-          <legend>Who can run them, and how often</legend>
-          <div class="gen-2">
-            <div class="gen-cell">
-              <label for="gen-level">Permission level</label>
-              <select id="gen-level">
-                <option value="everyone">everyone (0)</option>
-                <option value="moderator">moderator (50)</option>
-                <option value="admin">admin (100)</option>
-                <option value="owner">owner (200)</option>
-                <option value="developer">developer (1000)</option>
-              </select>
-            </div>
-            <div class="gen-cell"><label for="gen-cooldown">Cooldown (seconds, 0 for none)</label><input type="number" id="gen-cooldown" value="3" min="0" max="604800" step="0.5" inputmode="decimal" /></div>
-            <div class="gen-cell">
-              <label for="gen-scope">Cooldown shared per</label>
-              <select id="gen-scope">
-                <option value="user">user</option>
-                <option value="channel">channel</option>
-                <option value="guild">guild</option>
-                <option value="global">whole bot</option>
-              </select>
-            </div>
-          </div>
-          <label class="check"><input type="checkbox" id="gen-guildonly" /> Servers only (hidden in DMs)</label>
-          <label class="check"><input type="checkbox" id="gen-button" checked /> Add a versioned "Again" button to the first command</label>
-        </fieldset>
-
-        <fieldset>
-          <legend>Per-guild config fields</legend>
-          <ul class="gen-list" id="gen-fields"></ul>
-          <button type="button" class="btn" id="gen-add-field">+ Add a field</button>
-        </fieldset>
-
-        <fieldset>
-          <legend>Language</legend>
-          <div class="seg">
-            <label><input type="radio" name="gen-lang" value="ts" checked /> TypeScript</label>
-            <label><input type="radio" name="gen-lang" value="esm" /> JavaScript (ESM)</label>
-            <label><input type="radio" name="gen-lang" value="cjs" /> JavaScript (CommonJS)</label>
-          </div>
-        </fieldset>
-      </form>
-
-      <section class="gen-out" aria-labelledby="gen-out-title">
-        <div class="gen-out-head">
-          <h2 id="gen-out-title" class="sr-only">Generated plugin</h2>
-          <code id="gen-filename">greet.ts</code>
-          <div class="gen-actions">
-            <button type="button" class="btn" id="gen-copy">Copy</button>
-            <button type="button" class="btn btn-primary" id="gen-download">Download</button>
-          </div>
-        </div>
-        <div class="gen-errors" id="gen-errors" role="alert" hidden></div>
-        <pre data-nocopy tabindex="0" aria-label="Generated plugin file"><code id="gen-output" class="language-ts">Turn on JavaScript to use the generator.</code></pre>
-        <h3>Use it</h3>
-        <p class="muted">Save it under <code>plugins/</code> and hand it to the framework:</p>
-        <pre><code id="gen-usage" class="language-ts"></code></pre>
-        <p class="muted">Then follow the <a href="./#quickstart">quick start</a> to attach the framework and register the commands.</p>
-        <h3>Test it</h3>
-        <p class="muted">A test with the harness from <code>mythicalpluginmk3/testing</code>, no Discord needed. Save it as <code id="gen-test-name">greet.test.ts</code> next to the plugin:</p>
-        <pre><code id="gen-test" class="language-ts"></code></pre>
-      </section>
+  <header class="page-head">
+    <div class="wrap">
+      <p class="kicker">Interactive tool</p>
+      <h1>Plugin Starter Generator</h1>
+      <p>Configure a plugin's commands, permission level, cooldown, button, and typed config fields to generate ready-to-run TypeScript, ESM, or CommonJS code plus a test file — 100% client-side.</p>
     </div>
+  </header>
+
+  <div class="wrap gen-grid">
+    <form class="gen-panel" id="gen-form" novalidate aria-describedby="gen-help">
+      <p class="sr-only" id="gen-help">The generated plugin file updates live as you edit options.</p>
+
+      <fieldset>
+        <legend>Plugin</legend>
+        <div class="field">
+          <label for="gen-name">Name</label>
+          <input type="text" id="gen-name" value="greet" autocomplete="off" spellcheck="false" maxlength="32" />
+        </div>
+        <div class="field">
+          <label for="gen-desc">Description (optional)</label>
+          <input type="text" id="gen-desc" value="Greets members" autocomplete="off" maxlength="100" />
+        </div>
+        <div class="field">
+          <label for="gen-version">Plugin version</label>
+          <input type="text" id="gen-version" value="1.0.0" autocomplete="off" spellcheck="false" maxlength="20" inputmode="decimal" />
+        </div>
+        <label class="check-row"><input type="checkbox" id="gen-timer" checked /> Add scoped timer and event listener</label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Commands</legend>
+        <ul class="row-list" id="gen-commands" style="list-style:none;padding:0;margin:0 0 .6rem;"></ul>
+        <button type="button" class="btn" id="gen-add-cmd">+ Add command</button>
+      </fieldset>
+
+      <fieldset>
+        <legend>Gates &amp; Cooldown</legend>
+        <div class="field">
+          <label for="gen-level">Permission level</label>
+          <select id="gen-level">
+            <option value="everyone">everyone (0)</option>
+            <option value="moderator">moderator (50)</option>
+            <option value="admin">admin (100)</option>
+            <option value="owner">owner (200)</option>
+            <option value="developer">developer (1000)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="gen-cooldown">Cooldown (seconds, 0 for none)</label>
+          <input type="number" id="gen-cooldown" value="3" min="0" max="604800" step="0.5" inputmode="decimal" />
+        </div>
+        <div class="field">
+          <label for="gen-scope">Cooldown scope</label>
+          <select id="gen-scope">
+            <option value="user">user</option>
+            <option value="channel">channel</option>
+            <option value="guild">guild</option>
+            <option value="global">whole bot</option>
+          </select>
+        </div>
+        <label class="check-row"><input type="checkbox" id="gen-guildonly" /> Servers only (hidden in DMs)</label>
+        <label class="check-row"><input type="checkbox" id="gen-button" checked /> Add versioned "Again" button</label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Per-guild config fields</legend>
+        <ul class="row-list" id="gen-fields" style="list-style:none;padding:0;margin:0 0 .6rem;"></ul>
+        <button type="button" class="btn" id="gen-add-field">+ Add field</button>
+      </fieldset>
+
+      <fieldset>
+        <legend>Output language</legend>
+        <label class="check-row"><input type="radio" name="gen-lang" value="ts" checked /> TypeScript</label>
+        <label class="check-row"><input type="radio" name="gen-lang" value="esm" /> JavaScript (ESM)</label>
+        <label class="check-row"><input type="radio" name="gen-lang" value="cjs" /> JavaScript (CommonJS)</label>
+      </fieldset>
+    </form>
+
+    <section class="gen-panel" aria-labelledby="gen-out-title">
+      <div class="gen-out-head">
+        <h2 id="gen-out-title" class="sr-only">Generated plugin</h2>
+        <code id="gen-filename">greet.ts</code>
+        <span class="spacer"></span>
+        <button type="button" class="btn" id="gen-copy">Copy</button>
+        <button type="button" class="btn btn-primary" id="gen-download">Download</button>
+      </div>
+      <div class="gen-errors" id="gen-errors" role="alert" hidden></div>
+      <pre data-nocopy tabindex="0" aria-label="Generated plugin file"><code id="gen-output" class="language-ts">Enable JavaScript to use the generator.</code></pre>
+      <h3>Register it</h3>
+      <pre><code id="gen-usage" class="language-ts"></code></pre>
+      <h3>Test it (<code id="gen-test-name">greet.test.ts</code>)</h3>
+      <pre><code id="gen-test" class="language-ts"></code></pre>
+    </section>
   </div>
 </main>
 
@@ -179,7 +183,7 @@
       <div><h2>Build</h2><ul><li><a href="generator.html">Plugin generator</a></li><li><a href="https://github.com/watispro1/MythicalPluginMk3/tree/main/examples">Example bots</a></li><li><a href="./#showcase">Showcase</a></li><li><a href="changelog.html">Changelog</a></li></ul></div>
       <div><h2>Project</h2><ul><li><a href="https://github.com/watispro1/MythicalPluginMk3">GitHub</a></li><li><a href="https://www.npmjs.com/package/mythicalpluginmk3">npm</a></li><li><a href="https://github.com/watispro1/MythicalPluginMk3/releases">Releases</a></li><li><a href="https://github.com/watispro1/MythicalPluginMk3/issues">Issues</a></li><li><a href="https://github.com/watispro1/MythicalPluginMk3/blob/main/CONTRIBUTING.md">Contributing</a></li></ul></div>
     </div>
-    <p class="foot-legal">MythicalPluginMk3 v0.8.0 · MIT licensed · Not affiliated with Discord or discord.js. This site sets no cookies and loads nothing from third parties except the live version and download counts from npm.</p>
+    <p class="foot-legal">MythicalPluginMk3 v0.9.0 · MIT licensed · Not affiliated with Discord or discord.js. This site sets no cookies and loads nothing from third parties except the live version and download counts from npm.</p>
   </div>
 </footer>
 <!-- docs:footer:end -->
