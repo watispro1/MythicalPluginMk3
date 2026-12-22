@@ -327,6 +327,7 @@ export class Framework implements GateRuntime {
           plugin: plugin.name,
           onError: (error) => fw.report(plugin, error, `eventBus ${eventKeyName(key)}`, true),
         }),
+      removePluginMetrics: (plugin) => fw.metricsTracker.removePlugin(plugin),
     });
   }
 

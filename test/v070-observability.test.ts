@@ -18,8 +18,8 @@ test("metricsToPrometheus renders counters, gauges and escaped labels", () => {
   assert.match(text, /mythical_errors_total 1\n/);
   assert.match(text, /mythical_handler_runs_total\{kind="command",plugin="a\\"b",path="x\\\\y\\nz"\} 2\n/);
   assert.match(text, /mythical_handler_errors_total\{kind="command",plugin="a\\"b",path="x\\\\y\\nz"\} 1\n/);
-  assert.match(text, /mythical_handler_duration_ms_avg\{kind="component",plugin="shop",path="buy\/more"\} 4\n/);
-  assert.match(text, /mythical_handler_duration_ms_max\{kind="command",plugin="a\\"b",path="x\\\\y\\nz"\} 2\n/);
+  assert.match(text, /mythical_handler_duration_seconds_sum\{kind="component",plugin="shop",path="buy\/more"\} 0\.004\n/);
+  assert.match(text, /mythical_handler_duration_seconds_count\{kind="command",plugin="a\\"b",path="x\\\\y\\nz"\} 2\n/);
   // Handlers are sorted by kind, plugin, path so the output is stable.
   assert.ok(text.indexOf('kind="command"') < text.indexOf('kind="component"'));
   // A custom prefix works; a bad one throws.

@@ -6,6 +6,9 @@ import type { MiddlewareKind } from "./options";
 
 export type HandlerKind = MiddlewareKind | "autocomplete";
 
+/** Default Prometheus histogram bucket upper bounds, in seconds. */
+export const DEFAULT_DURATION_BUCKETS_S: readonly number[] = Object.freeze([0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10]);
+
 export interface HandlerMetrics {
   readonly kind: HandlerKind;
   readonly plugin: string;
@@ -15,6 +18,8 @@ export interface HandlerMetrics {
   readonly totalMs: number;
   readonly avgMs: number;
   readonly maxMs: number;
+  /** Cumulative observation counts per bucket upper bound (in seconds, plus "+Inf"). */
+  readonly buckets?: Readonly<Record<string, number>>;
 }
 
 export interface FrameworkMetrics {
@@ -31,6 +36,7 @@ interface MutableEntry {
   errors: number;
   totalMs: number;
   maxMs: number;
+  readonly buckets: number[];
 }
 
 export class MetricsTracker {
@@ -40,14 +46,25 @@ export class MetricsTracker {
     const key = `${kind}:${plugin}:${path}`;
     let entry = this.entries.get(key);
     if (!entry) {
-      entry = { kind, plugin, path, runs: 0, errors: 0, totalMs: 0, maxMs: 0 };
+      entry = { kind, plugin, path, runs: 0, errors: 0, totalMs: 0, maxMs: 0, buckets: DEFAULT_DURATION_BUCKETS_S.map(() => 0) };
       this.entries.set(key, entry);
     }
     const ms = Number.isFinite(durationMs) && durationMs >= 0 ? durationMs : 0;
+    const sec = ms / 1000;
     entry.runs += 1;
     if (failed) entry.errors += 1;
     entry.totalMs += ms;
     if (ms > entry.maxMs) entry.maxMs = ms;
+    for (let i = 0; i < DEFAULT_DURATION_BUCKETS_S.length; i++) {
+      if (sec <= DEFAULT_DURATION_BUCKETS_S[i]!) entry.buckets[i] = (entry.buckets[i] ?? 0) + 1;
+    }
+  }
+
+  /** Remove all recorded metrics for an unloaded plugin. */
+  removePlugin(plugin: string): void {
+    for (const [key, entry] of this.entries) {
+      if (entry.plugin === plugin) this.entries.delete(key);
+    }
   }
 
   snapshot(): FrameworkMetrics {
@@ -57,6 +74,11 @@ export class MetricsTracker {
     for (const e of this.entries.values()) {
       totalRuns += e.runs;
       totalErrors += e.errors;
+      const buckets: Record<string, number> = {};
+      for (let i = 0; i < DEFAULT_DURATION_BUCKETS_S.length; i++) {
+        buckets[String(DEFAULT_DURATION_BUCKETS_S[i])] = e.buckets[i] ?? 0;
+      }
+      buckets["+Inf"] = e.runs;
       handlers.push({
         kind: e.kind,
         plugin: e.plugin,
@@ -66,6 +88,7 @@ export class MetricsTracker {
         totalMs: Number(e.totalMs.toFixed(2)),
         avgMs: e.runs ? Number((e.totalMs / e.runs).toFixed(2)) : 0,
         maxMs: Number(e.maxMs.toFixed(2)),
+        buckets,
       });
     }
     handlers.sort((a, b) => b.runs - a.runs || a.path.localeCompare(b.path));
