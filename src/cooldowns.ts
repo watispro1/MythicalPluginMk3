@@ -35,10 +35,19 @@ export function cooldownKey(path: string, scope: CooldownScope, ids: CooldownIds
   }
 }
 
+/** Storage backend for command, component and plugin cooldowns (in-memory by default, or Redis/custom). */
+export interface CooldownStore {
+  reserve(key: string, ms: number, now?: number): Promise<number | null> | number | null;
+  release(key: string): Promise<void> | void;
+  remaining(key: string, now?: number): Promise<number> | number;
+  clear?(prefix?: string): Promise<number> | number;
+  readonly size?: number;
+}
+
 const SWEEP_INTERVAL_MS = 60_000;
 
 /** In-memory cooldowns: key -> time the next use is allowed. */
-export class CooldownTracker {
+export class CooldownTracker implements CooldownStore {
   private readonly until = new Map<string, number>();
   private lastSweep = 0;
 

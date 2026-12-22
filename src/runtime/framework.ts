@@ -10,7 +10,7 @@ import type {
   SlashCommandBuilder,
 } from "discord.js";
 import { encodeCustomId } from "../customId";
-import { CooldownTracker } from "../cooldowns";
+import { CooldownTracker, type CooldownStore } from "../cooldowns";
 import { DefinitionError, FrameworkError, type Issue } from "../errors";
 import { buildDiagnostics, groupCommandsByCategory, type FrameworkDiagnostics } from "../diagnostics";
 import { PERMISSIONS_STORE_KEY, levelValue, memberLevel, permissionOverrideSchema, type PermissionOverrides } from "../permissions";
@@ -39,13 +39,14 @@ import { buildAppPlugin } from "../app";
 export class Framework implements GateRuntime {
   readonly options: ResolvedOptions;
   readonly config: ConfigService;
-  readonly cooldowns = new CooldownTracker();
+  readonly cooldowns: CooldownStore;
   private readonly host: PluginHost;
   private readonly metricsTracker = new MetricsTracker();
   private readonly loggers = new Map<string, FrameworkLogger>();
 
   constructor(options: FrameworkOptions) {
     this.options = resolveOptions(options);
+    this.cooldowns = this.options.cooldownStore ?? new CooldownTracker();
     this.config = new ConfigService(this.options.store, { ttlMs: this.options.configCacheTtlMs });
     const plugins = [...(options.plugins ?? [])];
     const app = buildAppPlugin(options.app, plugins);
@@ -284,7 +285,7 @@ export class Framework implements GateRuntime {
   diagnostics(): FrameworkDiagnostics {
     const { attached, registry, disabled, lifecycleFailures: recentLifecycleFailures } = this.host;
     const pluginStatus = Object.fromEntries(registry.plugins.map((p) => [p.name, this.host.statusOf(p.name)]));
-    return buildDiagnostics({ attached, registry, disabled, recentLifecycleFailures, configCacheSize: this.config.cacheSize, activeCooldowns: this.cooldowns.size, pluginStatus });
+    return buildDiagnostics({ attached, registry, disabled, recentLifecycleFailures, configCacheSize: this.config.cacheSize, activeCooldowns: this.cooldowns.size ?? 0, pluginStatus });
   }
 
   /** Per-plugin status, listeners, running handlers and errors, plus an overall ok. See formatHealth() for a text version. */

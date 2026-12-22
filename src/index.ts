@@ -23,7 +23,7 @@ export {
   type MemberSnapshot,
   type PermissionOverrides,
 } from "./permissions";
-export { CooldownTracker, cooldownKey, normalizeCooldown, type Cooldown, type CooldownInput, type CooldownScope } from "./cooldowns";
+export { CooldownTracker, cooldownKey, normalizeCooldown, type Cooldown, type CooldownInput, type CooldownScope, type CooldownStore } from "./cooldowns";
 export { encodeCustomId, parseCustomId, CUSTOM_ID_MAX, type ParsedCustomId } from "./customId";
 export { safeReply, type Repliable } from "./reply";
 export { validatePlugin, validateRegistry } from "./validate";

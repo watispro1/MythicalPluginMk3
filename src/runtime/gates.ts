@@ -5,7 +5,7 @@
  * stops the run.
  */
 import { PermissionsBitField, type PermissionResolvable } from "discord.js";
-import { cooldownKey, normalizeCooldown, type CooldownInput, type CooldownTracker } from "../cooldowns";
+import { cooldownKey, normalizeCooldown, type CooldownInput, type CooldownStore } from "../cooldowns";
 import { memberLevel, requiredLevel, NO_OVERRIDES, PERMISSIONS_STORE_KEY, permissionOverrideSchema, type Level, type PermissionOverrides } from "../permissions";
 import { defaultsOf, type ConfigSchema } from "../config/schema";
 import type { ResolvedConfig } from "../config/resolve";
@@ -19,7 +19,7 @@ import { disabledInGuild, effectiveConfig } from "./pluginState";
 export interface GateRuntime {
   readonly options: ResolvedOptions;
   readonly config: ConfigService;
-  readonly cooldowns: CooldownTracker;
+  readonly cooldowns: CooldownStore;
   /** Whether the plugin is on bot-wide. */
   isPluginEnabled(name: string): boolean;
 }
@@ -154,11 +154,17 @@ export async function passGates(rt: GateRuntime, input: GateInput): Promise<Gate
 
   const cooldown = normalizeCooldown(input.cooldown, rt.options.defaultCooldownMs);
   const key = cooldownKey(input.path, cooldown.scope, { userId: interaction.user.id, guildId, channelId: interaction.channelId });
-  const wait = rt.cooldowns.reserve(key, cooldown.ms, rt.options.now());
+  const wait = await rt.cooldowns.reserve(key, cooldown.ms, rt.options.now());
   if (wait !== null) {
     await safeReply(interaction, messages.cooldown(input.label, wait));
     return null;
   }
 
-  return { config, level, release: () => rt.cooldowns.release(key) };
+  return {
+    config,
+    level,
+    release: () => {
+      void Promise.resolve(rt.cooldowns.release(key)).catch((err: unknown) => rt.options.logger.warn("Cooldown release failed:", err));
+    },
+  };
 }

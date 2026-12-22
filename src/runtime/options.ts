@@ -1,5 +1,6 @@
 import type { ChatInputCommandInteraction, ContextMenuCommandInteraction } from "discord.js";
 import type { ConfigStore } from "../storage/types";
+import type { CooldownStore } from "../cooldowns";
 import type { LevelRules } from "../permissions";
 import { DEFAULT_LEVEL_RULES, describeLevel } from "../permissions";
 import type { ServiceKey } from "../services";
@@ -130,6 +131,8 @@ export interface FrameworkOptions<S extends ConfigSchema = ConfigSchema> {
   readonly middleware?: readonly Middleware[];
   /** Injectable clock in milliseconds since the epoch; default Date.now(). */
   readonly now?: () => number;
+  /** Custom cooldown backend (e.g. RedisCooldownStore); defaults to an in-memory CooldownTracker. */
+  readonly cooldownStore?: CooldownStore;
 }
 
 export interface ResolvedOptions {
@@ -152,6 +155,7 @@ export interface ResolvedOptions {
   readonly drainTimeoutMs: number;
   readonly middleware: readonly Middleware[];
   readonly now: () => number;
+  readonly cooldownStore: CooldownStore | null;
 }
 
 const SILENT: FrameworkLogger = { debug: () => undefined, info: () => undefined, warn: () => undefined, error: () => undefined };
@@ -231,6 +235,17 @@ export function resolveOptions(options: FrameworkOptions): ResolvedOptions {
   if (mwList !== undefined && (!Array.isArray(mwList) || mwList.some((fn) => typeof fn !== "function"))) {
     issues.push({ path: "middleware", message: "must be a list of functions" });
   }
+  const cdStore: unknown = options.cooldownStore;
+  if (
+    cdStore !== undefined &&
+    (typeof cdStore !== "object" ||
+      cdStore === null ||
+      typeof (cdStore as CooldownStore).reserve !== "function" ||
+      typeof (cdStore as CooldownStore).release !== "function" ||
+      typeof (cdStore as CooldownStore).remaining !== "function")
+  ) {
+    issues.push({ path: "cooldownStore", message: "must implement CooldownStore (reserve, release, remaining)" });
+  }
   if (issues.length) throw new DefinitionError("Framework options are invalid", issues);
 
   return {
@@ -253,5 +268,6 @@ export function resolveOptions(options: FrameworkOptions): ResolvedOptions {
     drainTimeoutMs: options.drainTimeoutMs ?? 10_000,
     middleware: Object.freeze([...(options.middleware ?? [])]),
     now: options.now ?? (() => Date.now()),
+    cooldownStore: options.cooldownStore ?? null,
   };
 }

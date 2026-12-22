@@ -2,7 +2,7 @@
 import type { AutocompleteInteraction, ChatInputCommandInteraction, Client, ContextMenuCommandInteraction } from "discord.js";
 import type { ConfigSchema } from "../config/schema";
 import type { ResolvedConfig } from "../config/resolve";
-import type { CooldownTracker } from "../cooldowns";
+import type { CooldownStore } from "../cooldowns";
 import { safeReply } from "../reply";
 import { ERROR_CODES, FrameworkError } from "../errors";
 import type { EventKey, PluginEventHandler } from "../events";
@@ -15,7 +15,7 @@ import type { Scopes } from "./scope";
 /** The parts of a Framework the contexts call back into. */
 export interface ContextRuntime {
   readonly options: ResolvedOptions;
-  readonly cooldowns: CooldownTracker;
+  readonly cooldowns: CooldownStore;
   customId(plugin: string, handler: string, ...args: string[]): string;
   pluginConfig(plugin: string, guildId: string | null): Promise<Readonly<Record<string, unknown>>>;
   setPluginConfig(plugin: string, guildId: string, patch: Readonly<Record<string, unknown>>): Promise<Readonly<Record<string, unknown>>>;
@@ -37,7 +37,7 @@ function premiumAccess(rt: ContextRuntime, guildId: string | null): PremiumAcces
   };
 }
 
-function useCooldown(rt: ContextRuntime, plugin: Plugin, key: string, ms: number): number | null {
+async function useCooldown(rt: ContextRuntime, plugin: Plugin, key: string, ms: number): Promise<number | null> {
   if (typeof key !== "string" || !key) throw new TypeError("useCooldown needs a non-empty key");
   if (!Number.isFinite(ms) || ms < 0) throw new TypeError("useCooldown needs a duration in milliseconds, 0 or more");
   return rt.cooldowns.reserve(`${plugin.name}#${key}`, ms, rt.options.now());

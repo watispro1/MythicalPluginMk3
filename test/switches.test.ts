@@ -191,11 +191,11 @@ test("useCooldown gives plugins their own cooldowns, kept apart per plugin", asy
   const results: Array<number | null> = [];
   const xp = definePlugin({
     name: "xp",
-    events: { messageCreate: (ctx, message) => void results.push(ctx.useCooldown(`grant:${message.author.id}`, 60_000)) },
-    commands: [{ name: "daily", description: "Daily", run: (ctx) => Promise.resolve(void results.push(ctx.useCooldown(`grant:${ctx.userId}`, 60_000))) }],
+    events: { messageCreate: async (ctx, message) => void results.push(await ctx.useCooldown(`grant:${message.author.id}`, 60_000)) },
+    commands: [{ name: "daily", description: "Daily", run: async (ctx) => void results.push(await ctx.useCooldown(`grant:${ctx.userId}`, 60_000)) }],
   });
-  const other = definePlugin({ name: "other", onLoad: (ctx) => void results.push(ctx.useCooldown(`grant:${USER}`, 60_000)) });
-  const careless = definePlugin({ name: "careless", onLoad: (ctx) => void ctx.useCooldown("k", -1) });
+  const other = definePlugin({ name: "other", onLoad: async (ctx) => void results.push(await ctx.useCooldown(`grant:${USER}`, 60_000)) });
+  const careless = definePlugin({ name: "careless", onLoad: async (ctx) => void (await ctx.useCooldown("k", -1)) });
   const fw = createFramework({ branding: { name: "T" }, store: new MemoryConfigStore(), plugins: [xp, other, careless] });
   const client = new EventEmitter() as unknown as Client;
   fw.attach(client);

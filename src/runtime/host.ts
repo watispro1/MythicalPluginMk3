@@ -188,7 +188,7 @@ export class PluginHost {
       this.services.delete(plugin.name);
       this.eventBus.removePlugin(plugin.name);
       this.scopes.forget(plugin.name);
-      this.rt.cooldowns.clear(`${plugin.name}#`);
+      await this.rt.cooldowns.clear?.(`${plugin.name}#`);
       if (failures.length) this.fail("unloadPlugin", failures);
       return { plugins: [plugin.name], commandsChanged: before !== this.payloadHash() };
     });

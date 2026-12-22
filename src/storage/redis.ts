@@ -65,3 +65,69 @@ export class RedisConfigStore implements ConfigStore {
     return count;
   }
 }
+
+/**
+ * Minimal Redis client surface for distributed cooldowns. Matches ioredis
+ * directly (`set(key, "1", "PX", ms, "NX")`, `pttl(key)`, `del(...keys)`).
+ * For node-redis v4, wrap `set` to pass `{ PX: ttlMs, NX: true }` and forward
+ * `pttl` to `pTTL`.
+ */
+export interface RedisCooldownClient {
+  set(key: string, value: string, pxMode: "PX", ttlMs: number, nxMode: "NX"): PromiseLike<unknown>;
+  pttl(key: string): PromiseLike<number>;
+  del(...keys: string[]): PromiseLike<number>;
+  keys?(pattern: string): PromiseLike<readonly string[]>;
+}
+
+export interface RedisCooldownStoreOptions {
+  /** Key prefix; default "mythical:cd". Full key is `<prefix>:<cooldownKey>`. */
+  readonly prefix?: string;
+}
+
+/**
+ * Distributed cooldown store backed by Redis atomic `SET ... PX ... NX` and `PTTL`.
+ */
+export class RedisCooldownStore {
+  private readonly prefix: string;
+
+  constructor(private readonly client: RedisCooldownClient, options: RedisCooldownStoreOptions = {}) {
+    const prefix = options.prefix ?? "mythical:cd";
+    if (typeof prefix !== "string" || !PREFIX.test(prefix)) {
+      throw new TypeError(`prefix must be a non-empty string without spaces: ${String(prefix)}`);
+    }
+    this.prefix = prefix;
+  }
+
+  private fullKey(key: string): string {
+    return `${this.prefix}:${key}`;
+  }
+
+  async reserve(key: string, ms: number): Promise<number | null> {
+    if (ms <= 0) return null;
+    const ttl = Math.max(1, Math.ceil(ms));
+    const full = this.fullKey(key);
+    const res = await this.client.set(full, "1", "PX", ttl, "NX");
+    if (res === "OK" || res === true) return null;
+    const left = await this.client.pttl(full);
+    if (!Number.isFinite(left) || left <= 0) return 1;
+    return Math.max(1, Math.ceil(left / 1000));
+  }
+
+  async release(key: string): Promise<void> {
+    await this.client.del(this.fullKey(key));
+  }
+
+  async remaining(key: string): Promise<number> {
+    const left = await this.client.pttl(this.fullKey(key));
+    return Number.isFinite(left) && left > 0 ? left : 0;
+  }
+
+  async clear(prefix?: string): Promise<number> {
+    if (typeof this.client.keys !== "function") return 0;
+    const pattern = prefix ? `${this.prefix}:${prefix}*` : `${this.prefix}:*`;
+    const matched = await this.client.keys(pattern);
+    if (!matched.length) return 0;
+    const removed = await this.client.del(...matched);
+    return Number.isFinite(removed) ? Math.max(0, removed) : 0;
+  }
+}

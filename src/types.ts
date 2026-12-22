@@ -71,7 +71,7 @@ interface BaseContext<S extends ConfigSchema> {
   /** Answer privately without throwing (reply, edit or follow-up as the interaction allows). */
   replyPrivately(content: string): Promise<boolean>;
   /** See LifecycleContext.useCooldown. */
-  useCooldown(key: string, ms: number): number | null;
+  useCooldown(key: string, ms: number): Promise<number | null>;
   /** Read a service exposed by another loaded plugin (undefined when not loaded, disabled or unset). */
   service<T = unknown>(key: ServiceKey<T> | string): T | undefined;
   /** Like service(), but throws FrameworkError("service_unavailable") when the service is not available. */
@@ -154,7 +154,7 @@ export interface LifecycleContext<S extends ConfigSchema = ConfigSchema> {
    * Returns null and starts the cooldown when `key` is free, otherwise the
    * whole seconds left. Keys are kept per plugin, so two plugins never share one.
    */
-  useCooldown(key: string, ms: number): number | null;
+  useCooldown(key: string, ms: number): Promise<number | null>;
   /**
    * Listen to a client event for as long as the plugin is loaded. The listener
    * comes off by itself when the plugin unloads, is reloaded or is turned off
