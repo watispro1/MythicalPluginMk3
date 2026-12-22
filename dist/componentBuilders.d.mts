@@ -7,10 +7,10 @@ export interface ButtonContext<S extends ConfigSchema = ConfigSchema> extends Om
 export interface SelectMenuContext<S extends ConfigSchema = ConfigSchema> extends Omit<ComponentContext<S>, "interaction"> {
     readonly interaction: AnySelectMenuInteraction;
 }
-export interface ButtonDefinition<S extends ConfigSchema = ConfigSchema> extends Omit<ComponentDefinition<S>, "run"> {
+export interface ButtonDefinition<S extends ConfigSchema = ConfigSchema> extends Omit<ComponentDefinition<S>, "run" | "kind"> {
     run(ctx: ButtonContext<S>): Promise<void>;
 }
-export interface SelectMenuDefinition<S extends ConfigSchema = ConfigSchema> extends Omit<ComponentDefinition<S>, "run"> {
+export interface SelectMenuDefinition<S extends ConfigSchema = ConfigSchema> extends Omit<ComponentDefinition<S>, "run" | "kind"> {
     run(ctx: SelectMenuContext<S>): Promise<void>;
 }
 /** Define a versioned button handler with `ctx.interaction` narrowed to `ButtonInteraction`. */

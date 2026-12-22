@@ -226,6 +226,8 @@ export interface ComponentDefinition<S extends ConfigSchema = ConfigSchema> exte
     readonly label?: string;
     /** Index of the customId argument holding the user who may press it; others are told it isn't theirs. */
     readonly ownerArg?: number;
+    /** Optional interaction kind enforced before gates and defer (set automatically by defineButton/defineSelectMenu). */
+    readonly kind?: "button" | "select" | "modal";
     /** Refused outside a guild. */
     readonly guildOnly?: boolean;
     /** Bot permissions required to run this component (checked against interaction.appPermissions when available). */

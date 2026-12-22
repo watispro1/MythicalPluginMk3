@@ -37,6 +37,31 @@ test("defineButton narrows interaction to ButtonInteraction and guards against w
   await h.dispose();
 });
 
+test("defineButton kind mismatch uses custom messages.staleComponent() and does not consume cooldown", async () => {
+  const btn = defineButton({
+    name: "cd-btn",
+    version: 1,
+    cooldown: 60_000,
+    async run(ctx) {
+      await ctx.replyPrivately("button-ran");
+    },
+  });
+  const plugin = definePlugin({ name: "ui", components: [btn] });
+  const h = await createTestHarness({
+    plugins: [plugin],
+    messages: { staleComponent: () => "CUSTOM_STALE_MSG" },
+  });
+  const id = h.framework.customId("ui", "cd-btn");
+
+  const wrong = await h.select(id, ["x"]);
+  assert.equal(wrong.lastReply, "CUSTOM_STALE_MSG");
+
+  // Cooldown must not have been consumed by the mismatched select interaction
+  const ok = await h.press(id);
+  assert.equal(ok.lastReply, "button-ran");
+  await h.dispose();
+});
+
 test("defineSelectMenu narrows interaction to AnySelectMenuInteraction and guards against wrong interaction kind", async () => {
   const menu = defineSelectMenu({
     name: "pick",

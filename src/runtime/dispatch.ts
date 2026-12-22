@@ -197,6 +197,15 @@ export async function dispatchComponent(rt: DispatchRuntime, interaction: Compon
     await safeReply(interaction, rt.options.messages.staleComponent());
     return true;
   }
+  if (
+    (component.kind === "button" && (typeof interaction.isButton !== "function" || !interaction.isButton())) ||
+    (component.kind === "select" && (typeof interaction.isAnySelectMenu !== "function" || !interaction.isAnySelectMenu())) ||
+    (component.kind === "modal" && (typeof interaction.isModalSubmit !== "function" || !interaction.isModalSubmit()))
+  ) {
+    rt.pluginLogger(entry.plugin.name).warn(`Component ${entry.plugin.name}/${component.name} expects a ${component.kind} interaction.`);
+    await safeReply(interaction, rt.options.messages.staleComponent());
+    return true;
+  }
   const ownerId = component.ownerArg === undefined ? null : (parsed.args[component.ownerArg] ?? "");
   const path = `${entry.plugin.name}/${component.name}`;
   const pass = await passGates(rt, {
