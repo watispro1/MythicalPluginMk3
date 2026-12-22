@@ -119,15 +119,35 @@ function payloadKey(payload: unknown): string {
   return type === 1 ? name : `${type === 2 ? "user" : type === 3 ? "message" : String(type)}:${name}`;
 }
 
+const SERVER_ONLY_FIELDS = new Set(["id", "application_id", "version", "guild_id", "default_permission", "handler"]);
+
+/** Strips Discord server-assigned and default-valued fields so remote GET responses compare cleanly with local payloads. */
+function normalizeCommandPayload(payload: unknown): unknown {
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) return payload;
+  const src = payload as Record<string, unknown>;
+  const out: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(src)) {
+    if (SERVER_ONLY_FIELDS.has(key)) continue;
+    if (value === undefined) continue;
+    if (key === "default_member_permissions" && value === null) continue;
+    if (key === "dm_permission") continue;
+    if (key === "nsfw" && value === false) continue;
+    if (key === "options" && Array.isArray(value) && value.length === 0) continue;
+    out[key] = value;
+  }
+  if (out["type"] === undefined) out["type"] = 1;
+  return out;
+}
+
 /**
  * Compares two sets of command payloads by (type, name) and canonical JSON so
  * a host can log what changed before calling registerCommands().
  */
 export function diffCommands(previous: readonly unknown[], next: readonly unknown[]): CommandDiff {
   const prevMap = new Map<string, string>();
-  for (const p of previous) prevMap.set(payloadKey(p), canonical(p));
+  for (const p of previous) prevMap.set(payloadKey(p), canonical(normalizeCommandPayload(p)));
   const nextMap = new Map<string, string>();
-  for (const p of next) nextMap.set(payloadKey(p), canonical(p));
+  for (const p of next) nextMap.set(payloadKey(p), canonical(normalizeCommandPayload(p)));
 
   const added: string[] = [];
   const changed: string[] = [];
@@ -149,6 +169,11 @@ export function diffCommands(previous: readonly unknown[], next: readonly unknow
 /** The REST surface registration needs; discord.js's REST fits. */
 export interface CommandRest {
   put(route: `/${string}`, options: { body: unknown }): Promise<unknown>;
+}
+
+/** CommandRest extended with GET for fetching remote commands before diffing or deploying. */
+export interface ReadableCommandRest extends CommandRest {
+  get(route: `/${string}`): Promise<unknown>;
 }
 
 export type RegistrationTarget = { readonly scope: "global" } | { readonly scope: "guild"; readonly guildId: string };

@@ -51,6 +51,7 @@ export {
   MAX_MESSAGE_CONTEXT_MENUS,
   type CommandDiff,
   type CommandRest,
+  type ReadableCommandRest,
   type RegistrationTarget,
   type SyncCommandsOptions,
   type SyncCommandsResult,

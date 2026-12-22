@@ -20,6 +20,8 @@ import {
 } from "./handlerTemplate";
 import { botScaffold, packageNameFrom } from "./cli/templates";
 import { formatValidateResult, validatePlugins } from "./cli/validate";
+import { deployCommands, diffRemoteCommands, formatDeployResult, formatDiffResult } from "./cli/deploy";
+import type { RegistrationTarget } from "./registration";
 
 const USAGE = `Usage: mythical <command> [options]
 
@@ -40,6 +42,15 @@ Commands:
       --esm, --cjs, --js, --test
   validate [files...]        Check plugin, command and handler definitions without a client
       --config <file>        Config or plugin file (default: mythical.config.ts/.js/.mjs/.cjs)
+  diff [files...]            Compare local commands against what Discord currently has registered
+  deploy [files...]          Register commands with Discord (skips when unchanged)
+      --config <file>        Config or plugin file (default: mythical.config.ts/.js/.mjs/.cjs)
+      --global               Target global commands
+      --guild <id>           Target a single guild (defaults to DEV_GUILD_ID if set)
+      --app-id <id>          Discord application id (defaults to DISCORD_APPLICATION_ID)
+      --token <token>        Discord bot token (defaults to DISCORD_TOKEN)
+      --dry-run              Preview deploy diff without sending changes
+      --force                Deploy even when commands are unchanged
 
   --help, -h                 Show this help
   --version, -v              Show the framework version
@@ -144,13 +155,62 @@ function runCreateHandler(kind: HandlerKind, positionals: readonly string[], val
 }
 
 async function runValidate(positionals: readonly string[], values: Record<string, unknown>, io: CliIo): Promise<number> {
-  if (values["force"] || values["name"] || values["esm"] || values["cjs"] || values["js"] || values["test"] || values["dir"]) {
+  if (values["force"] || values["name"] || values["esm"] || values["cjs"] || values["js"] || values["test"] || values["dir"] || values["guild"] || values["global"] || values["app-id"] || values["token"] || values["dry-run"]) {
     throw new CliError("validate only takes plugin files and --config");
   }
   const config = typeof values["config"] === "string" ? [values["config"]] : [];
   const paths = config.length ? [...config, ...positionals] : [...positionals];
   const result = await validatePlugins({ cwd: io.cwd, paths });
   const { text, stream } = formatValidateResult(result);
+  (stream === "stdout" ? io.out : io.err)(text);
+  return result.ok ? 0 : 1;
+}
+
+async function runDiffOrDeploy(mode: "diff" | "deploy", positionals: readonly string[], values: Record<string, unknown>, io: CliIo): Promise<number> {
+  if (values["name"] || values["esm"] || values["cjs"] || values["js"] || values["test"] || values["dir"]) {
+    throw new CliError(`${mode} does not accept scaffold flags`);
+  }
+  if (mode === "diff" && (values["dry-run"] || values["force"])) {
+    throw new CliError("diff does not take --dry-run or --force");
+  }
+  const isGlobal = values["global"] === true;
+  const guildOpt = typeof values["guild"] === "string" ? values["guild"] : undefined;
+  if (isGlobal && guildOpt) throw new CliError("choose either --global or --guild, not both");
+  const envGuild = process.env["DEV_GUILD_ID"];
+  let target: RegistrationTarget;
+  let scopeLabel: string;
+  if (isGlobal) {
+    target = { scope: "global" };
+    scopeLabel = "global";
+  } else if (guildOpt || envGuild) {
+    const guildId = guildOpt ?? envGuild!;
+    target = { scope: "guild", guildId };
+    scopeLabel = `guild ${guildId}`;
+  } else {
+    throw new CliError(`${mode} needs --global, --guild <id>, or DEV_GUILD_ID`);
+  }
+  const applicationId = (typeof values["app-id"] === "string" ? values["app-id"] : process.env["DISCORD_APPLICATION_ID"]) ?? "";
+  if (!applicationId) throw new CliError(`${mode} needs --app-id <id> or DISCORD_APPLICATION_ID`);
+  const token = typeof values["token"] === "string" ? values["token"] : process.env["DISCORD_TOKEN"];
+  const config = typeof values["config"] === "string" ? [values["config"]] : [];
+  const paths = config.length ? [...config, ...positionals] : [...positionals];
+
+  if (mode === "diff") {
+    const result = await diffRemoteCommands({ cwd: io.cwd, paths, applicationId, target, token });
+    const { text, stream } = formatDiffResult(result, scopeLabel);
+    (stream === "stdout" ? io.out : io.err)(text);
+    return result.ok ? 0 : 1;
+  }
+  const result = await deployCommands({
+    cwd: io.cwd,
+    paths,
+    applicationId,
+    target,
+    token,
+    dryRun: values["dry-run"] === true,
+    force: values["force"] === true,
+  });
+  const { text, stream } = formatDeployResult(result, scopeLabel);
   (stream === "stdout" ? io.out : io.err)(text);
   return result.ok ? 0 : 1;
 }
@@ -173,6 +233,11 @@ async function run(argv: readonly string[], io: CliIo): Promise<number> {
         js: { type: "boolean" },
         test: { type: "boolean" },
         config: { type: "string" },
+        global: { type: "boolean" },
+        guild: { type: "string" },
+        "app-id": { type: "string" },
+        token: { type: "string" },
+        "dry-run": { type: "boolean" },
       },
     });
   } catch (error) {
@@ -203,6 +268,10 @@ async function run(argv: readonly string[], io: CliIo): Promise<number> {
       return runCreateHandler("event", rest, values, io);
     case "validate":
       return runValidate(rest, values, io);
+    case "diff":
+      return runDiffOrDeploy("diff", rest, values, io);
+    case "deploy":
+      return runDiffOrDeploy("deploy", rest, values, io);
     default:
       throw new CliError(`unknown command "${String(command)}"\nRun mythical --help for usage.`);
   }
