@@ -2,6 +2,7 @@
 import type { ChatInputCommandInteraction, Client, ContextMenuCommandInteraction } from "discord.js";
 import type { CooldownTracker } from "../cooldowns";
 import { safeReply } from "../reply";
+import { ERROR_CODES, FrameworkError } from "../errors";
 import type { EventKey, PluginEventHandler } from "../events";
 import type { ServiceKey } from "../services";
 import type { ComponentInteraction, EventContext, FrameworkLogger, LifecycleContext, Plugin, PremiumAccess } from "../types";
@@ -53,6 +54,12 @@ export function interactionContext(
     userId: interaction.user.id,
     config: pass.config.values,
     configIssues: pass.config.issues,
+    setConfig: (patch: Readonly<Record<string, unknown>>) => {
+      if (interaction.guildId === null) {
+        return Promise.reject(new FrameworkError(ERROR_CODES.guildOnly, "setConfig() requires a guild interaction"));
+      }
+      return rt.setPluginConfig(plugin.name, interaction.guildId, patch);
+    },
     level: pass.level,
     branding: rt.options.branding,
     premium: premiumAccess(rt, interaction.guildId),

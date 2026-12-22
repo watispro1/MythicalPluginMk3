@@ -74,6 +74,18 @@ export class Scopes {
     return done;
   }
 
+  /** Tracks an externally awaited promise (commands, context menus, components, autocomplete) in a plugin's inFlight set. */
+  track<T>(pluginName: string, promise: Promise<T>): Promise<T> {
+    const scope = this.get(pluginName);
+    const settled = promise.then(
+      () => undefined,
+      () => undefined,
+    );
+    const done = settled.finally(() => scope.inFlight.delete(done));
+    scope.inFlight.add(done);
+    return promise;
+  }
+
   /** Waits until the plugins (all when omitted) have no handler running, or `timeoutMs` passed. True when idle. */
   async idle(names?: readonly string[], timeoutMs = Infinity): Promise<boolean> {
     const deadline = Date.now() + timeoutMs;

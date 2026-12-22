@@ -29,6 +29,7 @@ export const ERROR_CODES = {
   customIdTooLong: "custom_id_too_long",
   tooManyCommands: "too_many_commands",
   serviceUnavailable: "service_unavailable",
+  guildOnly: "guild_only",
 } as const;
 
 export type FrameworkErrorCode = (typeof ERROR_CODES)[keyof typeof ERROR_CODES];

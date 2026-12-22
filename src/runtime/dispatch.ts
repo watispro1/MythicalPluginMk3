@@ -50,16 +50,19 @@ async function guarded(
 ): Promise<void> {
   const start = performance.now();
   let failed = false;
-  try {
-    await run();
-  } catch (error) {
-    failed = true;
-    pass.release();
-    rt.reportError(plugin, error, where);
-    throw error;
-  } finally {
-    rt.metrics.record(kind, plugin.name, path, performance.now() - start, failed);
-  }
+  const work = (async () => {
+    try {
+      await run();
+    } catch (error) {
+      failed = true;
+      pass.release();
+      rt.reportError(plugin, error, where);
+      throw error;
+    } finally {
+      rt.metrics.record(kind, plugin.name, path, performance.now() - start, failed);
+    }
+  })();
+  return rt.scopes.track(plugin.name, work);
 }
 
 export async function dispatchCommand(rt: DispatchRuntime, interaction: ChatInputCommandInteraction): Promise<boolean> {

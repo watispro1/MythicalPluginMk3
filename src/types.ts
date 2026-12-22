@@ -58,6 +58,8 @@ interface BaseContext<S extends ConfigSchema> {
   readonly config: ConfigOf<S>;
   /** Stored config values that were ignored because they don't fit the schema. */
   readonly configIssues: readonly Issue[];
+  /** Save part of this guild's config for this plugin. Throws FrameworkError("guild_only") in DMs. */
+  setConfig(patch: Partial<ConfigOf<S>>): Promise<ConfigOf<S>>;
   /** The member's permission level in this guild. */
   readonly level: number;
   readonly branding: Branding;
