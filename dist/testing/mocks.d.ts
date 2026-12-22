@@ -1,6 +1,6 @@
 /** Mock discord.js interactions and a mock client for tests. No Discord connection is made. */
 import { EventEmitter } from "node:events";
-import { type AutocompleteInteraction, type ButtonInteraction, type ChatInputCommandInteraction, type Client, type ContextMenuCommandInteraction, type ModalSubmitInteraction, type StringSelectMenuInteraction } from "discord.js";
+import { type AutocompleteInteraction, type ButtonInteraction, type ChatInputCommandInteraction, type Client, type ContextMenuCommandInteraction, type Message, type ModalSubmitInteraction, type StringSelectMenuInteraction } from "discord.js";
 import type { ContextMenuKind } from "../types";
 /** Made-up but well-formed ids the mocks use by default. */
 export declare const TEST_IDS: Readonly<{
@@ -13,7 +13,7 @@ export declare const TEST_IDS: Readonly<{
 }>;
 /** One answer the code under test gave an interaction. */
 export interface RecordedReply {
-    readonly kind: "reply" | "followUp" | "editReply" | "deferReply" | "deferUpdate" | "update" | "showModal" | "respond";
+    readonly kind: "reply" | "followUp" | "editReply" | "deferReply" | "deferUpdate" | "update" | "showModal" | "respond" | "send";
     /** The text content, or null (deferrals, embeds only, modals). */
     readonly content: string | null;
     readonly ephemeral: boolean;
@@ -70,6 +70,20 @@ export declare function mockModal(customId: string, fields: Readonly<Record<stri
 export declare function mockAutocomplete(commandName: string, focused: string, o?: MockInteractionOptions & {
     readonly focusedName?: string;
 }): MockAutocompleteInteraction;
+export type MockMessage = Message & MockState & {
+    readonly content: string;
+    readonly author: {
+        readonly id: string;
+        readonly username: string;
+        readonly bot: boolean;
+    };
+    readonly channel: {
+        readonly id: string;
+        send(payload: unknown): Promise<unknown>;
+    };
+};
+/** A text message from a member. `reply()` answers it and channel sends are recorded too. */
+export declare function mockMessage(content: string, o?: MockInteractionOptions): MockMessage;
 /** A stand-in for a discord.js Client: an EventEmitter with a bot user. */
 export declare class MockClient extends EventEmitter {
     readonly user: {

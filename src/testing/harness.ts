@@ -15,12 +15,14 @@ import {
   mockButton,
   mockCommand,
   mockContextMenu,
+  mockMessage,
   mockModal,
   mockSelect,
   type MockButtonInteraction,
   type MockCommandInteraction,
   type MockContextMenuInteraction,
   type MockInteractionOptions,
+  type MockMessage,
   type MockModalInteraction,
   type MockSelectInteraction,
   type MockState,
@@ -75,6 +77,8 @@ export interface TestHarnessOptions<S extends ConfigSchema = ConfigSchema> exten
 export interface TestSession {
   readonly last: InteractionResult | null;
   command(name: string, o?: MockInteractionOptions): Promise<InteractionResult<MockCommandInteraction>>;
+  /** Send a text message, e.g. "!ping" or "!ban Ada spam". */
+  message(content: string, o?: MockInteractionOptions): Promise<InteractionResult<MockMessage>>;
   userMenu(name: string, o?: MockInteractionOptions & { readonly targetId?: string }): Promise<InteractionResult<MockContextMenuInteraction>>;
   messageMenu(name: string, o?: MockInteractionOptions & { readonly targetId?: string }): Promise<InteractionResult<MockContextMenuInteraction>>;
   press(customId: string, o?: MockInteractionOptions): Promise<InteractionResult<MockButtonInteraction>>;
@@ -97,6 +101,8 @@ export interface TestHarness {
   /** Move the clock forward and run due timers; then wait for handlers to settle. */
   advance(ms: number): Promise<void>;
   command(name: string, o?: MockInteractionOptions): Promise<InteractionResult<MockCommandInteraction>>;
+  /** Send a text message, e.g. "!ping" or "!ban Ada spam". */
+  message(content: string, o?: MockInteractionOptions): Promise<InteractionResult<MockMessage>>;
   userMenu(name: string, o?: MockInteractionOptions & { readonly targetId?: string }): Promise<InteractionResult<MockContextMenuInteraction>>;
   messageMenu(name: string, o?: MockInteractionOptions & { readonly targetId?: string }): Promise<InteractionResult<MockContextMenuInteraction>>;
   /** Press a button; `customId` usually comes from framework.customId(plugin, handler, ...args). */
@@ -156,6 +162,7 @@ export async function createTestHarness<S extends ConfigSchema = ConfigSchema>(o
       await framework.idle();
     },
     command: (name, o) => run(mockCommand(name, o), (i) => framework.runCommand(i)),
+    message: (content, o) => run(mockMessage(content, o), (i) => framework.handleMessage(i)),
     userMenu: (name, o) => run(mockContextMenu("user", name, o), (i) => framework.runContextMenu(i)),
     messageMenu: (name, o) => run(mockContextMenu("message", name, o), (i) => framework.runContextMenu(i)),
     press: (customId, o) => run(mockButton(customId, o), (i) => framework.runComponent(i)),
@@ -200,6 +207,7 @@ function createSession(harness: TestHarness, defaults: MockInteractionOptions): 
       return last;
     },
     command: (name, o) => track(harness.command(name, merge(o))),
+    message: (content, o) => track(harness.message(content, merge(o))),
     userMenu: (name, o) => track(harness.userMenu(name, merge(o))),
     messageMenu: (name, o) => track(harness.messageMenu(name, merge(o))),
     press: (customId, o) => track(harness.press(customId, merge(o))),

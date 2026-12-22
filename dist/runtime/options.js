@@ -65,11 +65,18 @@ function resolveOptions(options) {
         issues.push({ path: "plugins", message: "must be an array" });
     const app = options.app;
     if (app !== undefined && (typeof app !== "object" || app === null || Array.isArray(app))) {
-        issues.push({ path: "app", message: "must be an object of commands, components, contextMenus, events and config" });
+        issues.push({ path: "app", message: "must be an object of commands, messageCommands, components, contextMenus, events and config" });
     }
     const prefix = options.customIdPrefix ?? prefixFromName(typeof name === "string" ? name : "");
     if (!(0, customId_1.isValidPrefix)(prefix))
         issues.push({ path: "customIdPrefix", message: "must be 1-16 lowercase letters, digits or -" });
+    const prefixInput = options.prefix === undefined ? "!" : options.prefix;
+    const prefixList = typeof prefixInput === "string" ? [prefixInput] : Array.isArray(prefixInput) ? prefixInput : [];
+    const badPrefix = !prefixList.length || prefixList.some((p) => typeof p !== "string" || p.length < 1 || p.length > 16 || /\s/.test(p));
+    if (badPrefix)
+        issues.push({ path: "prefix", message: "must be a string or list of non-empty strings without spaces (1-16 characters)" });
+    else if (new Set(prefixList).size !== prefixList.length)
+        issues.push({ path: "prefix", message: "must not list a prefix twice" });
     const cooldown = options.defaultCooldownMs ?? 0;
     if (!Number.isInteger(cooldown) || cooldown < 0)
         issues.push({ path: "defaultCooldownMs", message: "must be a whole number, 0 or more" });
@@ -121,6 +128,7 @@ function resolveOptions(options) {
         premium: options.premium ?? null,
         overrideConfig: options.overrideConfig ?? null,
         disabledPlugins: Object.freeze([...(options.disabledPlugins ?? [])]),
+        prefixes: Object.freeze([...prefixList]),
         reservedCommands: Object.freeze([...(options.reservedCommands ?? [])]),
         messages: Object.freeze({ ...exports.DEFAULT_MESSAGES, ...messages }),
         logger: options.logger ?? SILENT,

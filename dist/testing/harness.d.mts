@@ -2,7 +2,7 @@ import { type Framework } from "../runtime/framework.mjs";
 import type { FrameworkOptions } from "../runtime/options.mjs";
 import type { ConfigSchema } from "../config/schema.mjs";
 import type { FrameworkLogger } from "../types.mjs";
-import { MockClient, type MockButtonInteraction, type MockCommandInteraction, type MockContextMenuInteraction, type MockInteractionOptions, type MockModalInteraction, type MockSelectInteraction, type RecordedReply } from "./mocks.mjs";
+import { MockClient, type MockButtonInteraction, type MockCommandInteraction, type MockContextMenuInteraction, type MockInteractionOptions, type MockMessage, type MockModalInteraction, type MockSelectInteraction, type RecordedReply } from "./mocks.mjs";
 import { type TestClock } from "./clock.mjs";
 import { type CustomIdQuery, type PayloadSnapshots } from "./payloads.mjs";
 /** One line a recording logger was given. */
@@ -37,6 +37,8 @@ export interface TestHarnessOptions<S extends ConfigSchema = ConfigSchema> exten
 export interface TestSession {
     readonly last: InteractionResult | null;
     command(name: string, o?: MockInteractionOptions): Promise<InteractionResult<MockCommandInteraction>>;
+    /** Send a text message, e.g. "!ping" or "!ban Ada spam". */
+    message(content: string, o?: MockInteractionOptions): Promise<InteractionResult<MockMessage>>;
     userMenu(name: string, o?: MockInteractionOptions & {
         readonly targetId?: string;
     }): Promise<InteractionResult<MockContextMenuInteraction>>;
@@ -62,6 +64,8 @@ export interface TestHarness {
     /** Move the clock forward and run due timers; then wait for handlers to settle. */
     advance(ms: number): Promise<void>;
     command(name: string, o?: MockInteractionOptions): Promise<InteractionResult<MockCommandInteraction>>;
+    /** Send a text message, e.g. "!ping" or "!ban Ada spam". */
+    message(content: string, o?: MockInteractionOptions): Promise<InteractionResult<MockMessage>>;
     userMenu(name: string, o?: MockInteractionOptions & {
         readonly targetId?: string;
     }): Promise<InteractionResult<MockContextMenuInteraction>>;

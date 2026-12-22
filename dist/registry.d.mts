@@ -1,4 +1,4 @@
-import type { CommandDefinition, ComponentDefinition, ContextMenuDefinition, ContextMenuKind, Plugin, SubcommandDefinition, SubcommandGroupDefinition } from "./types.mjs";
+import type { CommandDefinition, ComponentDefinition, ContextMenuDefinition, MessageCommandDefinition, ContextMenuKind, Plugin, SubcommandDefinition, SubcommandGroupDefinition } from "./types.mjs";
 export interface CommandEntry {
     readonly plugin: Plugin;
     readonly command: CommandDefinition;
@@ -10,6 +10,16 @@ export interface ContextMenuEntry {
 export interface ComponentEntry {
     readonly plugin: Plugin;
     readonly component: ComponentDefinition;
+}
+export interface MessageCommandEntry {
+    readonly plugin: Plugin;
+    readonly command: MessageCommandDefinition;
+}
+/** A message command lookup, with the canonical name and the alias or name the member typed. */
+export interface ResolvedMessageCommand extends MessageCommandEntry {
+    readonly matchedName: string;
+    /** Path for overrides, cooldowns and metrics: "message ping". */
+    readonly path: string;
 }
 /** What actually runs for an invocation: the command, optional group, and subcommand when there is one. */
 export interface ResolvedCommand {
@@ -33,6 +43,8 @@ export declare class PluginRegistry {
     readonly plugins: readonly Plugin[];
     private readonly byName;
     private readonly commands;
+    private readonly messageCommands;
+    private readonly messageLookup;
     private readonly contextMenus;
     private readonly components;
     constructor(plugins: readonly unknown[], options?: RegistryOptions);
@@ -47,6 +59,11 @@ export declare class PluginRegistry {
     allCommands(): CommandEntry[];
     /** The command plus optional group and subcommand an interaction names, or null when this registry doesn't own it. */
     resolve(name: string, subcommand: string | null, group?: string | null): ResolvedCommand | null;
+    /** A message command by its real name (not an alias). */
+    messageCommand(name: string): MessageCommandEntry | undefined;
+    allMessageCommands(): MessageCommandEntry[];
+    /** Look up a message command by name or alias, case-insensitively; `matchedName` keeps the typed case. */
+    resolveMessageCommand(name: string): ResolvedMessageCommand | null;
     contextMenu(kind: ContextMenuKind, name: string): ContextMenuEntry | undefined;
     allContextMenus(): ContextMenuEntry[];
     component(plugin: string, handler: string): ComponentEntry | undefined;

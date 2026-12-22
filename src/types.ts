@@ -7,6 +7,7 @@ import type {
   ClientEvents,
   ContextMenuCommandInteraction,
   LocalizationMap,
+  Message,
   ModalSubmitInteraction,
   PermissionResolvable,
   SlashCommandBuilder,
@@ -91,6 +92,15 @@ export interface ContextMenuContext<S extends ConfigSchema = ConfigSchema> exten
   readonly commandName: string;
 }
 
+export interface MessageCommandContext<S extends ConfigSchema = ConfigSchema> extends BaseContext<S> {
+  readonly message: Message;
+  readonly commandName: string; // real name, even when an alias was typed
+  readonly matchedName: string; // name or alias typed
+  readonly prefix: string;
+  readonly args: readonly string[]; // split after the command name; quotes keep spaces
+  readonly rawArgs: string; // trimmed text after the command name, not split
+}
+
 export interface ComponentContext<S extends ConfigSchema = ConfigSchema> extends BaseContext<S> {
   readonly interaction: ComponentInteraction;
   readonly args: readonly string[];
@@ -143,7 +153,7 @@ export interface LifecycleContext<S extends ConfigSchema = ConfigSchema> {
 
 /** Where a plugin's handler failed, for its onError hook. */
 export interface PluginErrorInfo {
-  /** "command /ping", "component greet/again", "event guildCreate", "listener messageCreate", "timer", "cleanup". */
+  /** "command /ping", "messageCommand !ping", "component greet/again", "event guildCreate", "listener messageCreate", "timer", "cleanup". */
   readonly where: string;
 }
 
@@ -212,6 +222,17 @@ export interface CommandDefinition<S extends ConfigSchema = ConfigSchema> extend
   autocomplete?(interaction: AutocompleteInteraction, ctx: { readonly config: ConfigOf<S> }): Promise<void>;
 }
 
+export interface MessageCommandDefinition<S extends ConfigSchema = ConfigSchema> extends Gated {
+  readonly name: string;
+  readonly aliases?: readonly string[]; // other names, e.g. ["p", "pong"]; lookup is case-insensitive
+  readonly description?: string;
+  readonly usage?: string; // help hint, e.g. "<amount> [reason]"
+  readonly guildOnly?: boolean;
+  readonly botPermissions?: readonly PermissionResolvable[]; // checked against the bot member
+  readonly meta?: Meta;
+  run(ctx: MessageCommandContext<S>): Promise<void>;
+}
+
 export interface ContextMenuDefinition<S extends ConfigSchema = ConfigSchema> extends Gated {
   /** Display name in Discord's right-click menu (1-32 characters). */
   readonly name: string;
@@ -248,6 +269,7 @@ export interface PluginDefinition<S extends ConfigSchema = ConfigSchema> {
   readonly description?: string;
   readonly config?: S;
   readonly commands?: readonly CommandDefinition<S>[];
+  readonly messageCommands?: readonly MessageCommandDefinition<S>[];
   readonly contextMenus?: readonly ContextMenuDefinition<S>[];
   readonly components?: readonly ComponentDefinition<S>[];
   readonly events?: PluginEvents<S>;
@@ -283,8 +305,8 @@ export interface PluginDefinition<S extends ConfigSchema = ConfigSchema> {
    */
   validateConfig?(values: ConfigOf<S>): string | readonly Issue[] | null | undefined | void;
   /**
-   * Called when one of this plugin's commands, components, events, scoped
-   * listeners or timers fails. The framework still logs the error and answers
+   * Called when one of this plugin's commands, message commands, components,
+   * events, scoped listeners or timers fails. The framework still logs the error and answers
    * the member; errors thrown here are logged and otherwise ignored.
    */
   onError?(ctx: LifecycleContext<S>, error: unknown, info: PluginErrorInfo): Promise<void> | void;
@@ -294,6 +316,7 @@ const PLUGIN = Symbol.for(`${FRAMEWORK_NAME}/plugin`);
 const COMMAND = Symbol.for(`${FRAMEWORK_NAME}/command`);
 const COMPONENT = Symbol.for(`${FRAMEWORK_NAME}/component`);
 const CONTEXT_MENU = Symbol.for(`${FRAMEWORK_NAME}/context-menu`);
+const MESSAGE_COMMAND = Symbol.for(`${FRAMEWORK_NAME}/message-command`);
 const EVENTS = Symbol.for(`${FRAMEWORK_NAME}/events`);
 
 /** Adds a non-enumerable marker so the CLI can find standalone definitions. Frozen objects keep working untagged. */
@@ -339,6 +362,11 @@ export function defineContextMenu<S extends ConfigSchema = Record<never, never>>
   return tag(definition, CONTEXT_MENU);
 }
 
+/** Tags a text (prefix) command for `plugins`, `app: { messageCommands }` and `mythical validate`. */
+export function defineMessageCommand<S extends ConfigSchema = Record<never, never>>(definition: MessageCommandDefinition<S>): MessageCommandDefinition<S> {
+  return tag(definition, MESSAGE_COMMAND);
+}
+
 /** Tags a map of client event handlers for `createFramework({ app: { events } })` and `mythical validate`. */
 export function defineEvents<S extends ConfigSchema = ConfigSchema>(events: PluginEvents<S>): PluginEvents<S> {
   return tag(events, EVENTS);
@@ -354,6 +382,10 @@ export function isComponentDefinition(value: unknown): value is ComponentDefinit
 
 export function isContextMenuDefinition(value: unknown): value is ContextMenuDefinition {
   return hasTag(value, CONTEXT_MENU);
+}
+
+export function isMessageCommandDefinition(value: unknown): value is MessageCommandDefinition {
+  return hasTag(value, MESSAGE_COMMAND);
 }
 
 export function isEventsDefinition(value: unknown): value is PluginEvents {

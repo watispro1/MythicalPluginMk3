@@ -1,4 +1,4 @@
-import type { ChatInputCommandInteraction, ContextMenuCommandInteraction } from "discord.js";
+import type { ChatInputCommandInteraction, ContextMenuCommandInteraction, Message } from "discord.js";
 import type { ConfigStore } from "../storage/types";
 import type { LevelRules } from "../permissions";
 import type { Branding, ComponentInteraction, FrameworkLogger, PremiumHooks } from "../types";
@@ -21,20 +21,23 @@ export interface Messages {
     missingBotPermissions(permissions: readonly string[]): string;
 }
 export declare const DEFAULT_MESSAGES: Messages;
-export type MiddlewareKind = "command" | "contextMenu" | "component";
+export type MiddlewareKind = "command" | "messageCommand" | "contextMenu" | "component";
 export interface MiddlewareContext {
     readonly kind: MiddlewareKind;
     readonly plugin: string;
-    /** "ping", "config channel set", "user:User Info", or "greet/again". */
+    /** "ping", "config channel set", "message ping", "user:User Info", or "greet/again". */
     readonly path: string;
     readonly guildId: string | null;
     readonly userId: string;
     readonly level: number;
-    readonly interaction: ChatInputCommandInteraction | ContextMenuCommandInteraction | ComponentInteraction;
+    /** The interaction for slash commands, menus and components; absent for message commands. */
+    readonly interaction?: ChatInputCommandInteraction | ContextMenuCommandInteraction | ComponentInteraction;
+    /** The message, for kind "messageCommand". */
+    readonly message?: Message;
     readonly replyPrivately: (content: string) => Promise<boolean>;
 }
 /**
- * Wraps command, context-menu and component handlers after gates pass.
+ * Wraps command, message-command, context-menu and component handlers after gates pass.
  * Call `await next()` to continue; return without calling it to stop the run.
  */
 export type Middleware = (ctx: MiddlewareContext, next: () => Promise<void>) => Promise<void> | void;
@@ -79,6 +82,8 @@ export interface FrameworkOptions<S extends ConfigSchema = ConfigSchema> {
      * plugin's schema; keys that don't fit are dropped and listed in configIssues.
      */
     readonly overrideConfig?: ConfigOverrideHook;
+    /** Prefix (or list of prefixes) for text commands. Default "!". Case-sensitive. */
+    readonly prefix?: string | readonly string[];
     /** Plugins that start turned off; enablePlugin() turns them on. */
     readonly disabledPlugins?: readonly string[];
     /** Command names the host bot registers itself, so a plugin can't take one by mistake. */
@@ -115,6 +120,7 @@ export interface ResolvedOptions {
     readonly premium: PremiumHooks | null;
     readonly overrideConfig: ConfigOverrideHook | null;
     readonly disabledPlugins: readonly string[];
+    readonly prefixes: readonly string[];
     readonly reservedCommands: readonly string[];
     readonly messages: Messages;
     readonly logger: FrameworkLogger;

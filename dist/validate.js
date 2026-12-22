@@ -13,6 +13,7 @@ exports.COMMAND_NAME = /^[-_\p{Ll}\p{N}]{1,32}$/u;
 exports.PLUGIN_NAME = /^[a-z][a-z0-9-]{0,31}$/;
 const HANDLER_NAME = /^[a-z0-9-]{1,32}$/;
 const MAX_SUBCOMMANDS = 25;
+const MAX_ALIASES = 20;
 const MAX_COOLDOWN_MS = 7 * 24 * 60 * 60 * 1000;
 function checkDescription(issues, path, description) {
     if (typeof description !== "string" || description.length < 1 || description.length > 100) {
@@ -103,6 +104,38 @@ function checkCommand(issues, path, command) {
     for (const group of groups)
         checkSubcommandGroup(issues, where, group, seen);
 }
+function checkMessageCommand(issues, path, command) {
+    const where = `${path} > messageCommand ${String(command.name)}`;
+    if (typeof command.name !== "string" || !exports.COMMAND_NAME.test(command.name))
+        issues.push({ path: where, message: "name must be 1-32 lowercase letters, digits, - or _" });
+    if (command.description !== undefined)
+        checkDescription(issues, where, command.description);
+    if (command.usage !== undefined && (typeof command.usage !== "string" || command.usage.length < 1 || command.usage.length > 100)) {
+        issues.push({ path: `${where} > usage`, message: "must be 1-100 characters" });
+    }
+    if (typeof command.run !== "function")
+        issues.push({ path: where, message: "run must be a function" });
+    if (command.guildOnly !== undefined && typeof command.guildOnly !== "boolean")
+        issues.push({ path: where, message: "guildOnly must be true or false" });
+    if (command.aliases !== undefined) {
+        if (!Array.isArray(command.aliases))
+            issues.push({ path: `${where} > aliases`, message: "must be an array of names" });
+        else {
+            if (command.aliases.length > MAX_ALIASES)
+                issues.push({ path: `${where} > aliases`, message: `has ${command.aliases.length} aliases; the limit is ${MAX_ALIASES}` });
+            const seen = new Set([command.name]);
+            for (const alias of command.aliases) {
+                if (typeof alias !== "string" || !exports.COMMAND_NAME.test(alias))
+                    issues.push({ path: `${where} > aliases`, message: "each alias must be 1-32 lowercase letters, digits, - or _" });
+                else if (seen.has(alias))
+                    issues.push({ path: `${where} > aliases`, message: `alias "${alias}" is the command name or listed twice` });
+                else
+                    seen.add(alias);
+            }
+        }
+    }
+    checkGates(issues, where, command);
+}
 function checkContextMenu(issues, path, menu) {
     const where = `${path} > contextMenu ${String(menu.name)}`;
     if (typeof menu.name !== "string" || menu.name.trim().length < 1 || menu.name.length > 32) {
@@ -162,6 +195,19 @@ function validatePlugin(plugin) {
             issues.push({ path: `${path} > command ${command.name}`, message: "duplicate command name" });
         commandNames.add(command.name);
     }
+    const messageNames = new Set();
+    for (const command of def.messageCommands ?? []) {
+        checkMessageCommand(issues, path, command);
+        const names = [command.name, ...(Array.isArray(command.aliases) ? command.aliases : [])];
+        for (const name of names) {
+            if (typeof name !== "string")
+                continue;
+            if (messageNames.has(name))
+                issues.push({ path: `${path} > messageCommand ${String(command.name)}`, message: `message command name or alias "${name}" is used twice` });
+            else
+                messageNames.add(name);
+        }
+    }
     const menuKeys = new Set();
     for (const menu of def.contextMenus ?? []) {
         checkContextMenu(issues, path, menu);
@@ -202,6 +248,7 @@ function validateRegistry(plugins, reservedCommands = []) {
     const issues = [];
     const pluginAt = new Map();
     const commandOwners = new Map();
+    const messageOwners = new Map();
     const menuOwners = new Map();
     const reserved = new Set(reservedCommands);
     for (const [index, plugin] of plugins.entries()) {
@@ -220,6 +267,17 @@ function validateRegistry(plugins, reservedCommands = []) {
                 commandOwners.set(command.name, plugin.name);
             if (reserved.has(command.name))
                 issues.push({ path: where, message: `/${command.name} is defined by plugin ${plugin.name} and by the host bot (reservedCommands)` });
+        }
+        for (const command of plugin.definition.messageCommands ?? []) {
+            const where = `plugin ${plugin.name} > messageCommand ${command.name}`;
+            const names = [command.name, ...(command.aliases ?? [])];
+            for (const name of names) {
+                const owner = messageOwners.get(name);
+                if (owner)
+                    issues.push({ path: where, message: `message command name or alias "${name}" is defined by both plugin ${owner} and plugin ${plugin.name}` });
+                else
+                    messageOwners.set(name, plugin.name);
+            }
         }
         for (const menu of plugin.definition.contextMenus ?? []) {
             const where = `plugin ${plugin.name} > contextMenu ${menu.name}`;

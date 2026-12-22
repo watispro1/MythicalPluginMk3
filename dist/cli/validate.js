@@ -27,7 +27,7 @@ function isPluginList(value) {
 function asApp(value) {
     if (!isRecord(value) || Array.isArray(value))
         return null;
-    const keys = ["commands", "contextMenus", "components", "events", "config", "name"];
+    const keys = ["commands", "messageCommands", "contextMenus", "components", "events", "config", "name"];
     return keys.some((k) => k in value) ? value : null;
 }
 function asArray(value, key) {
@@ -42,6 +42,8 @@ function collectAppExports(source, apps) {
         apps.push(app);
     if (source["commands"] !== undefined)
         apps.push({ commands: asArray(source["commands"], "commands") });
+    if (source["messageCommands"] !== undefined)
+        apps.push({ messageCommands: asArray(source["messageCommands"], "messageCommands") });
     if (source["contextMenus"] !== undefined)
         apps.push({ contextMenus: asArray(source["contextMenus"], "contextMenus") });
     if (source["components"] !== undefined)
@@ -82,6 +84,8 @@ function pluginsFromModule(mod) {
             plugins.push(...value);
         else if ((0, types_1.isCommandDefinition)(value))
             apps.push({ commands: [value] });
+        else if ((0, types_1.isMessageCommandDefinition)(value))
+            apps.push({ messageCommands: [value] });
         else if ((0, types_1.isComponentDefinition)(value))
             apps.push({ components: [value] });
         else if ((0, types_1.isContextMenuDefinition)(value))
@@ -98,7 +102,7 @@ function pluginsFromModule(mod) {
         consider(value);
     }
     if (!plugins.length && !apps.length) {
-        throw new Error("no plugins or handlers exported (export plugins, a command, a component, a context menu, an events map, or a config object with a plugins array)");
+        throw new Error("no plugins or handlers exported (export plugins, a command, a message command, a component, a context menu, an events map, or a config object with a plugins array)");
     }
     return { plugins, app: apps, reservedCommands: [] };
 }
@@ -128,6 +132,7 @@ function mergeApps(pieces) {
         Object.assign(events, piece.events ?? {});
     const merged = {
         commands: pieces.flatMap((p) => p.commands ?? []),
+        messageCommands: pieces.flatMap((p) => p.messageCommands ?? []),
         contextMenus: pieces.flatMap((p) => p.contextMenus ?? []),
         components: pieces.flatMap((p) => p.components ?? []),
         events,

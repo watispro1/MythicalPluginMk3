@@ -14,7 +14,7 @@
  * Only the fields the framework and typical handlers read are mocked; cast
  * through `unknown` if a handler needs more of discord.js.
  */
-export { TEST_IDS, MockClient, mockAutocomplete, mockButton, mockCommand, mockContextMenu, mockModal, mockSelect, type MockAutocompleteInteraction, type MockButtonInteraction, type MockCommandInteraction, type MockContextMenuInteraction, type MockInteractionOptions, type MockModalInteraction, type MockSelectInteraction, type MockState, type RecordedReply, } from "./testing/mocks.mjs";
+export { TEST_IDS, MockClient, mockAutocomplete, mockButton, mockCommand, mockContextMenu, mockMessage, mockModal, mockSelect, type MockAutocompleteInteraction, type MockButtonInteraction, type MockCommandInteraction, type MockContextMenuInteraction, type MockInteractionOptions, type MockMessage, type MockModalInteraction, type MockSelectInteraction, type MockState, type RecordedReply, } from "./testing/mocks.mjs";
 export { createTestClock, type TestClock } from "./testing/clock.mjs";
 export { customIdInReply, snapshotPayloads, type CustomIdQuery, type PayloadSnapshots, type ReplySource } from "./testing/payloads.mjs";
 export { createTestHarness, recordingLogger, type InteractionResult, type LogLine, type TestHarness, type TestHarnessOptions, type TestSession, } from "./testing/harness.mjs";

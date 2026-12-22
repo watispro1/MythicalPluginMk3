@@ -33,6 +33,7 @@ function appToPlugin(app) {
         name: app.name ?? exports.APP_NAME,
         config: app.config,
         commands: app.commands,
+        messageCommands: app.messageCommands,
         contextMenus: app.contextMenus,
         components: app.components,
         events: app.events,
@@ -46,7 +47,7 @@ function buildAppPlugin(app, plugins) {
     if (app === undefined)
         return null;
     if (typeof app !== "object" || app === null || Array.isArray(app)) {
-        throw new errors_1.DefinitionError("Framework options are invalid", [{ path: "app", message: "must be an object of commands, components, contextMenus, events and config" }]);
+        throw new errors_1.DefinitionError("Framework options are invalid", [{ path: "app", message: "must be an object of commands, messageCommands, components, contextMenus, events and config" }]);
     }
     if (Object.keys(app).length === 0)
         return null;

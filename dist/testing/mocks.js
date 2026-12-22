@@ -7,6 +7,7 @@ exports.mockButton = mockButton;
 exports.mockSelect = mockSelect;
 exports.mockModal = mockModal;
 exports.mockAutocomplete = mockAutocomplete;
+exports.mockMessage = mockMessage;
 /** Mock discord.js interactions and a mock client for tests. No Discord connection is made. */
 const node_events_1 = require("node:events");
 const discord_js_1 = require("discord.js");
@@ -150,6 +151,46 @@ function mockAutocomplete(commandName, focused, o = {}) {
             return Promise.resolve();
         },
     });
+}
+/** A text message from a member. `reply()` answers it and channel sends are recorded too. */
+function mockMessage(content, o = {}) {
+    const guildId = o.guildId === undefined ? exports.TEST_IDS.guild : o.guildId;
+    const channelId = o.channelId === undefined ? exports.TEST_IDS.channel : o.channelId;
+    const state = {
+        replies: [],
+        replied: false,
+        deferred: false,
+        ephemeral: null,
+        id: "700000000000000007",
+        content,
+        author: { id: o.userId ?? exports.TEST_IDS.user, username: "tester", bot: false },
+        guildId,
+        channelId,
+        member: guildId === null
+            ? null
+            : { permissions: { bitfield: o.permissions ?? 0n }, roles: [...(o.roleIds ?? [])] },
+        guild: guildId === null
+            ? null
+            : {
+                id: guildId,
+                ownerId: o.guildOwnerId ?? "999999999999999999",
+                members: { me: o.appPermissions !== undefined ? { permissions: { bitfield: o.appPermissions } } : null },
+            },
+    };
+    const record = (kind, payload, after) => {
+        if (o.failReplies)
+            return Promise.reject(new Error("Missing Access"));
+        state.replies.push({ kind, content: contentOf(payload), ephemeral: false, payload });
+        after?.();
+        return Promise.resolve({ id: "800000000000000008" });
+    };
+    const channel = { id: channelId, send: (payload) => record("send", payload) };
+    Object.assign(state, {
+        channel,
+        inGuild: () => guildId !== null,
+        reply: (payload) => record("reply", payload, () => { state.replied = true; }),
+    });
+    return state;
 }
 /** A stand-in for a discord.js Client: an EventEmitter with a bot user. */
 class MockClient extends node_events_1.EventEmitter {

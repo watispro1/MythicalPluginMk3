@@ -13,6 +13,8 @@ export interface FrameworkDiagnostics {
     readonly plugins: readonly string[];
     readonly disabledPlugins: readonly string[];
     readonly commandCount: number;
+    /** Text (prefix) commands across all plugins and the app. */
+    readonly messageCommandCount: number;
     /** Plugins that are on bot-wide. */
     readonly enabledPlugins: readonly string[];
     readonly componentCount: number;

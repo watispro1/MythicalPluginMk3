@@ -10,6 +10,7 @@ import {
   isComponentDefinition,
   isContextMenuDefinition,
   isEventsDefinition,
+  isMessageCommandDefinition,
   isPlugin,
   type Plugin,
   type PluginEvents,
@@ -38,7 +39,7 @@ function isPluginList(value: unknown): value is readonly unknown[] {
 /** An app definition, or a plain object with app keys, from a config module's `app` export. */
 function asApp(value: unknown): AppDefinition | null {
   if (!isRecord(value) || Array.isArray(value)) return null;
-  const keys = ["commands", "contextMenus", "components", "events", "config", "name"];
+  const keys = ["commands", "messageCommands", "contextMenus", "components", "events", "config", "name"];
   return keys.some((k) => k in value) ? value : null;
 }
 
@@ -52,6 +53,7 @@ function collectAppExports(source: Record<string, unknown>, apps: AppDefinition[
   const app = asApp(source["app"]);
   if (app) apps.push(app);
   if (source["commands"] !== undefined) apps.push({ commands: asArray(source["commands"], "commands") as AppDefinition["commands"] });
+  if (source["messageCommands"] !== undefined) apps.push({ messageCommands: asArray(source["messageCommands"], "messageCommands") as AppDefinition["messageCommands"] });
   if (source["contextMenus"] !== undefined) apps.push({ contextMenus: asArray(source["contextMenus"], "contextMenus") as AppDefinition["contextMenus"] });
   if (source["components"] !== undefined) apps.push({ components: asArray(source["components"], "components") as AppDefinition["components"] });
   const events = source["events"];
@@ -86,6 +88,7 @@ export function pluginsFromModule(mod: Record<string, unknown>): LoadedPlugins {
     if (isPlugin(value)) plugins.push(value);
     else if (isPluginList(value)) plugins.push(...value);
     else if (isCommandDefinition(value)) apps.push({ commands: [value] });
+    else if (isMessageCommandDefinition(value)) apps.push({ messageCommands: [value] });
     else if (isComponentDefinition(value)) apps.push({ components: [value] });
     else if (isContextMenuDefinition(value)) apps.push({ contextMenus: [value] });
     else if (isEventsDefinition(value)) apps.push({ events: value });
@@ -97,7 +100,7 @@ export function pluginsFromModule(mod: Record<string, unknown>): LoadedPlugins {
     consider(value);
   }
   if (!plugins.length && !apps.length) {
-    throw new Error("no plugins or handlers exported (export plugins, a command, a component, a context menu, an events map, or a config object with a plugins array)");
+    throw new Error("no plugins or handlers exported (export plugins, a command, a message command, a component, a context menu, an events map, or a config object with a plugins array)");
   }
   return { plugins, app: apps, reservedCommands: [] };
 }
@@ -141,11 +144,13 @@ function mergeApps(pieces: readonly AppDefinition[]): AppDefinition | null {
     name?: string;
     config?: ConfigSchema;
     commands: NonNullable<AppDefinition["commands"]>;
+    messageCommands: NonNullable<AppDefinition["messageCommands"]>;
     contextMenus: NonNullable<AppDefinition["contextMenus"]>;
     components: NonNullable<AppDefinition["components"]>;
     events: PluginEvents;
   } = {
     commands: pieces.flatMap((p) => p.commands ?? []),
+    messageCommands: pieces.flatMap((p) => p.messageCommands ?? []),
     contextMenus: pieces.flatMap((p) => p.contextMenus ?? []),
     components: pieces.flatMap((p) => p.components ?? []),
     events,

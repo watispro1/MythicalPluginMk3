@@ -46,18 +46,18 @@ The app is an internal plugin named `app` (change it with `app.name`):
 
 - The same gates as a plugin: guild-only, permission levels, per-guild
   overrides, Premium, cooldowns, bot permissions and middleware.
-- Typed config in every handler: `ctx.config` for commands, components and
-  context menus, and `ctx.config(guildId)` in event handlers.
+- Typed config in every handler: `ctx.config` for commands, message commands,
+  components and context menus, and `ctx.config(guildId)` in event handlers.
 - Versioned component customIds: `prefix:app:handler:v1:args`. Use
   `ctx.customId("again", userId)` inside a command, and
   `framework.customId("app", "again")` outside one.
 - Health, diagnostics, metrics and `setPluginConfig("app", guildId, patch)`
   work the same as for a plugin.
 
-`defineApp({ name, config, commands, contextMenus, components, events })`
+`defineApp({ name, config, commands, messageCommands, contextMenus, components, events })`
 groups the fields in one object. `mythical validate` recognises it, and so does
-a config module that exports `app` or exports `commands`, `components`,
-`contextMenus` or `events` next to `plugins`.
+a config module that exports `app` or exports `commands`, `messageCommands`,
+`components`, `contextMenus` or `events` next to `plugins`.
 
 ## CLI helpers
 
@@ -89,5 +89,8 @@ See [the CLI guide](./cli.md) for every flag and the name rules.
 ## Testing
 
 `createTestHarness({ app: { commands: [ping] } })` runs the app through the real
-framework, so `h.command("ping")`, `h.press(...)`, `h.userMenu(...)` and
-`h.emit(...)` work as they do for plugins.
+framework, so `h.command("ping")`, `h.message("!ping")`, `h.press(...)`,
+`h.userMenu(...)` and `h.emit(...)` work as they do for plugins.
+
+Text (prefix) commands use the same `app` object: add `messageCommands` with
+`defineMessageCommand`. See [message commands](./message-commands.md).

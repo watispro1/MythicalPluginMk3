@@ -1,19 +1,24 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.dispatchCommand = dispatchCommand;
+exports.dispatchMessage = dispatchMessage;
+exports.handleMessage = handleMessage;
 exports.dispatchContextMenu = dispatchContextMenu;
 exports.dispatchComponent = dispatchComponent;
 exports.dispatchAutocomplete = dispatchAutocomplete;
 /**
- * Interaction dispatch for commands, context menus, components and autocomplete,
- * plus the middleware chain that wraps handlers after gates pass.
+ * Dispatch for slash commands, text (prefix) commands, context menus, components
+ * and autocomplete, plus the middleware chain that wraps handlers after gates pass.
  */
 const discord_js_1 = require("discord.js");
 const customId_1 = require("../customId");
 const schema_1 = require("../config/schema");
+const messageArgs_1 = require("../messageArgs");
 const registry_1 = require("../registry");
 const reply_1 = require("../reply");
 const contexts_1 = require("./contexts");
+const failures_1 = require("./failures");
+const messageTarget_1 = require("./messageTarget");
 const gates_1 = require("./gates");
 const pluginState_1 = require("./pluginState");
 async function runChain(middleware, ctx, handler) {
@@ -83,6 +88,98 @@ async function dispatchCommand(rt, interaction) {
     };
     await guarded(rt, "command", resolved.plugin, resolved.path, `command /${resolved.path}`, pass, () => runChain(rt.options.middleware, mwCtx, () => (run ? run(ctx) : Promise.resolve())));
     return true;
+}
+/** The first prefix that matches, longest first so "!!" wins over "!". */
+function matchPrefix(prefixes, content) {
+    let best = null;
+    for (const prefix of prefixes) {
+        if (content.startsWith(prefix) && (best === null || prefix.length > best.length))
+            best = prefix;
+    }
+    return best;
+}
+async function runMessageCommand(rt, message, target, lookup, prefix, rawArgs) {
+    const { command, plugin, path } = lookup;
+    const label = `${prefix}${command.name}`;
+    const pass = await (0, gates_1.passGates)(rt, {
+        interaction: target,
+        plugin,
+        path,
+        label,
+        level: command.level,
+        cooldown: command.cooldown,
+        premiumOnly: command.premiumOnly,
+        guildOnly: command.guildOnly,
+        botPermissions: command.botPermissions,
+    });
+    if (!pass)
+        return;
+    const base = (0, contexts_1.baseContext)(rt, plugin, { guildId: target.guildId, userId: target.user.id }, pass, (content) => (0, reply_1.safeReply)(target, content));
+    const { args } = (0, messageArgs_1.parseMessageArgs)(rawArgs);
+    const ctx = {
+        ...base,
+        message,
+        commandName: command.name,
+        matchedName: lookup.matchedName,
+        prefix,
+        args,
+        rawArgs,
+    };
+    const mwCtx = {
+        kind: "messageCommand",
+        plugin: plugin.name,
+        path,
+        guildId: target.guildId,
+        userId: target.user.id,
+        level: pass.level,
+        message,
+        replyPrivately: base.replyPrivately,
+    };
+    await guarded(rt, "messageCommand", plugin, path, `messageCommand ${label}`, pass, () => runChain(rt.options.middleware, mwCtx, () => command.run(ctx)));
+}
+/** Finds the prefix, command (or alias) and argument text, or null when the message is not a command. */
+function matchMessage(rt, message) {
+    if (typeof message !== "object" || message === null || message.author?.bot)
+        return null;
+    const content = typeof message.content === "string" ? message.content : "";
+    const prefix = matchPrefix(rt.options.prefixes, content);
+    if (!prefix)
+        return null;
+    const after = content.slice(prefix.length);
+    const space = after.search(/\s/);
+    const typed = space < 0 ? after : after.slice(0, space);
+    if (!typed)
+        return null;
+    const lookup = rt.registry.resolveMessageCommand(typed);
+    if (!lookup)
+        return null;
+    return { prefix, lookup, rawArgs: space < 0 ? "" : after.slice(space + 1).trim() };
+}
+/** Run a text (prefix) command on a message. Returns false when it is not one of this framework's commands. */
+async function dispatchMessage(rt, message) {
+    const match = matchMessage(rt, message);
+    if (!match)
+        return false;
+    await runMessageCommand(rt, message, (0, messageTarget_1.messageTarget)(message), match.lookup, match.prefix, match.rawArgs);
+    return true;
+}
+/** dispatchMessage with the framework's own error reply. Non-commands are ignored before anything is read from them. */
+async function handleMessage(rt, message) {
+    const match = matchMessage(rt, message);
+    if (!match)
+        return false;
+    let target;
+    try {
+        target = (0, messageTarget_1.messageTarget)(message);
+    }
+    catch (error) {
+        rt.options.logger.error("Could not read a message for its text command:", error);
+        return false;
+    }
+    return (0, failures_1.answerFailures)(rt.options, target, "message command", async () => {
+        await runMessageCommand(rt, message, target, match.lookup, match.prefix, match.rawArgs);
+        return true;
+    });
 }
 function menuKindOf(interaction) {
     if (interaction.commandType === discord_js_1.ApplicationCommandType.User)

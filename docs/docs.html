@@ -88,6 +88,7 @@
         <p class="toc-label">Reference</p>
         <a href="#contexts">Contexts</a>
         <a href="#app">Commands without plugins</a>
+        <a href="#prefix">Text (prefix) commands</a>
         <a href="#config">Config</a>
         <a href="#permissions">Permissions</a>
         <a href="#components">Components &amp; customIds</a>
@@ -120,6 +121,7 @@
             <a href="#whats-new">New in 0.8</a>
             <a href="#contexts">Contexts</a>
             <a href="#app">Commands without plugins</a>
+            <a href="#prefix">Text (prefix) commands</a>
             <a href="#config">Config</a>
             <a href="#permissions">Permissions</a>
             <a href="#components">Components &amp; customIds</a>
@@ -234,6 +236,32 @@ const framework = createFramework({
 });</code></pre>
 <p>Handlers use the same <code>CommandContext</code>, <code>ComponentContext</code>, <code>ContextMenuContext</code> and <code>EventContext</code> types as handlers in a plugin, including <code>ctx.config</code> (<code>ctx.config(guildId)</code> in events), <code>ctx.level</code>, <code>ctx.customId()</code> and <code>ctx.replyPrivately()</code>. The app is stored and logged under the name <code>&quot;app&quot;</code> (customIds look like <code>mybot:app:again:v1</code>), and its config is saved with <code>framework.setPluginConfig(&quot;app&quot;, guildId, patch)</code>. Set <code>app.name</code> to change it; the name cannot match a plugin in the same framework. <code>defineApp({ ... })</code> groups the same fields in one object, which <code>mythical validate</code> recognises. <code>plugins</code> is optional, so a bot with only an app needs no plugin at all.</p>
 </section>
+<section class="doc-section" id="prefix">
+<h2>Text (prefix) commands</h2>
+<p>Plugins and the app can define text commands with <code>defineMessageCommand</code>. They use the same gates, cooldowns, permission levels, middleware and per-guild config as slash commands:</p>
+<pre data-lang="ts"><code class="language-ts">import { defineMessageCommand, definePlugin } from &quot;mythicalpluginmk3&quot;;
+
+const ban = defineMessageCommand({
+  name: &quot;ban&quot;,
+  aliases: [&quot;b&quot;], // !ban or !b, in any case
+  description: &quot;Remove a member&quot;,
+  usage: &quot;&lt;member&gt; [reason]&quot;,
+  level: &quot;moderator&quot;,
+  guildOnly: true,
+  botPermissions: [&quot;BanMembers&quot;],
+  cooldown: { ms: 5000, scope: &quot;user&quot; },
+  async run(ctx) {
+    const [member, ...reason] = ctx.args;
+    await ctx.replyPrivately(`${member}: ${reason.join(&quot; &quot;) || &quot;no reason&quot;}`);
+  },
+});
+
+const moderation = definePlugin({ name: &quot;moderation&quot;, messageCommands: [ban] });</code></pre>
+<p>Set the prefix with <code>prefix: &quot;!&quot;</code> (the default) or a list such as <code>prefix: [&quot;!&quot;, &quot;?&quot;]</code>; the longest match wins. <code>ctx</code> has <code>message</code>, <code>commandName</code> (the real name), <code>matchedName</code> (what was typed), <code>prefix</code>, <code>args</code> (split on whitespace; quotes keep spaces) and <code>rawArgs</code> (the trimmed text after the name). <code>parseMessageArgs</code> is exported for the same reader outside a handler. <code>ctx.replyPrivately(content)</code> replies without pinging; text channels have no private messages, so it is a normal channel reply.</p>
+<p><code>framework.attach(client, { messages: true })</code> adds the <code>messageCreate</code> listener. A bot with its own router calls <code>handleMessage(message)</code> or <code>runMessage(message)</code> (which skips the error reply). In tests, <code>await h.message(&quot;!ban Ada spam&quot;)</code> runs a message command.</p>
+<p>Level overrides use the key <code>&quot;message &lt;name&gt;&quot;</code> (for example <code>&quot;message ban&quot;</code>), or <code>&quot;message&quot;</code> for every text command in a guild. Plugin switches, Premium, <code>botPermissions</code>, cooldowns and config work as they do for slash commands. Middleware gets <code>kind: &quot;messageCommand&quot;</code>, <code>ctx.message</code>, and no <code>ctx.interaction</code>.</p>
+<p>See <a href="https://github.com/watispro1/MythicalPluginMk3/blob/main/docs/message-commands.md">docs/message-commands.md</a> for the full guide.</p>
+</section>
 <section class="doc-section" id="config">
 <h2>Config</h2>
 <p>A schema is an object of fields. Each field has a default and checks stored values:</p>
@@ -288,8 +316,8 @@ if (hash !== (await kv.get(&quot;commandHash&quot;))) {
 </section>
 <section class="doc-section" id="existing-bot">
 <h2>Using it inside an existing bot</h2>
-<p><code>attach(client)</code> without <code>interactions: true</code> only attaches plugin events. A bot with its own interaction handler calls:</p>
-<ul><li><code>runCommand(interaction)</code> / <code>runComponent(interaction)</code>: return <code>false</code> when the framework doesn't own the command or id, and rethrow handler errors so the bot's own error reporting sees them.</li><li><code>handleCommand</code> / <code>handleComponent</code>: the same, but the framework answers errors itself with an error id (<code>messages.failed</code>) and calls <code>onError</code>.</li><li><code>commandBuilder(name)</code> / <code>commandPayloads()</code>: the slash-command data, for a bot that registers commands itself.</li><li><code>declaredLevel(name)</code> / <code>levelFromPermissions(bits)</code>: for a help page that lists only what a member can run (without the guild's overrides).</li></ul>
+<p><code>attach(client)</code> without <code>interactions: true</code> or <code>messages: true</code> only attaches plugin events. A bot with its own handler calls:</p>
+<ul><li><code>runCommand(interaction)</code> / <code>runComponent(interaction)</code> / <code>runMessage(message)</code>: return <code>false</code> when the framework doesn't own the command, id or prefix, and rethrow handler errors so the bot's own error reporting sees them.</li><li><code>handleCommand</code> / <code>handleComponent</code> / <code>handleMessage</code>: the same, but the framework answers errors itself with an error id (<code>messages.failed</code>) and calls <code>onError</code>.</li><li><code>commandBuilder(name)</code> / <code>commandPayloads()</code>: the slash-command data, for a bot that registers commands itself.</li><li><code>declaredLevel(name)</code> / <code>levelFromPermissions(bits)</code>: for a help page that lists only what a member can run (without the guild's overrides).</li></ul>
 <p>Pick a <code>customIdPrefix</code> none of your existing buttons start with, and the two routers never collide.</p>
 <p>Autocomplete goes through the same level check as the command: a member below the command's (or subcommand's) level, after overrides, gets an empty list and your handler isn't called.</p>
 </section>
@@ -446,7 +474,7 @@ console.log(snap, byCategory, ERROR_CODES);</code></pre>
         <section class="doc-section" id="guides">
           <h2>Guides</h2>
 <!-- docs:guides:start --><p class="muted">The guides in <a href="https://github.com/watispro1/MythicalPluginMk3/tree/main/docs"><code>docs/</code></a>, rendered here. Each one also opens on GitHub.</p>
-<div class="chips"><a class="chip" href="#guide-cli">CLI</a><a class="chip" href="#guide-observability">Observability export</a><a class="chip" href="#guide-plugins">Dependencies, switches and config hooks</a><a class="chip" href="#guide-services-and-events">Services and the event bus</a><a class="chip" href="#guide-standalone">Commands and handlers without plugins</a><a class="chip" href="#guide-storage">Storage</a></div>
+<div class="chips"><a class="chip" href="#guide-cli">CLI</a><a class="chip" href="#guide-message-commands">Text (prefix) commands</a><a class="chip" href="#guide-observability">Observability export</a><a class="chip" href="#guide-plugins">Dependencies, switches and config hooks</a><a class="chip" href="#guide-services-and-events">Services and the event bus</a><a class="chip" href="#guide-standalone">Commands and handlers without plugins</a><a class="chip" href="#guide-storage">Storage</a></div>
 <article class="guide" id="guide-cli"><header class="guide-head"><h3>CLI</h3><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/docs/cli.md">docs/cli.md</a></header>
 <p>The package ships a zero-dependency command line tool, <code>mythical</code>. It scaffolds a TypeScript bot, adds a plugin or standalone handler, and checks definitions without starting a Discord client.</p>
 <pre data-lang="bash"><code class="language-bash">npx mythical init my-bot
@@ -491,7 +519,7 @@ import { shopPlugin } from &quot;./src/plugins/shop&quot;;
 export const plugins = [greetPlugin, shopPlugin];
 export const reservedCommands = [&quot;help&quot;];
 export const commands = [defineCommand({ name: &quot;ping&quot;, description: &quot;Pong&quot;, async run(ctx) { await ctx.replyPrivately(&quot;pong&quot;); } })];</code></pre>
-<p>A config module can also export <code>app</code> (from <code>defineApp</code>), <code>components</code>, <code>contextMenus</code> and <code>events</code>; standalone exports are collected into the app and checked next to the plugins. Or a module can export plugins and handlers directly (named exports, a default export, or an array of plugins):</p>
+<p>A config module can also export <code>app</code> (from <code>defineApp</code>), <code>messageCommands</code>, <code>components</code>, <code>contextMenus</code> and <code>events</code>; standalone exports are collected into the app and checked next to the plugins. A file that exports one handler (a command, message command, component, context menu or events map) is checked as the app too. Or a module can export plugins and handlers directly (named exports, a default export, or an array of plugins):</p>
 <pre data-lang="ts"><code class="language-ts">// src/plugins/greet.ts
 export const greetPlugin = definePlugin({ /* ... */ });
 
@@ -503,6 +531,61 @@ export const pingCommand = defineCommand({ /* ... */ });</code></pre>
 <h3 id="cli-exit-codes-and-output">Exit codes and output</h3>
 <ul><li><code>0</code>: the command worked, or the plugins are valid.</li><li><code>1</code>: bad arguments, a refused write, a module that failed to load, or validation problems. Errors go to stderr and list every problem.</li></ul>
 <p><code>mythical --help</code> prints usage, <code>mythical --version</code> prints the framework version. The commands are flag-driven and never prompt, so they work the same in scripts, CI and a terminal.</p>
+</article>
+<article class="guide" id="guide-message-commands"><header class="guide-head"><h3>Text (prefix) commands</h3><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/docs/message-commands.md">docs/message-commands.md</a></header>
+<p><code>defineMessageCommand</code> defines a command that runs from a chat message such as <code>!ban Ada spam</code>. Add it to a plugin's <code>messageCommands</code> or to the app:</p>
+<pre data-lang="ts"><code class="language-ts">import { defineMessageCommand, definePlugin, field } from &quot;mythicalpluginmk3&quot;;
+
+const config = { reply: field.string(&quot;Done&quot;) };
+
+const ban = defineMessageCommand&lt;typeof config&gt;({
+  name: &quot;ban&quot;,
+  aliases: [&quot;b&quot;],
+  description: &quot;Remove a member&quot;,
+  usage: &quot;&lt;member&gt; [reason]&quot;,
+  level: &quot;moderator&quot;,
+  guildOnly: true,
+  botPermissions: [&quot;BanMembers&quot;],
+  cooldown: { ms: 5000, scope: &quot;user&quot; },
+  async run(ctx) {
+    const [member, ...reason] = ctx.args;
+    await ctx.replyPrivately(`${ctx.config.reply}: ${member} (${reason.join(&quot; &quot;) || &quot;no reason&quot;})`);
+  },
+});
+
+export const moderation = definePlugin({ name: &quot;moderation&quot;, config, messageCommands: [ban] });</code></pre>
+<p>For a bot without plugins, pass it in the app:</p>
+<pre data-lang="ts"><code class="language-ts">const framework = createFramework({
+  branding: { name: &quot;Mybot&quot; },
+  store: new MemoryConfigStore(),
+  prefix: [&quot;!&quot;, &quot;?&quot;],
+  app: { messageCommands: [ban] },
+});</code></pre>
+<h3 id="message-commands-definition-fields">Definition fields</h3>
+<ul><li><code>name</code>: 1-32 lowercase letters, digits, <code>-</code> or <code>_</code>.</li><li><code>aliases</code>: optional other names; each follows the name rule. Names and aliases are looked up without regard to case.</li><li><code>description</code> and <code>usage</code>: optional text for help pages.</li><li><code>level</code>, <code>cooldown</code>, <code>premiumOnly</code>, <code>guildOnly</code> and <code>botPermissions</code>: the same gates as slash commands.</li><li><code>run(ctx)</code>: runs the command.</li></ul>
+<p>A name or alias can be used by only one plugin. The same name may be used by a slash command and a text command, because Discord and the prefix router keep separate namespaces. <code>validatePlugin</code> and <code>validateRegistry</code> report every problem in one <code>DefinitionError</code>.</p>
+<h3 id="message-commands-prefixes-and-arguments">Prefixes and arguments</h3>
+<p>The framework option <code>prefix</code> sets the prefix: a string (default <code>&quot;!&quot;</code>) or a list such as <code>[&quot;!&quot;, &quot;?&quot;]</code>. The longest matching prefix wins. The prefix must be followed directly by the command name: <code>!ping</code>. Messages from bots are ignored, and messages that do not start with a known prefix and command return <code>false</code>.</p>
+<p>The handler context adds these fields to the shared handler context:</p>
+<ul><li><code>message</code>: the discord.js <code>Message</code>.</li><li><code>commandName</code>: the real command name.</li><li><code>matchedName</code>: the name or alias that was typed.</li><li><code>prefix</code>: the prefix that matched.</li><li><code>rawArgs</code>: the trimmed text after the command name.</li><li><code>args</code>: the arguments, split on whitespace. <code>&quot;double&quot;</code> or <code>'single'</code> quotes keep spaces in one argument, and inside quotes a backslash escapes a quote or a backslash. <code>&quot;&quot;</code> is an empty argument; an unclosed quote runs to the end.</li></ul>
+<p><code>parseMessageArgs(text)</code> is exported for the same parser outside a handler.</p>
+<p><code>ctx.replyPrivately(content)</code> replies to the command message without pinging mentions. Text channels have no private messages, so the reply is visible to the channel. Later calls go to the channel.</p>
+<h3 id="message-commands-gates-overrides-and-middleware">Gates, overrides and middleware</h3>
+<p>Text commands pass the same checks as slash commands: plugin enabled bot-wide and in the guild, <code>guildOnly</code>, permission level, Premium, <code>botPermissions</code> against the bot member's permissions, then cooldown. Member levels come from guild permissions, the guild owner and bot owners, exactly as for slash commands.</p>
+<p>Permission overrides use <code>message &lt;name&gt;</code> for one text command, or <code>message</code> for every text command in the guild:</p>
+<pre data-lang="ts"><code class="language-ts">await framework.setPermissionOverrides(guildId, {
+  commands: { message: 50, &quot;message ban&quot;: 100 },
+});</code></pre>
+<p>Middleware sees <code>kind: &quot;messageCommand&quot;</code> and the path <code>message &lt;name&gt;</code>. For that kind <code>ctx.message</code> is set and <code>ctx.interaction</code> is undefined. Metrics record the same kind and path.</p>
+<p>Failures are logged with an error id, sent to the member with <code>messages.failed</code>, and passed to the plugin's <code>onError</code> with a <code>where</code> such as <code>messageCommand !ban</code>. The cooldown slot is given back.</p>
+<h3 id="message-commands-routing-and-tests">Routing and tests</h3>
+<ul><li><code>framework.attach(client, { messages: true })</code> adds the <code>messageCreate</code> listener. Use <code>{ messages: true, interactions: true }</code> for a bot that lets the framework route both.</li><li><code>framework.handleMessage(message)</code> runs the command and answers errors; <code>framework.runMessage(message)</code> rethrows them. Both return <code>false</code> for messages the framework does not own, so your own router can handle the rest.</li><li><code>framework.registry.messageCommand(name)</code> reads a command by its real name, <code>resolveMessageCommand(nameOrAlias)</code> includes aliases, and <code>allMessageCommands()</code> lists them all.</li></ul>
+<p>In tests, <code>mockMessage(content, options)</code> makes a message and the harness has <code>h.message(&quot;!ban Ada spam&quot;)</code> and <code>session.message(...)</code>:</p>
+<pre data-lang="ts"><code class="language-ts">const h = await createTestHarness({ plugins: [moderation] });
+const result = await h.message(&quot;!b Ada spam&quot;, { permissions: PermissionFlagsBits.ManageMessages });
+// result.lastReply, result.replies, result.error
+await h.dispose();</code></pre>
+<p><code>mythical validate</code> finds exported text commands made with <code>defineMessageCommand</code> and config modules that export <code>messageCommands</code>.</p>
 </article>
 <article class="guide" id="guide-observability"><header class="guide-head"><h3>Observability export</h3><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/docs/observability.md">docs/observability.md</a></header>
 <p>The framework keeps health and metrics in memory:</p>
@@ -729,8 +812,8 @@ const framework = createFramework({
 <p><code>plugins</code> is optional, so an app can be the whole bot. Plugins and the app can share one framework; their command names, context menus and config keys must not clash.</p>
 <h3 id="standalone-what-the-app-gets">What the app gets</h3>
 <p>The app is an internal plugin named <code>app</code> (change it with <code>app.name</code>):</p>
-<ul><li>The same gates as a plugin: guild-only, permission levels, per-guild overrides, Premium, cooldowns, bot permissions and middleware.</li><li>Typed config in every handler: <code>ctx.config</code> for commands, components and context menus, and <code>ctx.config(guildId)</code> in event handlers.</li><li>Versioned component customIds: <code>prefix:app:handler:v1:args</code>. Use <code>ctx.customId(&quot;again&quot;, userId)</code> inside a command, and <code>framework.customId(&quot;app&quot;, &quot;again&quot;)</code> outside one.</li><li>Health, diagnostics, metrics and <code>setPluginConfig(&quot;app&quot;, guildId, patch)</code> work the same as for a plugin.</li></ul>
-<p><code>defineApp({ name, config, commands, contextMenus, components, events })</code> groups the fields in one object. <code>mythical validate</code> recognises it, and so does a config module that exports <code>app</code> or exports <code>commands</code>, <code>components</code>, <code>contextMenus</code> or <code>events</code> next to <code>plugins</code>.</p>
+<ul><li>The same gates as a plugin: guild-only, permission levels, per-guild overrides, Premium, cooldowns, bot permissions and middleware.</li><li>Typed config in every handler: <code>ctx.config</code> for commands, message commands, components and context menus, and <code>ctx.config(guildId)</code> in event handlers.</li><li>Versioned component customIds: <code>prefix:app:handler:v1:args</code>. Use <code>ctx.customId(&quot;again&quot;, userId)</code> inside a command, and <code>framework.customId(&quot;app&quot;, &quot;again&quot;)</code> outside one.</li><li>Health, diagnostics, metrics and <code>setPluginConfig(&quot;app&quot;, guildId, patch)</code> work the same as for a plugin.</li></ul>
+<p><code>defineApp({ name, config, commands, messageCommands, contextMenus, components, events })</code> groups the fields in one object. <code>mythical validate</code> recognises it, and so does a config module that exports <code>app</code> or exports <code>commands</code>, <code>messageCommands</code>, <code>components</code>, <code>contextMenus</code> or <code>events</code> next to <code>plugins</code>.</p>
 <h3 id="standalone-cli-helpers">CLI helpers</h3>
 <p><code>mythical</code> writes standalone handler files too:</p>
 <pre data-lang="bash"><code class="language-bash">npx mythical create-command ping --test
@@ -748,7 +831,8 @@ const framework = createFramework({
 });</code></pre>
 <p>See <a href="https://github.com/watispro1/MythicalPluginMk3/blob/main/docs/cli.md">the CLI guide</a> for every flag and the name rules.</p>
 <h3 id="standalone-testing">Testing</h3>
-<p><code>createTestHarness({ app: { commands: [ping] } })</code> runs the app through the real framework, so <code>h.command(&quot;ping&quot;)</code>, <code>h.press(...)</code>, <code>h.userMenu(...)</code> and <code>h.emit(...)</code> work as they do for plugins.</p>
+<p><code>createTestHarness({ app: { commands: [ping] } })</code> runs the app through the real framework, so <code>h.command(&quot;ping&quot;)</code>, <code>h.message(&quot;!ping&quot;)</code>, <code>h.press(...)</code>, <code>h.userMenu(...)</code> and <code>h.emit(...)</code> work as they do for plugins.</p>
+<p>Text (prefix) commands use the same <code>app</code> object: add <code>messageCommands</code> with <code>defineMessageCommand</code>. See <a href="https://github.com/watispro1/MythicalPluginMk3/blob/main/docs/message-commands.md">message commands</a>.</p>
 </article>
 <article class="guide" id="guide-storage"><header class="guide-head"><h3>Storage</h3><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/docs/storage.md">docs/storage.md</a></header>
 <h3 id="storage-built-in-store-adapters">Built-in store adapters</h3>

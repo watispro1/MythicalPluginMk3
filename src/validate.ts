@@ -4,7 +4,7 @@
  * instead of being skipped with a warning.
  */
 import type { Issue } from "./errors";
-import { isPlugin, type CommandDefinition, type ComponentDefinition, type ContextMenuDefinition, type Plugin, type SubcommandDefinition, type SubcommandGroupDefinition } from "./types";
+import { isPlugin, type CommandDefinition, type ComponentDefinition, type ContextMenuDefinition, type MessageCommandDefinition, type Plugin, type SubcommandDefinition, type SubcommandGroupDefinition } from "./types";
 import { CUSTOM_ID_MAX } from "./customId";
 import { LEVELS } from "./permissions";
 import type { CooldownInput } from "./cooldowns";
@@ -16,6 +16,7 @@ export const COMMAND_NAME = /^[-_\p{Ll}\p{N}]{1,32}$/u;
 export const PLUGIN_NAME = /^[a-z][a-z0-9-]{0,31}$/;
 const HANDLER_NAME = /^[a-z0-9-]{1,32}$/;
 const MAX_SUBCOMMANDS = 25;
+const MAX_ALIASES = 20;
 const MAX_COOLDOWN_MS = 7 * 24 * 60 * 60 * 1000;
 
 function checkDescription(issues: Issue[], path: string, description: unknown): void {
@@ -89,6 +90,30 @@ function checkCommand(issues: Issue[], path: string, command: CommandDefinition)
   for (const group of groups) checkSubcommandGroup(issues, where, group, seen);
 }
 
+function checkMessageCommand(issues: Issue[], path: string, command: MessageCommandDefinition): void {
+  const where = `${path} > messageCommand ${String(command.name)}`;
+  if (typeof command.name !== "string" || !COMMAND_NAME.test(command.name)) issues.push({ path: where, message: "name must be 1-32 lowercase letters, digits, - or _" });
+  if (command.description !== undefined) checkDescription(issues, where, command.description);
+  if (command.usage !== undefined && (typeof command.usage !== "string" || command.usage.length < 1 || command.usage.length > 100)) {
+    issues.push({ path: `${where} > usage`, message: "must be 1-100 characters" });
+  }
+  if (typeof command.run !== "function") issues.push({ path: where, message: "run must be a function" });
+  if (command.guildOnly !== undefined && typeof command.guildOnly !== "boolean") issues.push({ path: where, message: "guildOnly must be true or false" });
+  if (command.aliases !== undefined) {
+    if (!Array.isArray(command.aliases)) issues.push({ path: `${where} > aliases`, message: "must be an array of names" });
+    else {
+      if (command.aliases.length > MAX_ALIASES) issues.push({ path: `${where} > aliases`, message: `has ${command.aliases.length} aliases; the limit is ${MAX_ALIASES}` });
+      const seen = new Set<string>([command.name]);
+      for (const alias of command.aliases) {
+        if (typeof alias !== "string" || !COMMAND_NAME.test(alias)) issues.push({ path: `${where} > aliases`, message: "each alias must be 1-32 lowercase letters, digits, - or _" });
+        else if (seen.has(alias)) issues.push({ path: `${where} > aliases`, message: `alias "${alias}" is the command name or listed twice` });
+        else seen.add(alias);
+      }
+    }
+  }
+  checkGates(issues, where, command);
+}
+
 function checkContextMenu(issues: Issue[], path: string, menu: ContextMenuDefinition): void {
   const where = `${path} > contextMenu ${String(menu.name)}`;
   if (typeof menu.name !== "string" || menu.name.trim().length < 1 || menu.name.length > 32) {
@@ -142,6 +167,17 @@ export function validatePlugin(plugin: unknown): Issue[] {
     commandNames.add(command.name);
   }
 
+  const messageNames = new Set<string>();
+  for (const command of def.messageCommands ?? []) {
+    checkMessageCommand(issues, path, command);
+    const names: readonly string[] = [command.name, ...(Array.isArray(command.aliases) ? (command.aliases as readonly string[]) : [])];
+    for (const name of names) {
+      if (typeof name !== "string") continue;
+      if (messageNames.has(name)) issues.push({ path: `${path} > messageCommand ${String(command.name)}`, message: `message command name or alias "${name}" is used twice` });
+      else messageNames.add(name);
+    }
+  }
+
   const menuKeys = new Set<string>();
   for (const menu of def.contextMenus ?? []) {
     checkContextMenu(issues, path, menu);
@@ -180,6 +216,7 @@ export function validateRegistry(plugins: readonly Plugin[], reservedCommands: r
   const issues: Issue[] = [];
   const pluginAt = new Map<string, number>();
   const commandOwners = new Map<string, string>();
+  const messageOwners = new Map<string, string>();
   const menuOwners = new Map<string, string>();
   const reserved = new Set(reservedCommands);
   for (const [index, plugin] of plugins.entries()) {
@@ -195,6 +232,15 @@ export function validateRegistry(plugins: readonly Plugin[], reservedCommands: r
       if (owner) issues.push({ path: where, message: `/${command.name} is defined by both plugin ${owner} and plugin ${plugin.name}` });
       else commandOwners.set(command.name, plugin.name);
       if (reserved.has(command.name)) issues.push({ path: where, message: `/${command.name} is defined by plugin ${plugin.name} and by the host bot (reservedCommands)` });
+    }
+    for (const command of plugin.definition.messageCommands ?? []) {
+      const where = `plugin ${plugin.name} > messageCommand ${command.name}`;
+      const names = [command.name, ...(command.aliases ?? [])];
+      for (const name of names) {
+        const owner = messageOwners.get(name);
+        if (owner) issues.push({ path: where, message: `message command name or alias "${name}" is defined by both plugin ${owner} and plugin ${plugin.name}` });
+        else messageOwners.set(name, plugin.name);
+      }
     }
     for (const menu of plugin.definition.contextMenus ?? []) {
       const where = `plugin ${plugin.name} > contextMenu ${menu.name}`;

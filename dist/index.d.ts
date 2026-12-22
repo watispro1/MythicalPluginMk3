@@ -14,7 +14,8 @@ export { CooldownTracker, cooldownKey, normalizeCooldown, type Cooldown, type Co
 export { encodeCustomId, parseCustomId, CUSTOM_ID_MAX, type ParsedCustomId } from "./customId";
 export { safeReply, type Repliable } from "./reply";
 export { validatePlugin, validateRegistry } from "./validate";
-export { PluginRegistry, type ContextMenuEntry, type RegistryOptions, type ResolvedCommand } from "./registry";
+export { PluginRegistry, type ContextMenuEntry, type MessageCommandEntry, type RegistryOptions, type ResolvedCommand, type ResolvedMessageCommand } from "./registry";
+export { parseMessageArgs, type ParsedMessageArgs } from "./messageArgs";
 export { orderPlugins, parseDependency, type DependencySpec, type PluginOrder } from "./dependencies";
 export { parseVersion, compareVersions, satisfies, isValidRange, type SemVer } from "./semver";
 export { createScopedLogger } from "./logger";
@@ -37,4 +38,4 @@ export { shardInfo, isPrimaryShard, type ShardStatus } from "./sharding";
 export { DEFAULT_MESSAGES, type ConfigOverrideHook, type ConfigOverrideInput, type FrameworkOptions, type Messages, type Middleware, type MiddlewareContext, type MiddlewareKind, } from "./runtime/options";
 export { PLUGINS_STORE_KEY, pluginSwitchSchema, type PluginSwitches } from "./runtime/pluginState";
 export { APP_NAME, defineApp, isAppDefinition, type AppDefinition } from "./app";
-export { definePlugin, defineCommand, defineComponent, defineContextMenu, defineEvents, isPlugin, isCommandDefinition, isComponentDefinition, isContextMenuDefinition, isEventsDefinition, type Branding, type CommandContext, type CommandDefinition, type ConfigChange, type ComponentContext, type ComponentDefinition, type ComponentInteraction, type ContextMenuContext, type ContextMenuDefinition, type ContextMenuKind, type EventContext, type FrameworkLogger, type LifecycleContext, type Meta, type Plugin, type PluginDefinition, type PluginErrorInfo, type PluginEvents, type PremiumAccess, type PremiumHooks, type SubcommandDefinition, type SubcommandGroupDefinition, } from "./types";
+export { definePlugin, defineCommand, defineComponent, defineContextMenu, defineMessageCommand, defineEvents, isPlugin, isCommandDefinition, isComponentDefinition, isContextMenuDefinition, isMessageCommandDefinition, isEventsDefinition, type Branding, type CommandContext, type CommandDefinition, type ConfigChange, type ComponentContext, type ComponentDefinition, type ComponentInteraction, type ContextMenuContext, type ContextMenuDefinition, type ContextMenuKind, type EventContext, type FrameworkLogger, type LifecycleContext, type MessageCommandContext, type MessageCommandDefinition, type Meta, type Plugin, type PluginDefinition, type PluginErrorInfo, type PluginEvents, type PremiumAccess, type PremiumHooks, type SubcommandDefinition, type SubcommandGroupDefinition, } from "./types";

@@ -7,6 +7,7 @@ import {
   type ChatInputCommandInteraction,
   type Client,
   type ContextMenuCommandInteraction,
+  type Message,
   type ModalSubmitInteraction,
   type StringSelectMenuInteraction,
 } from "discord.js";
@@ -24,7 +25,7 @@ export const TEST_IDS = Object.freeze({
 
 /** One answer the code under test gave an interaction. */
 export interface RecordedReply {
-  readonly kind: "reply" | "followUp" | "editReply" | "deferReply" | "deferUpdate" | "update" | "showModal" | "respond";
+  readonly kind: "reply" | "followUp" | "editReply" | "deferReply" | "deferUpdate" | "update" | "showModal" | "respond" | "send";
   /** The text content, or null (deferrals, embeds only, modals). */
   readonly content: string | null;
   readonly ephemeral: boolean;
@@ -208,6 +209,54 @@ export function mockAutocomplete(commandName: string, focused: string, o: MockIn
       return Promise.resolve();
     },
   }) as unknown as MockAutocompleteInteraction;
+}
+
+export type MockMessage = Message & MockState & {
+  readonly content: string;
+  readonly author: { readonly id: string; readonly username: string; readonly bot: boolean };
+  readonly channel: { readonly id: string; send(payload: unknown): Promise<unknown> };
+};
+
+/** A text message from a member. `reply()` answers it and channel sends are recorded too. */
+export function mockMessage(content: string, o: MockInteractionOptions = {}): MockMessage {
+  const guildId = o.guildId === undefined ? TEST_IDS.guild : o.guildId;
+  const channelId = o.channelId === undefined ? TEST_IDS.channel : o.channelId;
+  const state: MockState & Record<string, unknown> = {
+    replies: [] as RecordedReply[],
+    replied: false,
+    deferred: false,
+    ephemeral: null,
+    id: "700000000000000007",
+    content,
+    author: { id: o.userId ?? TEST_IDS.user, username: "tester", bot: false },
+    guildId,
+    channelId,
+    member:
+      guildId === null
+        ? null
+        : { permissions: { bitfield: o.permissions ?? 0n }, roles: [...(o.roleIds ?? [])] },
+    guild:
+      guildId === null
+        ? null
+        : {
+            id: guildId,
+            ownerId: o.guildOwnerId ?? "999999999999999999",
+            members: { me: o.appPermissions !== undefined ? { permissions: { bitfield: o.appPermissions } } : null },
+          },
+  };
+  const record = (kind: RecordedReply["kind"], payload: unknown, after?: () => void): Promise<unknown> => {
+    if (o.failReplies) return Promise.reject(new Error("Missing Access"));
+    state.replies.push({ kind, content: contentOf(payload), ephemeral: false, payload });
+    after?.();
+    return Promise.resolve({ id: "800000000000000008" });
+  };
+  const channel = { id: channelId, send: (payload: unknown) => record("send", payload) };
+  Object.assign(state, {
+    channel,
+    inGuild: () => guildId !== null,
+    reply: (payload: unknown) => record("reply", payload, () => { state.replied = true; }),
+  });
+  return state as unknown as MockMessage;
 }
 
 /** A stand-in for a discord.js Client: an EventEmitter with a bot user. */

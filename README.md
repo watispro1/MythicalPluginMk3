@@ -13,8 +13,8 @@
 [changelog](https://watispro1.github.io/MythicalPluginMk3/changelog.html))
 
 A small framework for [discord.js](https://discord.js.org) v14 bots. Write
-standalone commands, buttons, context menus and events, or group features into
-typed plugins. It sits on top of discord.js and does not replace it: handlers
+standalone slash or text (prefix) commands, buttons, context menus and events,
+or group features into typed plugins. It sits on top of discord.js and does not replace it: handlers
 get the real discord.js interaction, and everything Discord offers stays
 available.
 
@@ -28,10 +28,14 @@ What it gives a bot:
   (`defineEventKey` / `ctx.emitEvent` / `ctx.onEvent`), and are started and
   stopped in dependency order.
 - **Standalone commands and handlers** without a plugin: pass `commands`,
-  `contextMenus`, `components`, `events` and a typed `config` in the `app`
-  option of `createFramework`, using `defineCommand`, `defineContextMenu`,
-  `defineComponent` and `defineEvents`. The app gets the same gates, cooldowns,
-  customIds, config and checks as a plugin.
+  `messageCommands`, `contextMenus`, `components`, `events` and a typed
+  `config` in the `app` option of `createFramework`, using `defineCommand`,
+  `defineMessageCommand`, `defineContextMenu`, `defineComponent` and
+  `defineEvents`. The app gets the same gates, cooldowns, customIds, config and
+  checks as a plugin.
+- **Text (prefix) commands** on plugins or the app, with aliases and argument
+  parsing. They share the gates, cooldowns, permission levels, middleware and
+  config of slash commands.
 - **Hot reload:** swap, add or remove a plugin while the bot runs. Listeners,
   timers and cleanups a plugin registers through its context are released by
   themselves when it unloads.
@@ -299,6 +303,54 @@ and `EventContext` types as handlers in a plugin, including `ctx.config`
 it; the name cannot match a plugin in the same framework. `defineApp({ ... })`
 groups the same fields in one object, which `mythical validate` recognises.
 `plugins` is optional, so a bot with only an app needs no plugin at all.
+
+## Text (prefix) commands
+
+Plugins and the app can define text commands with `defineMessageCommand`.
+They use the same gates, cooldowns, permission levels, middleware and
+per-guild config as slash commands:
+
+```ts
+import { defineMessageCommand, definePlugin } from "mythicalpluginmk3";
+
+const ban = defineMessageCommand({
+  name: "ban",
+  aliases: ["b"], // !ban or !b, in any case
+  description: "Remove a member",
+  usage: "<member> [reason]",
+  level: "moderator",
+  guildOnly: true,
+  botPermissions: ["BanMembers"],
+  cooldown: { ms: 5000, scope: "user" },
+  async run(ctx) {
+    const [member, ...reason] = ctx.args;
+    await ctx.replyPrivately(`${member}: ${reason.join(" ") || "no reason"}`);
+  },
+});
+
+const moderation = definePlugin({ name: "moderation", messageCommands: [ban] });
+```
+
+Set the prefix with `prefix: "!"` (the default) or a list such as
+`prefix: ["!", "?"]`; the longest match wins. `ctx` has `message`,
+`commandName` (the real name), `matchedName` (what was typed), `prefix`,
+`args` (split on whitespace; quotes keep spaces) and `rawArgs` (the trimmed
+text after the name). `parseMessageArgs` is exported for the same reader
+outside a handler. `ctx.replyPrivately(content)` replies without pinging;
+text channels have no private messages, so it is a normal channel reply.
+
+`framework.attach(client, { messages: true })` adds the `messageCreate`
+listener. A bot with its own router calls `handleMessage(message)` or
+`runMessage(message)` (which skips the error reply). In tests,
+`await h.message("!ban Ada spam")` runs a message command.
+
+Level overrides use the key `"message <name>"` (for example `"message ban"`),
+or `"message"` for every text command in a guild. Plugin switches, Premium,
+`botPermissions`, cooldowns and config work as they do for slash commands.
+Middleware gets `kind: "messageCommand"`, `ctx.message`, and no
+`ctx.interaction`.
+
+See [docs/message-commands.md](./docs/message-commands.md) for the full guide.
 
 ## Dependencies, switches and config hooks
 
@@ -569,14 +621,15 @@ to its own routes.
 
 ## Using it inside an existing bot
 
-`attach(client)` without `interactions: true` only attaches plugin events. A bot
-with its own interaction handler calls:
+`attach(client)` without `interactions: true` or `messages: true` only attaches
+plugin events. A bot with its own handler calls:
 
-- `runCommand(interaction)` / `runComponent(interaction)`: return `false` when
-  the framework doesn't own the command or id, and rethrow handler errors so
-  the bot's own error reporting sees them.
-- `handleCommand` / `handleComponent`: the same, but the framework answers
-  errors itself with an error id (`messages.failed`) and calls `onError`.
+- `runCommand(interaction)` / `runComponent(interaction)` / `runMessage(message)`:
+  return `false` when the framework doesn't own the command, id or prefix, and
+  rethrow handler errors so the bot's own error reporting sees them.
+- `handleCommand` / `handleComponent` / `handleMessage`: the same, but the
+  framework answers errors itself with an error id (`messages.failed`) and
+  calls `onError`.
 - `commandBuilder(name)` / `commandPayloads()`: the slash-command data, for a
   bot that registers commands itself.
 - `declaredLevel(name)` / `levelFromPermissions(bits)`: for a help page that
@@ -634,12 +687,14 @@ sees it before a server changes it in its integration settings.
 | `createConcurrencyLimiter(n)` | At most `n` calls at once; `active`, `pending`, `max`. |
 | `createTokenBucket({ capacity, refillPerSecond })` | `take(n)`, `available()` and `msUntil(n)`, the wait before `n` tokens are there. |
 | `filterChoices`, `memberChoices`, `roleChoices`, `channelChoices` | Autocomplete lists within Discord's 25 choices and 100 characters. `truncateText` never cuts an emoji in half. |
+| `parseMessageArgs(text)` | Splits text command arguments on whitespace; quotes keep spaces and backslash escapes a quote or backslash inside quotes. |
 | `migrateConfig` | Upgrades stored config step by step; leaves config from a newer version alone. |
 | `configJsonSchema(schema)` | A JSON Schema (draft 2020-12) for a config schema: field types, limits, choices and defaults, for editors and admin tools. |
 | `shardInfo`, `isPrimaryShard` | Run once-per-bot work on one shard only. |
 | `framework.diagnostics()` | Plugins (all, enabled, disabled) and each one's status, command and component counts, config cache size, active cooldowns and recent lifecycle failures. |
 | `framework.health()`, `formatHealth()` | Per-plugin status, listeners, timers, running handlers and errors, and an overall `ok`. |
 | `framework.commandsByCategory()` | Commands grouped by `meta.category`, for help pages. |
+| `framework.registry.allMessageCommands()` | Every text command with its plugin and definition. |
 
 Invalid inputs fail early: a NaN delay, interval, limit or token count throws
 a `TypeError` instead of firing at once or blocking forever. Error ids from
