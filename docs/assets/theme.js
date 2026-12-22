@@ -12,7 +12,7 @@
     try {
       var v = localStorage.getItem(KEY);
       return v === "light" || v === "dark" ? v : null;
-    } catch (_) {
+    } catch {
       return null;
     }
   }
@@ -38,7 +38,7 @@
       try {
         if (nextStored) localStorage.setItem(KEY, nextStored);
         else localStorage.removeItem(KEY);
-      } catch (_) {
+      } catch {
         // Storage may be blocked; still apply for this session.
       }
       document.documentElement.classList.add("theme-anim");

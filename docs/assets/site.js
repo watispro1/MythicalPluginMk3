@@ -39,7 +39,7 @@
   }
 
   /* ---------- Dialog light-dismiss fallback (Safari / older browsers) ---------- */
-  if (typeof HTMLDialogElement !== "undefined" && !("closedBy" in HTMLDialogElement.prototype)) {
+  if (typeof window.HTMLDialogElement !== "undefined" && !("closedBy" in window.HTMLDialogElement.prototype)) {
     var outside = function (e, dialog) {
       var r = dialog.getBoundingClientRect();
       return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
@@ -215,7 +215,7 @@
     var raw = el.textContent;
     var tokens = [];
     var hold = function (cls, text) {
-      var id = "\u0000" + tokens.length + "\u0000";
+      var id = "@@MPM3TOK_" + tokens.length + "@@";
       tokens.push('<span class="' + cls + '">' + escHtml(text) + "</span>");
       return id;
     };
@@ -226,7 +226,7 @@
     out = escHtml(out)
       .replace(KW, '<span class="tok-kw">$1</span>')
       .replace(/\b(\d+(?:_\d+)*(?:\.\d+)?n?)\b/g, '<span class="tok-num">$1</span>')
-      .replace(/\u0000(\d+)\u0000/g, function (_, i) { return tokens[Number(i)]; });
+      .replace(/@@MPM3TOK_(\d+)@@/g, function (_, i) { return tokens[Number(i)]; });
     el.innerHTML = out;
   });
 
@@ -303,7 +303,7 @@
           linkMap.set(href.slice(1), list);
         }
       });
-      var io = new IntersectionObserver(function (entries) {
+      var io = new window.IntersectionObserver(function (entries) {
         entries.forEach(function (entry) {
           if (!entry.isIntersecting) return;
           var id = entry.target.id || (entry.target.closest("[id]") && entry.target.closest("[id]").id);
