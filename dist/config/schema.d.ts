@@ -11,9 +11,13 @@ export type ParseResult<T> = {
     readonly ok: false;
     readonly error: string;
 };
+/** A JSON Schema draft 2020-12 fragment. */
+export type JsonSchema = Readonly<Record<string, unknown>>;
 export interface Field<T> {
     readonly kind: string;
     readonly default: T;
+    /** JSON Schema constraints for this field, without its default. */
+    readonly json: JsonSchema;
     parse(value: unknown): ParseResult<T>;
 }
 export type ConfigSchema = Readonly<Record<string, Field<unknown>>>;

@@ -7,9 +7,14 @@
 
 export type ParseResult<T> = { readonly ok: true; readonly value: T } | { readonly ok: false; readonly error: string };
 
+/** A JSON Schema draft 2020-12 fragment. */
+export type JsonSchema = Readonly<Record<string, unknown>>;
+
 export interface Field<T> {
   readonly kind: string;
   readonly default: T;
+  /** JSON Schema constraints for this field, without its default. */
+  readonly json: JsonSchema;
   parse(value: unknown): ParseResult<T>;
 }
 
@@ -32,9 +37,15 @@ function stateless(pattern: RegExp | undefined): RegExp | undefined {
 
 function checkLimits(kind: string, min: number | undefined, max: number | undefined): void {
   for (const [name, value] of [["min", min], ["max", max]] as const) {
-    if (value !== undefined && (typeof value !== "number" || Number.isNaN(value))) throw new TypeError(`${kind} field: ${name} must be a number`);
+    if (value !== undefined && (typeof value !== "number" || !Number.isFinite(value))) throw new TypeError(`${kind} field: ${name} must be a number`);
   }
   if (min !== undefined && max !== undefined && min > max) throw new TypeError(`${kind} field: min (${min}) is greater than max (${max})`);
+}
+
+/** Lengths and entry limits must be whole numbers of zero or more, so they map to valid JSON Schema too. */
+function checkCount(kind: string, name: string, value: number | undefined): void {
+  if (value === undefined) return;
+  if (typeof value !== "number" || !Number.isInteger(value) || value < 0) throw new TypeError(`${kind} field: ${name} must be a whole number of 0 or more`);
 }
 
 function ok<T>(value: T): ParseResult<T> {
@@ -54,12 +65,12 @@ function deepFreeze<T>(value: T): T {
   return Object.freeze(value);
 }
 
-function make<T>(kind: string, def: T, parse: (value: unknown) => ParseResult<T>): Field<T> {
+function make<T>(kind: string, def: T, parse: (value: unknown) => ParseResult<T>, json: JsonSchema = {}): Field<T> {
   const checked = parse(def);
   if (!checked.ok) throw new TypeError(`Default for ${kind} field is invalid: ${checked.error}`);
   // A frozen copy of plain data, so neither the caller nor a handler can change the default every guild shares.
   const plain = Array.isArray(def) || (typeof def === "object" && def !== null && Object.getPrototypeOf(def) === Object.prototype);
-  const field: Field<T> = { kind, default: plain ? deepFreeze(structuredClone(def)) : def, parse };
+  const field: Field<T> = { kind, default: plain ? deepFreeze(structuredClone(def)) : def, json: deepFreeze(json), parse };
   return Object.freeze(field);
 }
 
@@ -82,35 +93,49 @@ export interface RecordRules {
 }
 
 function boolean(def: boolean): Field<boolean> {
-  return make("boolean", def, (v) => (typeof v === "boolean" ? ok(v) : fail("expected true or false")));
+  return make("boolean", def, (v) => (typeof v === "boolean" ? ok(v) : fail("expected true or false")), { type: "boolean" });
 }
 
 function number(def: number, rules: NumberRules = {}): Field<number> {
   checkLimits("number", rules.min, rules.max);
+  const json: Record<string, unknown> = { type: rules.integer ? "integer" : "number" };
+  if (rules.min !== undefined) json["minimum"] = rules.min;
+  if (rules.max !== undefined) json["maximum"] = rules.max;
   return make("number", def, (v) => {
     if (typeof v !== "number" || !Number.isFinite(v)) return fail("expected a number");
     if (rules.integer && !Number.isInteger(v)) return fail("expected a whole number");
     if (rules.min !== undefined && v < rules.min) return fail(`must be at least ${rules.min}`);
     if (rules.max !== undefined && v > rules.max) return fail(`must be at most ${rules.max}`);
     return ok(v);
-  });
+  }, json);
 }
 
 function string(def: string, rules: StringRules = {}): Field<string> {
-  checkLimits("string", rules.minLength, rules.maxLength);
+  checkCount("string", "minLength", rules.minLength);
+  checkCount("string", "maxLength", rules.maxLength);
+  if (rules.minLength !== undefined && rules.maxLength !== undefined && rules.minLength > rules.maxLength) {
+    throw new TypeError(`string field: minLength (${rules.minLength}) is greater than maxLength (${rules.maxLength})`);
+  }
   const pattern = stateless(rules.pattern);
+  const json: Record<string, unknown> = { type: "string" };
+  if (rules.minLength !== undefined) json["minLength"] = rules.minLength;
+  if (rules.maxLength !== undefined) json["maxLength"] = rules.maxLength;
+  if (pattern) json["pattern"] = pattern.source;
   return make("string", def, (v) => {
     if (typeof v !== "string") return fail("expected text");
     if (rules.minLength !== undefined && v.length < rules.minLength) return fail(`must be at least ${rules.minLength} characters`);
     if (rules.maxLength !== undefined && v.length > rules.maxLength) return fail(`must be at most ${rules.maxLength} characters`);
     if (pattern && !pattern.test(v)) return fail("has the wrong format");
     return ok(v);
-  });
+  }, json);
 }
 
 function choice<const C extends readonly [string, ...string[]]>(choices: C, def: C[number]): Field<C[number]> {
-  return make("choice", def, (v) =>
-    typeof v === "string" && (choices as readonly string[]).includes(v) ? ok(v as C[number]) : fail(`must be one of: ${choices.join(", ")}`),
+  return make(
+    "choice",
+    def,
+    (v) => (typeof v === "string" && (choices as readonly string[]).includes(v) ? ok(v as C[number]) : fail(`must be one of: ${choices.join(", ")}`)),
+    { type: "string", enum: [...choices] },
   );
 }
 
@@ -119,10 +144,13 @@ function snowflake(def: string | null = null): Field<string | null> {
   return make("snowflake", def, (v) => {
     if (v === null) return ok(null);
     return typeof v === "string" && SNOWFLAKE.test(v) ? ok(v) : fail("expected a Discord ID or null");
-  });
+  }, { type: ["string", "null"], pattern: SNOWFLAKE.source });
 }
 
 function list<T>(item: Field<T>, def: readonly T[] = [], rules: { readonly max?: number } = {}): Field<readonly T[]> {
+  checkCount("list", "max", rules.max);
+  const json: Record<string, unknown> = { type: "array", items: item.json };
+  if (rules.max !== undefined) json["maxItems"] = rules.max;
   return make("list", def, (v) => {
     if (!Array.isArray(v)) return fail("expected a list");
     if (rules.max !== undefined && v.length > rules.max) return fail(`may hold at most ${rules.max} entries`);
@@ -133,12 +161,24 @@ function list<T>(item: Field<T>, def: readonly T[] = [], rules: { readonly max?:
       out.push(parsed.value);
     }
     return ok(Object.freeze(out));
-  });
+  }, json);
+}
+
+/** The inner field's JSON Schema with null allowed: in `type`, and in `enum` when there is one. */
+function nullableJson(inner: JsonSchema): JsonSchema {
+  if (Object.keys(inner).length === 0) return inner;
+  const out: Record<string, unknown> = { ...inner };
+  const type = inner["type"];
+  if (typeof type === "string") out["type"] = type === "null" ? "null" : [type, "null"];
+  else if (Array.isArray(type) && !(type as readonly unknown[]).includes("null")) out["type"] = [...(type as readonly unknown[]), "null"];
+  const choices = inner["enum"];
+  if (Array.isArray(choices) && !(choices as readonly unknown[]).includes(null)) out["enum"] = [...(choices as readonly unknown[]), null];
+  return out;
 }
 
 /** `inner`, or null when unset: an optional channel name, an optional limit. Defaults to null. */
 function nullable<T>(inner: Field<T>, def: T | null = null): Field<T | null> {
-  return make(`nullable ${inner.kind}`, def, (v) => (v === null ? ok(null) : inner.parse(v)));
+  return make(`nullable ${inner.kind}`, def, (v) => (v === null ? ok(null) : inner.parse(v)), nullableJson(inner.json));
 }
 
 /** True for keys that would be unsafe as Mongo field names. */
@@ -147,7 +187,15 @@ export function isUnsafeKey(key: string): boolean {
 }
 
 function record<T>(value: Field<T>, def: Readonly<Record<string, T>> = {}, rules: RecordRules = {}): Field<Readonly<Record<string, T>>> {
+  checkCount("record", "maxEntries", rules.maxEntries);
   const keyPattern = stateless(rules.keyPattern);
+  const keySchema: Record<string, unknown> = {
+    minLength: 1,
+    not: { anyOf: [{ pattern: "^\\$" }, { pattern: "\\." }, { enum: ["__proto__", "constructor", "prototype"] }] },
+  };
+  if (keyPattern) keySchema["pattern"] = keyPattern.source;
+  const json: Record<string, unknown> = { type: "object", additionalProperties: value.json, propertyNames: keySchema };
+  if (rules.maxEntries !== undefined) json["maxProperties"] = rules.maxEntries;
   return make("record", def, (v) => {
     if (typeof v !== "object" || v === null || Array.isArray(v)) return fail("expected an object");
     const entries = Object.entries(v as Record<string, unknown>);
@@ -161,7 +209,7 @@ function record<T>(value: Field<T>, def: Readonly<Record<string, T>> = {}, rules
       out[key] = parsed.value;
     }
     return ok(Object.freeze(out));
-  });
+  }, json);
 }
 
 /**

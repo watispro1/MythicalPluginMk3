@@ -3,8 +3,8 @@
 Back to the [README](../README.md).
 
 The package ships a zero-dependency command line tool, `mythical`. It
-scaffolds a TypeScript bot, adds a plugin, and checks plugin definitions
-without starting a Discord client.
+scaffolds a TypeScript bot, adds a plugin or standalone handler, and checks
+definitions without starting a Discord client.
 
 ```bash
 npx mythical init my-bot
@@ -29,6 +29,7 @@ tsconfig.json    strict TypeScript, output in dist/
 .env.example     DISCORD_TOKEN, OWNER_ID, DEV_GUILD_ID
 .gitignore       node_modules/, dist/, .env
 src/index.ts     client start-up, framework attach, command registration, shutdown
+src/commands/ping.ts    a standalone /ping command wired into createFramework({ app })
 src/plugins/example.ts
 ```
 
@@ -39,6 +40,8 @@ src/plugins/example.ts
   folder are kept.
 - The generated `package.json` depends on the same framework version as the
   CLI that created it.
+- The generated `tsconfig.json` sets `allowJs` and `checkJs`, so JavaScript
+  plugins in `src/` are type-checked by `npm run build` too.
 
 ## `mythical create-plugin <name>`
 
@@ -50,6 +53,9 @@ npx mythical create-plugin economy --dir src/plugins --test
 
 - Default output is TypeScript (`economy.ts`). Use `--esm` for `.mjs` or
   `--cjs` (or `--js`) for CommonJS `.js`.
+- Generated JavaScript plugins include JSDoc types (`Plugin` and
+  `CommandContext` from `mythicalpluginmk3`), so editors give autocomplete
+  and type errors wherever `allowJs` and `checkJs` are on.
 - `--test` also writes a `node:test` file that runs the command through
   `createTestHarness`. Run it with `node --test` (for example
   `node --test src/plugins/economy.test.ts` on Node 22.18 or newer). The test
@@ -61,11 +67,38 @@ npx mythical create-plugin economy --dir src/plugins --test
 - Existing files are never overwritten; the command fails and names the file.
 - Use `--dir <folder>` to write somewhere else.
 
+## `mythical create-command`, `create-component`, `create-context-menu` and `create-event`
+
+Write standalone handlers for the framework's `app` option, with no plugin file:
+
+```bash
+npx mythical create-command ping --test
+npx mythical create-component confirm
+npx mythical create-context-menu inspect-user --esm
+npx mythical create-event guildMemberAdd --cjs
+```
+
+- Default folders: `src/commands`, `src/components`, `src/context-menus` and
+  `src/events`. Use `--dir <folder>` to write somewhere else.
+- Default output is TypeScript. Use `--esm` for `.mjs` or `--cjs` (or `--js`)
+  for CommonJS `.js`. Generated JavaScript files carry JSDoc types
+  (`CommandDefinition`, `CommandContext`, `ComponentDefinition`, ...).
+- `--test` also writes a `node:test` file that runs the handler through
+  `createTestHarness({ app: { ... } })`.
+- Names follow the framework's rules: commands use 1-32 lowercase letters,
+  digits, `-` or `_`; components use lowercase letters, digits or `-`;
+  context menus use 1-32 characters (shown title-cased); events use a
+  discord.js client event name such as `guildMemberAdd`.
+- Existing files are never overwritten; the command fails and names the file.
+
+Add the generated export to the `app` option of `createFramework`, for example
+`app: { commands: [pingCommand] }`.
+
 ## `mythical validate [files...]`
 
-Checks plugin definitions with `validatePlugin` and `validateRegistry`, without
-a Discord client, login or network. It reports every problem in one run and
-exits with code 1 when anything is wrong:
+Checks plugin and standalone handler definitions with `validatePlugin` and
+`validateRegistry`, without a Discord client, login or network. It reports
+every problem in one run and exits with code 1 when anything is wrong:
 
 ```bash
 npx mythical validate
@@ -75,23 +108,30 @@ npx mythical validate --config mythical.config.ts
 
 With no files, it looks in the current folder for `mythical.config.ts`,
 `mythical.config.js`, `mythical.config.mjs` or `mythical.config.cjs` (first one
-found). Two module shapes work:
+found). Three module shapes work:
 
 ```ts
-// mythical.config.ts: a config object with plugins and optional reserved names
+// mythical.config.ts: plugins plus optional reserved names and standalone handlers
+import { defineCommand } from "mythicalpluginmk3";
 import { greetPlugin } from "./src/plugins/greet";
 import { shopPlugin } from "./src/plugins/shop";
 
 export const plugins = [greetPlugin, shopPlugin];
 export const reservedCommands = ["help"];
+export const commands = [defineCommand({ name: "ping", description: "Pong", async run(ctx) { await ctx.replyPrivately("pong"); } })];
 ```
 
-or a module that exports plugins directly (named exports, a default export, or
-an array of plugins):
+A config module can also export `app` (from `defineApp`), `components`,
+`contextMenus` and `events`; standalone exports are collected into the app and
+checked next to the plugins. Or a module can export plugins and handlers
+directly (named exports, a default export, or an array of plugins):
 
 ```ts
 // src/plugins/greet.ts
 export const greetPlugin = definePlugin({ /* ... */ });
+
+// src/commands/ping.ts (from mythical create-command): checked as the app
+export const pingCommand = defineCommand({ /* ... */ });
 ```
 
 The checker catches everything the framework checks at startup: bad names and

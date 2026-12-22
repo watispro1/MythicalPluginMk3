@@ -6,6 +6,7 @@ import type { PluginRegistry } from "../registry.mjs";
 import { type EventKey, type PluginEventHandler } from "../events.mjs";
 import { type ServiceKey } from "../services.mjs";
 import { ConfigService } from "../storage/configService.mjs";
+import type { ConfigSchema } from "../config/schema.mjs";
 import type { ComponentInteraction, ContextMenuKind, FrameworkLogger } from "../types.mjs";
 import type { GateRuntime } from "./gates.mjs";
 import { type HotSwapResult, type PluginStatus } from "./host.mjs";
@@ -13,7 +14,7 @@ import { type FrameworkHealth } from "./health.mjs";
 import { type FrameworkMetrics } from "./metrics.mjs";
 import { type FrameworkOptions, type ResolvedOptions } from "./options.mjs";
 import { type GuildDataExport } from "./guildData.mjs";
-/** One running instance: the plugins, their config, and the dispatch for commands, components and events. */
+/** One running instance: the app's standalone handlers, the plugins, their config, and the dispatch for commands, components and events. */
 export declare class Framework implements GateRuntime {
     readonly options: ResolvedOptions;
     readonly config: ConfigService;
@@ -120,4 +121,4 @@ export declare class Framework implements GateRuntime {
     private saveConfig;
     private mustGet;
 }
-export declare function createFramework(options: FrameworkOptions): Framework;
+export declare function createFramework<S extends ConfigSchema = ConfigSchema>(options: FrameworkOptions<S>): Framework;

@@ -9,6 +9,15 @@ import { basename, dirname, join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { FRAMEWORK_VERSION } from "./meta";
 import { pluginFileName, pluginTestFileName, generatePluginSource, generatePluginTestSource, type PluginTemplateLanguage, type GeneratedFile } from "./pluginTemplate";
+import {
+  generateHandlerSource,
+  generateHandlerTestSource,
+  handlerFileName,
+  handlerTestFileName,
+  type HandlerKind,
+  type HandlerTemplateLanguage,
+  type HandlerTemplateOptions,
+} from "./handlerTemplate";
 import { botScaffold, packageNameFrom } from "./cli/templates";
 import { formatValidateResult, validatePlugins } from "./cli/validate";
 
@@ -23,7 +32,13 @@ Commands:
       --esm                  Write an ES module (.mjs)
       --cjs, --js            Write a CommonJS module (.js)
       --test                 Also write a node:test file
-  validate [files...]        Check plugin definitions without starting a client
+  create-command <name>      Create a standalone slash command file
+  create-component <name>    Create a standalone button/menu handler file
+  create-context-menu <name> Create a standalone context menu command file
+  create-event <name>        Create a standalone client event handler file
+      --dir <folder>         Where to write it (default: src/commands, src/components, ...)
+      --esm, --cjs, --js, --test
+  validate [files...]        Check plugin, command and handler definitions without a client
       --config <file>        Config or plugin file (default: mythical.config.ts/.js/.mjs/.cjs)
 
   --help, -h                 Show this help
@@ -96,6 +111,38 @@ function runCreatePlugin(positionals: readonly string[], values: Record<string, 
   return 0;
 }
 
+const HANDLER_DIRS: Record<HandlerKind, string> = {
+  command: join("src", "commands"),
+  component: join("src", "components"),
+  "context-menu": join("src", "context-menus"),
+  event: join("src", "events"),
+};
+
+function runCreateHandler(kind: HandlerKind, positionals: readonly string[], values: Record<string, unknown>, io: CliIo): number {
+  if (values["force"] || values["name"]) throw new CliError(`create-${kind} does not take --force or --name`);
+  const name = positionals[0];
+  if (!name) throw new CliError(`create-${kind} needs a name`);
+  const esm = values["esm"] === true;
+  const cjs = values["cjs"] === true || values["js"] === true;
+  if (esm && cjs) throw new CliError("choose either --esm or --cjs, not both");
+  const language: HandlerTemplateLanguage = esm ? "esm" : cjs ? "cjs" : "ts";
+  const dir = resolve(io.cwd, typeof values["dir"] === "string" ? values["dir"] : HANDLER_DIRS[kind]);
+  const options: HandlerTemplateOptions = { kind, name, language };
+  let source: string;
+  let testSource: string | null = null;
+  try {
+    source = generateHandlerSource(options);
+    if (values["test"] === true) testSource = generateHandlerTestSource(options);
+  } catch (error) {
+    throw new CliError(error instanceof Error ? error.message : String(error));
+  }
+  const files: GeneratedFile[] = [{ path: handlerFileName(options), content: source }];
+  if (testSource !== null) files.push({ path: handlerTestFileName(options), content: testSource });
+  writeFiles(dir, files, false);
+  io.out(`Created ${files.map((f) => join(dir, f.path)).join(" and ")}.\n`);
+  return 0;
+}
+
 async function runValidate(positionals: readonly string[], values: Record<string, unknown>, io: CliIo): Promise<number> {
   if (values["force"] || values["name"] || values["esm"] || values["cjs"] || values["js"] || values["test"] || values["dir"]) {
     throw new CliError("validate only takes plugin files and --config");
@@ -146,6 +193,14 @@ async function run(argv: readonly string[], io: CliIo): Promise<number> {
       return runInit(rest, values, io);
     case "create-plugin":
       return runCreatePlugin(rest, values, io);
+    case "create-command":
+      return runCreateHandler("command", rest, values, io);
+    case "create-component":
+      return runCreateHandler("component", rest, values, io);
+    case "create-context-menu":
+      return runCreateHandler("context-menu", rest, values, io);
+    case "create-event":
+      return runCreateHandler("event", rest, values, io);
     case "validate":
       return runValidate(rest, values, io);
     default:

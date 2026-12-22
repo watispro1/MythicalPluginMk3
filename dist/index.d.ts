@@ -1,6 +1,7 @@
 export { FRAMEWORK_NAME, FRAMEWORK_VERSION } from "./meta";
 export { ERROR_CODES, FrameworkError, DefinitionError, ConfigValidationError, LifecycleError, formatIssues, type FrameworkErrorCode, type Issue } from "./errors";
-export { field, defaultsOf, isUnsafeKey, type ConfigOf, type ConfigSchema, type Field, type NumberRules, type ParseResult, type RecordRules, type StringRules } from "./config/schema";
+export { field, defaultsOf, isUnsafeKey, type ConfigOf, type ConfigSchema, type Field, type JsonSchema, type NumberRules, type ParseResult, type RecordRules, type StringRules } from "./config/schema";
+export { configJsonSchema, JSON_SCHEMA_DIALECT, type ConfigJsonSchema, type ConfigJsonSchemaOptions } from "./config/jsonSchema";
 export { resolveConfig, checkPatch, type ResolvedConfig } from "./config/resolve";
 export { migrateConfig, type ConfigMigration, type MigrateConfigOptions, type MigratedConfigResult } from "./config/migrate";
 export { assertStoreKey, type ConfigStore, type StoredConfig } from "./storage/types";
@@ -35,4 +36,5 @@ export { filterChoices, truncateText, memberChoices, roleChoices, channelChoices
 export { shardInfo, isPrimaryShard, type ShardStatus } from "./sharding";
 export { DEFAULT_MESSAGES, type ConfigOverrideHook, type ConfigOverrideInput, type FrameworkOptions, type Messages, type Middleware, type MiddlewareContext, type MiddlewareKind, } from "./runtime/options";
 export { PLUGINS_STORE_KEY, pluginSwitchSchema, type PluginSwitches } from "./runtime/pluginState";
-export { definePlugin, defineCommand, defineComponent, defineContextMenu, isPlugin, type Branding, type CommandContext, type CommandDefinition, type ConfigChange, type ComponentContext, type ComponentDefinition, type ComponentInteraction, type ContextMenuContext, type ContextMenuDefinition, type ContextMenuKind, type EventContext, type FrameworkLogger, type LifecycleContext, type Meta, type Plugin, type PluginDefinition, type PluginErrorInfo, type PremiumAccess, type PremiumHooks, type SubcommandDefinition, type SubcommandGroupDefinition, } from "./types";
+export { APP_NAME, defineApp, isAppDefinition, type AppDefinition } from "./app";
+export { definePlugin, defineCommand, defineComponent, defineContextMenu, defineEvents, isPlugin, isCommandDefinition, isComponentDefinition, isContextMenuDefinition, isEventsDefinition, type Branding, type CommandContext, type CommandDefinition, type ConfigChange, type ComponentContext, type ComponentDefinition, type ComponentInteraction, type ContextMenuContext, type ContextMenuDefinition, type ContextMenuKind, type EventContext, type FrameworkLogger, type LifecycleContext, type Meta, type Plugin, type PluginDefinition, type PluginErrorInfo, type PluginEvents, type PremiumAccess, type PremiumHooks, type SubcommandDefinition, type SubcommandGroupDefinition, } from "./types";

@@ -31,7 +31,7 @@
   <meta name="twitter:description" content="Build discord.js v14 bots out of typed plugins: per-guild config, permission levels, cooldowns, versioned buttons, a scheduler and diagnostics. On npm as mythicalpluginmk3." />
   <meta name="twitter:image" content="https://watispro1.github.io/MythicalPluginMk3/og.png" />
   <meta name="twitter:image:alt" content="MythicalPluginMk3: a typed plugin framework for discord.js v14" />
-  <script type="application/ld+json">[{"@context":"https://schema.org","@type":"WebSite","name":"MythicalPluginMk3","url":"https://watispro1.github.io/MythicalPluginMk3/","description":"Build discord.js v14 bots out of typed plugins: per-guild config, permission levels, cooldowns, versioned buttons, a scheduler and diagnostics. On npm as mythicalpluginmk3.","potentialAction":{"@type":"SearchAction","target":"https://watispro1.github.io/MythicalPluginMk3/api.html?q={search_term_string}","query-input":"required name=search_term_string"}},{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"MythicalPluginMk3","description":"A plugin framework for discord.js bots: typed plugins with per-guild config, dependencies with version ranges, hot reload, permission levels, cooldowns, versioned component routing and a test harness.","codeRepository":"https://github.com/watispro1/MythicalPluginMk3","programmingLanguage":"TypeScript","runtimePlatform":"Node.js 22+","license":"https://opensource.org/licenses/MIT","version":"0.7.0","url":"https://watispro1.github.io/MythicalPluginMk3/","sameAs":["https://www.npmjs.com/package/mythicalpluginmk3","https://github.com/watispro1/MythicalPluginMk3"],"author":{"@type":"Person","name":"Alteric Turner","url":"https://github.com/watispro1"}}]</script>
+  <script type="application/ld+json">[{"@context":"https://schema.org","@type":"WebSite","name":"MythicalPluginMk3","url":"https://watispro1.github.io/MythicalPluginMk3/","description":"Build discord.js v14 bots out of typed plugins: per-guild config, permission levels, cooldowns, versioned buttons, a scheduler and diagnostics. On npm as mythicalpluginmk3.","potentialAction":{"@type":"SearchAction","target":"https://watispro1.github.io/MythicalPluginMk3/api.html?q={search_term_string}","query-input":"required name=search_term_string"}},{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"MythicalPluginMk3","description":"A plugin framework for discord.js bots: typed plugins with per-guild config, dependencies with version ranges, hot reload, permission levels, cooldowns, versioned component routing and a test harness.","codeRepository":"https://github.com/watispro1/MythicalPluginMk3","programmingLanguage":"TypeScript","runtimePlatform":"Node.js 22+","license":"https://opensource.org/licenses/MIT","version":"0.8.0","url":"https://watispro1.github.io/MythicalPluginMk3/","sameAs":["https://www.npmjs.com/package/mythicalpluginmk3","https://github.com/watispro1/MythicalPluginMk3"],"author":{"@type":"Person","name":"Alteric Turner","url":"https://github.com/watispro1"}}]</script>
   <!-- docs:head:end --></head>
 <body data-page="home">
 <!-- docs:header:start -->
@@ -41,7 +41,7 @@
     <a class="brand" href="./" aria-label="MythicalPluginMk3 home">
       <img src="favicon.svg" alt="" width="28" height="28" />
       <span class="brand-name">MythicalPluginMk3</span>
-      <span class="badge">v0.7.0</span>
+      <span class="badge">v0.8.0</span>
     </a>
     <nav class="mainnav" id="mainnav" aria-label="Main">
       <a href="docs.html" data-nav="docs">Docs</a>
@@ -78,7 +78,7 @@
   <section class="hero" aria-labelledby="hero-title">
     <div class="wrap hero-grid">
       <div>
-        <p class="eyebrow"><span class="pill"><span class="dot" aria-hidden="true"></span><span data-npm="version">v0.6.0</span> on npm</span> discord.js v14 · TypeScript · MIT</p>
+        <p class="eyebrow"><span class="pill"><span class="dot" aria-hidden="true"></span><span data-npm="version"><!-- docs:version:start -->v0.8.0<!-- docs:version:end --></span> on npm</span> discord.js v14 · TypeScript · MIT</p>
         <h1 id="hero-title">Build discord.js bots out of <span class="grad">typed plugins</span>.</h1>
         <p class="lede">MythicalPluginMk3 is a small plugin layer for discord.js v14. Plugins bring their own commands, buttons and events, and the framework handles per-guild config, permission levels, cooldowns and buttons that keep working after a redeploy. Handlers get the real discord.js interaction, so nothing Discord offers is hidden.</p>
 
@@ -100,7 +100,7 @@
         </div>
 
         <ul class="badges" aria-label="Package facts">
-          <li><span class="npm-badge" title="Latest version on npm"><span class="k">npm</span><span class="v" data-npm="version">v0.6.0</span></span></li>
+          <li><span class="npm-badge" title="Latest version on npm"><span class="k">npm</span><span class="v" data-npm="version"><!-- docs:version:start -->v0.8.0<!-- docs:version:end --></span></span></li>
           <li><span class="npm-badge" title="Downloads in the last week, from npm"><span class="k">downloads</span><span class="v alt" data-npm="downloads">new</span></span></li>
           <li><span class="npm-badge"><span class="k">node</span><span class="v">≥ 22</span></span></li>
           <li><span class="npm-badge"><span class="k">discord.js</span><span class="v">^14.20</span></span></li>
@@ -167,7 +167,7 @@ npm install mythicalpluginmk3 discord.js</code></pre>
             <summary>Or in package.json</summary>
             <div class="answer"><!-- docs:pkgjson:start --><pre data-lang="json"><code class="language-json">"dependencies": {
   "discord.js": "^14.28.1",
-  "mythicalpluginmk3": "^0.7.0"
+  "mythicalpluginmk3": "^0.8.0"
 }</code></pre><!-- docs:pkgjson:end --></div>
           </details>
         </li>
@@ -536,7 +536,7 @@ export const moderation = definePlugin({
   name: "moderation",
   contextMenus: [report],
 });</code></pre>
-          <p class="feature-more"><a href="migration.html">What's new in 0.6 →</a></p>
+          <p class="feature-more"><a href="migration.html">Migration guide →</a></p>
         </article>
       </div>
 
@@ -602,8 +602,8 @@ export const moderation = definePlugin({
         <a class="card" href="docs.html"><strong>Docs</strong><span>Contexts, config, permissions, components, registration, helpers and guides.</span></a>
         <a class="card" href="api.html"><strong>API reference</strong><span>Every export with its signature, generated from the source.</span></a>
         <a class="card" href="faq.html"><strong>FAQ &amp; troubleshooting</strong><span>Intents, registering commands, CJS vs ESM, discord.js versions.</span></a>
-        <a class="card" href="migration.html"><strong>Migrate to 0.5</strong><span>What changed from 0.4 (and 0.3) and what to check.</span></a>
-        <a class="card" href="changelog.html"><strong>Changelog</strong><span>Every release, newest first: hot reload, health and test harness in 0.5.0.</span></a>
+        <a class="card" href="migration.html"><strong>Migrate to 0.8</strong><span>What changed in 0.8, 0.7 and earlier, and what to check.</span></a>
+        <a class="card" href="changelog.html"><strong>Changelog</strong><span>Every release, newest first: standalone commands, CLI handler commands and the JSON Schema export in 0.8.0.</span></a>
         <a class="card" href="https://github.com/watispro1/MythicalPluginMk3/tree/main/examples/basic-bot"><strong>basic-bot</strong><span>A complete bot to copy: greet and notes plugins.</span></a>
         <a class="card" href="https://github.com/watispro1/MythicalPluginMk3/tree/main/examples"><strong>More examples</strong><span>Moderation and scheduler example bots.</span></a>
       </div>
@@ -619,11 +619,11 @@ export const moderation = definePlugin({
         <a class="brand" href="./"><img src="favicon.svg" alt="" width="28" height="28" /><span class="brand-name">MythicalPluginMk3</span></a>
         <p>A typed plugin framework for discord.js v14 bots. MIT licensed, no runtime dependencies.</p>
       </div>
-      <div><h2>Learn</h2><ul><li><a href="./#quickstart">Quick start</a></li><li><a href="docs.html">Docs</a></li><li><a href="api.html">API reference</a></li><li><a href="faq.html">FAQ</a></li><li><a href="migration.html">Migrate to 0.5</a></li></ul></div>
+      <div><h2>Learn</h2><ul><li><a href="./#quickstart">Quick start</a></li><li><a href="docs.html">Docs</a></li><li><a href="api.html">API reference</a></li><li><a href="faq.html">FAQ</a></li><li><a href="migration.html">Migrate</a></li></ul></div>
       <div><h2>Build</h2><ul><li><a href="generator.html">Plugin generator</a></li><li><a href="https://github.com/watispro1/MythicalPluginMk3/tree/main/examples">Example bots</a></li><li><a href="./#showcase">Showcase</a></li><li><a href="changelog.html">Changelog</a></li></ul></div>
       <div><h2>Project</h2><ul><li><a href="https://github.com/watispro1/MythicalPluginMk3">GitHub</a></li><li><a href="https://www.npmjs.com/package/mythicalpluginmk3">npm</a></li><li><a href="https://github.com/watispro1/MythicalPluginMk3/releases">Releases</a></li><li><a href="https://github.com/watispro1/MythicalPluginMk3/issues">Issues</a></li><li><a href="https://github.com/watispro1/MythicalPluginMk3/blob/main/CONTRIBUTING.md">Contributing</a></li></ul></div>
     </div>
-    <p class="foot-legal">MythicalPluginMk3 v0.7.0 · MIT licensed · Not affiliated with Discord or discord.js. This site sets no cookies and loads nothing from third parties except the live version and download counts from npm.</p>
+    <p class="foot-legal">MythicalPluginMk3 v0.8.0 · MIT licensed · Not affiliated with Discord or discord.js. This site sets no cookies and loads nothing from third parties except the live version and download counts from npm.</p>
   </div>
 </footer>
 <!-- docs:footer:end -->

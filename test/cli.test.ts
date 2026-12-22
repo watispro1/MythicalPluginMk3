@@ -66,7 +66,7 @@ test("mythical init creates a bot project that type-checks", () => {
     const botDir = join(dir, "my-bot");
     const res = runCli(["init", "my-bot", "--name", "My Bot"], dir);
     assert.equal(res.status, 0, res.stderr);
-    for (const file of ["package.json", "tsconfig.json", ".env.example", ".gitignore", "src/index.ts", "src/plugins/example.ts"]) {
+    for (const file of ["package.json", "tsconfig.json", ".env.example", ".gitignore", "src/index.ts", "src/commands/ping.ts", "src/plugins/example.ts"]) {
       assert.ok(existsSync(join(botDir, file)), `missing ${file}`);
     }
     const pkg = JSON.parse(readFileSync(join(botDir, "package.json"), "utf8")) as { name: string; dependencies: Record<string, string>; private: boolean };
@@ -74,17 +74,27 @@ test("mythical init creates a bot project that type-checks", () => {
     assert.equal(pkg.private, true);
     const version = JSON.parse(readFileSync(join(root, "package.json"), "utf8")).version as string;
     assert.equal(pkg.dependencies["mythicalpluginmk3"], `^${version}`);
+    const tsconfig = JSON.parse(readFileSync(join(botDir, "tsconfig.json"), "utf8")) as { compilerOptions: Record<string, unknown> };
+    assert.equal(tsconfig.compilerOptions["allowJs"], true, "the scaffold accepts JavaScript plugins");
+    assert.equal(tsconfig.compilerOptions["checkJs"], true, "the scaffold type-checks JavaScript plugins");
     const index = readFileSync(join(botDir, "src/index.ts"), "utf8");
     assert.match(index, /branding: \{ name: "My Bot"/);
     assert.match(index, /customIdPrefix: "mybot"/);
+    assert.match(index, /app: \{ commands: \[pingCommand\] \}/);
 
     // Type-check in the repository so discord.js resolves from node_modules.
     const checkDir = join(root, "node_modules", ".cache", `mpm3-cli-init-${process.pid}`);
     rmSync(checkDir, { recursive: true, force: true });
     mkdirSync(join(checkDir, "plugins"), { recursive: true });
+    mkdirSync(join(checkDir, "commands"), { recursive: true });
     writeFileSync(join(checkDir, "index.ts"), index);
+    writeFileSync(join(checkDir, "commands", "ping.ts"), readFileSync(join(botDir, "src/commands/ping.ts"), "utf8"));
     writeFileSync(join(checkDir, "plugins", "example.ts"), readFileSync(join(botDir, "src/plugins/example.ts"), "utf8"));
-    const errors = typeCheck([relative(checkDir, join(checkDir, "index.ts")), relative(checkDir, join(checkDir, "plugins", "example.ts"))], checkDir, { module: "CommonJS" });
+    const errors = typeCheck(
+      [relative(checkDir, join(checkDir, "index.ts")), relative(checkDir, join(checkDir, "commands", "ping.ts")), relative(checkDir, join(checkDir, "plugins", "example.ts"))],
+      checkDir,
+      { module: "CommonJS" },
+    );
     rmSync(checkDir, { recursive: true, force: true });
     assert.deepEqual(errors, []);
 
@@ -129,7 +139,13 @@ test("mythical create-plugin writes TypeScript, ESM and CommonJS plugins that va
     assert.ok(existsSync(join(dir, "plugins", "esm-kit.mjs")));
     const cjs = runCli(["create-plugin", "cjs-kit", "--dir", "plugins", "--cjs"], dir);
     assert.equal(cjs.status, 0, cjs.stderr);
-    assert.match(readFileSync(join(dir, "plugins", "cjs-kit.js"), "utf8"), /require\("mythicalpluginmk3"\)/);
+    const cjsSource = readFileSync(join(dir, "plugins", "cjs-kit.js"), "utf8");
+    const esmSource = readFileSync(join(dir, "plugins", "esm-kit.mjs"), "utf8");
+    assert.match(cjsSource, /require\("mythicalpluginmk3"\)/);
+    for (const source of [cjsSource, esmSource]) {
+      assert.match(source, /@type \{import\("mythicalpluginmk3"\)\.Plugin\}/);
+      assert.match(source, /@param \{import\("mythicalpluginmk3"\)\.CommandContext\} ctx/);
+    }
 
     for (const args of [["validate", tsFile], ["validate", join(dir, "plugins", "cjs-kit.js")], ["validate", join(dir, "plugins", "esm-kit.mjs")]]) {
       const check = runCli(args, dir);
@@ -163,6 +179,18 @@ test("mythical create-plugin writes TypeScript, ESM and CommonJS plugins that va
     const errors = typeCheck(["./greet-user.ts", "./greet-user.test.ts"], checkDir, { module: "CommonJS", rewriteRelativeImportExtensions: true });
     rmSync(checkDir, { recursive: true, force: true });
     assert.deepEqual(errors, []);
+
+    // JavaScript plugins type-check under strict checkJs, as the scaffold's tsconfig enables.
+    const jsDir = join(root, "node_modules", ".cache", `mpm3-cli-plugin-js-${process.pid}`);
+    rmSync(jsDir, { recursive: true, force: true });
+    mkdirSync(jsDir, { recursive: true });
+    writeFileSync(join(jsDir, "cjs-kit.js"), cjsSource);
+    writeFileSync(join(jsDir, "esm-kit.mjs"), esmSource);
+    const cjsErrors = typeCheck(["./cjs-kit.js"], jsDir, { module: "CommonJS", allowJs: true, checkJs: true });
+    const esmErrors = typeCheck(["./esm-kit.mjs"], jsDir, { module: "NodeNext", moduleResolution: "NodeNext", allowJs: true, checkJs: true });
+    rmSync(jsDir, { recursive: true, force: true });
+    assert.deepEqual(cjsErrors, []);
+    assert.deepEqual(esmErrors, []);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

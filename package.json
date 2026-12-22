@@ -1,6 +1,6 @@
 {
   "name": "mythicalpluginmk3",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "A plugin framework for discord.js bots: typed plugins with per-guild config, dependencies with version ranges, hot reload, permission levels, cooldowns, versioned component routing and a test harness.",
   "license": "MIT",
   "author": "Alteric Turner (https://github.com/watispro1)",

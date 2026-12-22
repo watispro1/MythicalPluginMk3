@@ -3,6 +3,8 @@ import type { ConfigStore } from "../storage/types";
 import type { LevelRules } from "../permissions";
 import { DEFAULT_LEVEL_RULES, describeLevel } from "../permissions";
 import type { Branding, ComponentInteraction, FrameworkLogger, PremiumHooks } from "../types";
+import type { AppDefinition } from "../app";
+import type { ConfigSchema } from "../config/schema";
 import { DefinitionError, type Issue } from "../errors";
 import { isValidPrefix } from "../customId";
 import { randomBytes } from "node:crypto";
@@ -73,11 +75,14 @@ export type ConfigOverrideHook = (
   input: ConfigOverrideInput,
 ) => Readonly<Record<string, unknown>> | null | undefined | void | Promise<Readonly<Record<string, unknown>> | null | undefined | void>;
 
-export interface FrameworkOptions {
+export interface FrameworkOptions<S extends ConfigSchema = ConfigSchema> {
   readonly branding: Branding;
   /** Where per-guild plugin config and permission overrides are kept. */
   readonly store: ConfigStore;
-  readonly plugins: readonly unknown[];
+  /** Plugins to run, or leave out to run only the app's standalone handlers. */
+  readonly plugins?: readonly unknown[];
+  /** Standalone commands, context menus, components, events and config, without a plugin wrapper. */
+  readonly app?: AppDefinition<S>;
   /** First part of every customId this framework makes and routes. Default: the bot name, lowercased, letters and digits only. */
   readonly customIdPrefix?: string;
   readonly configCacheTtlMs?: number;
@@ -184,7 +189,11 @@ export function resolveOptions(options: FrameworkOptions): ResolvedOptions {
   const name = options.branding?.name;
   if (typeof name !== "string" || !name.trim()) issues.push({ path: "branding.name", message: "is required" });
   if (!options.store || typeof options.store.load !== "function") issues.push({ path: "store", message: "must implement ConfigStore" });
-  if (!Array.isArray(options.plugins)) issues.push({ path: "plugins", message: "must be an array" });
+  if (options.plugins !== undefined && !Array.isArray(options.plugins)) issues.push({ path: "plugins", message: "must be an array" });
+  const app: unknown = options.app;
+  if (app !== undefined && (typeof app !== "object" || app === null || Array.isArray(app))) {
+    issues.push({ path: "app", message: "must be an object of commands, components, contextMenus, events and config" });
+  }
   const prefix = options.customIdPrefix ?? prefixFromName(typeof name === "string" ? name : "");
   if (!isValidPrefix(prefix)) issues.push({ path: "customIdPrefix", message: "must be 1-16 lowercase letters, digits or -" });
   const cooldown = options.defaultCooldownMs ?? 0;

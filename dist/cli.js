@@ -11,6 +11,7 @@ const node_path_1 = require("node:path");
 const node_util_1 = require("node:util");
 const meta_1 = require("./meta");
 const pluginTemplate_1 = require("./pluginTemplate");
+const handlerTemplate_1 = require("./handlerTemplate");
 const templates_1 = require("./cli/templates");
 const validate_1 = require("./cli/validate");
 const USAGE = `Usage: mythical <command> [options]
@@ -24,7 +25,13 @@ Commands:
       --esm                  Write an ES module (.mjs)
       --cjs, --js            Write a CommonJS module (.js)
       --test                 Also write a node:test file
-  validate [files...]        Check plugin definitions without starting a client
+  create-command <name>      Create a standalone slash command file
+  create-component <name>    Create a standalone button/menu handler file
+  create-context-menu <name> Create a standalone context menu command file
+  create-event <name>        Create a standalone client event handler file
+      --dir <folder>         Where to write it (default: src/commands, src/components, ...)
+      --esm, --cjs, --js, --test
+  validate [files...]        Check plugin, command and handler definitions without a client
       --config <file>        Config or plugin file (default: mythical.config.ts/.js/.mjs/.cjs)
 
   --help, -h                 Show this help
@@ -95,6 +102,42 @@ function runCreatePlugin(positionals, values, io) {
     io.out(`Created ${files.map((f) => (0, node_path_1.join)(dir, f.path)).join(" and ")}.\n`);
     return 0;
 }
+const HANDLER_DIRS = {
+    command: (0, node_path_1.join)("src", "commands"),
+    component: (0, node_path_1.join)("src", "components"),
+    "context-menu": (0, node_path_1.join)("src", "context-menus"),
+    event: (0, node_path_1.join)("src", "events"),
+};
+function runCreateHandler(kind, positionals, values, io) {
+    if (values["force"] || values["name"])
+        throw new CliError(`create-${kind} does not take --force or --name`);
+    const name = positionals[0];
+    if (!name)
+        throw new CliError(`create-${kind} needs a name`);
+    const esm = values["esm"] === true;
+    const cjs = values["cjs"] === true || values["js"] === true;
+    if (esm && cjs)
+        throw new CliError("choose either --esm or --cjs, not both");
+    const language = esm ? "esm" : cjs ? "cjs" : "ts";
+    const dir = (0, node_path_1.resolve)(io.cwd, typeof values["dir"] === "string" ? values["dir"] : HANDLER_DIRS[kind]);
+    const options = { kind, name, language };
+    let source;
+    let testSource = null;
+    try {
+        source = (0, handlerTemplate_1.generateHandlerSource)(options);
+        if (values["test"] === true)
+            testSource = (0, handlerTemplate_1.generateHandlerTestSource)(options);
+    }
+    catch (error) {
+        throw new CliError(error instanceof Error ? error.message : String(error));
+    }
+    const files = [{ path: (0, handlerTemplate_1.handlerFileName)(options), content: source }];
+    if (testSource !== null)
+        files.push({ path: (0, handlerTemplate_1.handlerTestFileName)(options), content: testSource });
+    writeFiles(dir, files, false);
+    io.out(`Created ${files.map((f) => (0, node_path_1.join)(dir, f.path)).join(" and ")}.\n`);
+    return 0;
+}
 async function runValidate(positionals, values, io) {
     if (values["force"] || values["name"] || values["esm"] || values["cjs"] || values["js"] || values["test"] || values["dir"]) {
         throw new CliError("validate only takes plugin files and --config");
@@ -145,6 +188,14 @@ async function run(argv, io) {
             return runInit(rest, values, io);
         case "create-plugin":
             return runCreatePlugin(rest, values, io);
+        case "create-command":
+            return runCreateHandler("command", rest, values, io);
+        case "create-component":
+            return runCreateHandler("component", rest, values, io);
+        case "create-context-menu":
+            return runCreateHandler("context-menu", rest, values, io);
+        case "create-event":
+            return runCreateHandler("event", rest, values, io);
         case "validate":
             return runValidate(rest, values, io);
         default:

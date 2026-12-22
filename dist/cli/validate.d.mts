@@ -1,9 +1,15 @@
 import { type Issue } from "../errors.mjs";
+import { type AppDefinition } from "../app.mjs";
 export interface LoadedPlugins {
     readonly plugins: readonly unknown[];
+    readonly app: readonly AppDefinition[];
     readonly reservedCommands: readonly string[];
 }
-/** Plugins exported by a module, either as a config object (`plugins: [...]`) or as plugin exports. */
+/**
+ * Plugins and standalone handlers exported by a module: a config object
+ * (`plugins`, optional `app`, `commands`, `reservedCommands`), or plugin and
+ * handler exports directly.
+ */
 export declare function pluginsFromModule(mod: Record<string, unknown>): LoadedPlugins;
 export declare function loadModule(file: string, cwd: string): Promise<Record<string, unknown>>;
 export interface ValidateOptions {

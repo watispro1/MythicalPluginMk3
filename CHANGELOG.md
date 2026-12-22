@@ -5,6 +5,51 @@ Notable changes to MythicalPluginMk3, newest first. The format follows
 [semver](https://semver.org). Before 1.0.0 a minor release may change the API;
 the changelog says when it does.
 
+## 0.8.0 (2026-12-22)
+
+Write commands and handlers without a plugin, generate standalone handler files
+from the CLI, and export config schemas as JSON Schema. Nothing from 0.7.0 was
+removed, and there are still no runtime dependencies.
+
+### Added
+- **Standalone app (`app` option).** `createFramework({ app })` and
+  `createTestHarness({ app })` run commands, components, context menus and
+  client events without a plugin wrapper. `defineApp({ name, config, commands,
+  contextMenus, components, events })` groups them and marks the object so
+  `mythical validate` finds it. `defineEvents({ ... })` defines event handlers.
+  The app is stored as a plugin named `app` (`APP_NAME`), so gates, config,
+  cooldowns, customIds, middleware, health and config helpers work the same as
+  for a plugin. `plugins` is now optional, and `FrameworkOptions<S>` and
+  `TestHarnessOptions<S>` pass the app's config type to its handlers. An
+  `app.name` that matches a plugin throws a `DefinitionError`. New exports:
+  `defineApp`, `defineEvents`, `APP_NAME`, `isAppDefinition`,
+  `isCommandDefinition`, `isComponentDefinition`,
+  `isContextMenuDefinition`, `isEventsDefinition` and `PluginEvents`.
+- **CLI handler commands.** `mythical create-command`,
+  `mythical create-component`, `mythical create-context-menu` and
+  `mythical create-event` write standalone handler files in TypeScript, ESM or
+  CommonJS, with an optional `--test` file. They write to `src/commands`,
+  `src/components`, `src/context-menus` and `src/events` by default, and the
+  test file uses `createTestHarness({ app })`. `mythical init` now starts with
+  a standalone `ping` command wired through `app`. `mythical validate` finds
+  exported handlers and config modules that export `app`, `plugins`,
+  `commands`, `components`, `contextMenus` or `events`.
+- **JSON Schema export.** `configJsonSchema(schema, { title, description })`
+  returns a JSON Schema draft 2020-12 object for a config schema, with every
+  field's type, limits, choices and default. Unknown properties are
+disallowed. Limits that JSON Schema cannot express are left out (regex flags
+  other than none, and defaults JSON cannot carry). New exports:
+  `configJsonSchema`, `JSON_SCHEMA_DIALECT`, `ConfigJsonSchema` and
+  `ConfigJsonSchemaOptions`.
+- **Docs.** New guide `docs/standalone.md`, a "Commands without a plugin"
+  section in the README, new CLI sections in `docs/cli.md`, and API reference
+  entries for the new exports.
+
+### Changed
+- `FrameworkOptions.plugins` is optional when `app` is given.
+- `field` definitions record their JSON Schema constraints and validate limits
+  when the schema is built.
+
 ## 0.7.0 (2026-12-21)
 
 An official CLI, a richer test harness with a virtual clock and interaction

@@ -9,12 +9,14 @@
 [API reference](https://watispro1.github.io/MythicalPluginMk3/api.html) ·
 [plugin generator](https://watispro1.github.io/MythicalPluginMk3/generator.html) ·
 [FAQ](https://watispro1.github.io/MythicalPluginMk3/faq.html) ·
-[migrating to 0.6](https://watispro1.github.io/MythicalPluginMk3/migration.html) ·
+[migration guide](https://watispro1.github.io/MythicalPluginMk3/migration.html) ·
 [changelog](https://watispro1.github.io/MythicalPluginMk3/changelog.html))
 
-A small plugin framework for [discord.js](https://discord.js.org) v14 bots.
-It sits on top of discord.js and does not replace it: handlers get the real
-discord.js interaction, and everything Discord offers stays available.
+A small framework for [discord.js](https://discord.js.org) v14 bots. Write
+standalone commands, buttons, context menus and events, or group features into
+typed plugins. It sits on top of discord.js and does not replace it: handlers
+get the real discord.js interaction, and everything Discord offers stays
+available.
 
 What it gives a bot:
 
@@ -25,14 +27,21 @@ What it gives a bot:
   (`provides` / `defineServiceKey`), communicate over a typed event bus
   (`defineEventKey` / `ctx.emitEvent` / `ctx.onEvent`), and are started and
   stopped in dependency order.
+- **Standalone commands and handlers** without a plugin: pass `commands`,
+  `contextMenus`, `components`, `events` and a typed `config` in the `app`
+  option of `createFramework`, using `defineCommand`, `defineContextMenu`,
+  `defineComponent` and `defineEvents`. The app gets the same gates, cooldowns,
+  customIds, config and checks as a plugin.
 - **Hot reload:** swap, add or remove a plugin while the bot runs. Listeners,
   timers and cleanups a plugin registers through its context are released by
   themselves when it unloads.
 - **Health & telemetry metrics:** per-plugin status, listeners, running
   handlers, errors, and per-handler run/error/latency metrics
   (`framework.metrics()` / `formatMetrics()`).
-- **A CLI** (`mythical init`, `create-plugin`, `validate`) that scaffolds a
-  TypeScript bot or plugin and checks definitions without a Discord client.
+- **A CLI** (`mythical init`, `create-plugin`, `create-command`,
+  `create-component`, `create-context-menu`, `create-event`, `validate`) that
+  scaffolds a TypeScript bot, plugins and standalone handlers, and checks
+  definitions without a Discord client.
 - **A test harness** (`mythicalpluginmk3/testing`) that runs plugins through
   the real framework with a mock client, a virtual clock, interaction sessions
   and payload snapshots, no Discord needed.
@@ -61,7 +70,7 @@ What it gives a bot:
 - **Fork-friendly settings:** the bot name, customId prefix, Premium checks,
   owner ids and every member-facing message are options.
 
-Status: 0.7.0. The API may still change before 1.0; the
+Status: 0.8.0. The API may still change before 1.0; the
 [changelog](./CHANGELOG.md) says when it does. MIT licensed.
 
 ## Install
@@ -75,7 +84,7 @@ or in `package.json`:
 ```json
 "dependencies": {
   "discord.js": "^14.28.1",
-  "mythicalpluginmk3": "^0.7.0"
+  "mythicalpluginmk3": "^0.8.0"
 }
 ```
 
@@ -241,6 +250,56 @@ Every context's `log` is the host logger scoped to the plugin: a logger with
 `child()` (pino, winston) gets `child({ plugin: "greet" })`, any other gets a
 `[greet] ` prefix on each line.
 
+## Commands without a plugin
+
+`createFramework({ app })` takes commands, context menus, components, client
+events and a config schema directly, with no plugin wrapper:
+
+```ts
+import { createFramework, defineCommand, defineComponent, defineEvents, field, MemoryConfigStore } from "mythicalpluginmk3";
+
+const config = { greeting: field.string("Hello") };
+
+const ping = defineCommand<typeof config>({
+  name: "ping",
+  description: "Ping the bot",
+  cooldown: 3000,
+  async run(ctx) {
+    await ctx.interaction.reply(`${ctx.config.greeting} from /ping`);
+  },
+});
+
+const again = defineComponent<typeof config>({
+  name: "again",
+  version: 1,
+  async run(ctx) {
+    await ctx.replyPrivately(ctx.config.greeting);
+  },
+});
+
+const events = defineEvents<typeof config>({
+  guildCreate(ctx, guild) {
+    ctx.log.info(`Joined ${guild.id}`);
+  },
+});
+
+const framework = createFramework({
+  branding: { name: "Mybot" },
+  store: new MemoryConfigStore(),
+  app: { config, commands: [ping], components: [again], events },
+});
+```
+
+Handlers use the same `CommandContext`, `ComponentContext`, `ContextMenuContext`
+and `EventContext` types as handlers in a plugin, including `ctx.config`
+(`ctx.config(guildId)` in events), `ctx.level`, `ctx.customId()` and
+`ctx.replyPrivately()`. The app is stored and logged under the name `"app"`
+(customIds look like `mybot:app:again:v1`), and its config is saved with
+`framework.setPluginConfig("app", guildId, patch)`. Set `app.name` to change
+it; the name cannot match a plugin in the same framework. `defineApp({ ... })`
+groups the same fields in one object, which `mythical validate` recognises.
+`plugins` is optional, so a bot with only an app needs no plugin at all.
+
 ## Dependencies, switches and config hooks
 
 These are covered in [docs/plugins.md](./docs/plugins.md):
@@ -323,8 +382,8 @@ To expose health and metrics to a container probe or Prometheus, use the
 
 ## Testing your plugins
 
-`mythicalpluginmk3/testing` runs plugins through the real framework with a
-mock client and mock interactions that record every reply:
+`mythicalpluginmk3/testing` runs plugins and app handlers through the real
+framework with a mock client and mock interactions that record every reply:
 
 ```ts
 import { test } from "node:test";
@@ -345,7 +404,7 @@ test("/hello greets", async () => {
 handler for it finished. The harness also has `press(customId)`, `select(customId, values)`,
 `submitModal(customId, fields)` and `autocomplete(name, typed)`, plus
 `h.framework`, `h.client` and `h.logs`. Any framework option can be passed
-(`premium`, `botOwnerIds`, `messages`, ...). The mocks (`mockCommand`,
+(`premium`, `botOwnerIds`, `messages`, `app`, ...). The mocks (`mockCommand`,
 `mockButton`, `mockSelect`, `mockModal`, `mockAutocomplete`, `MockClient`)
 and `recordingLogger` are exported for tests that don't need a framework.
 
@@ -407,6 +466,22 @@ definePlugin({
 
 Defaults are frozen copies, so a handler can't change a list or record
 default for every guild by mutating it.
+
+For tools, editors and admin panels, `configJsonSchema(schema, { title, description })`
+returns a JSON Schema (draft 2020-12) with every field's type, limits, choices
+and default. Unknown properties are disallowed. Regex flags other than none
+are not part of JSON Schema, so only the pattern source is written. Length
+limits count UTF-16 units in the framework but code points in JSON Schema, so
+an emoji counts as two at runtime and one in the schema. Defaults that JSON
+cannot carry (functions, NaN, Infinity) are left out.
+
+```ts
+import { configJsonSchema, field } from "mythicalpluginmk3";
+
+const schema = { greeting: field.string("Hello", { maxLength: 100 }) };
+const jsonSchema = configJsonSchema(schema, { title: "Greeting" });
+// properties.greeting = { type: "string", maxLength: 100, default: "Hello" }
+```
 
 ## Storage
 
@@ -560,6 +635,7 @@ sees it before a server changes it in its integration settings.
 | `createTokenBucket({ capacity, refillPerSecond })` | `take(n)`, `available()` and `msUntil(n)`, the wait before `n` tokens are there. |
 | `filterChoices`, `memberChoices`, `roleChoices`, `channelChoices` | Autocomplete lists within Discord's 25 choices and 100 characters. `truncateText` never cuts an emoji in half. |
 | `migrateConfig` | Upgrades stored config step by step; leaves config from a newer version alone. |
+| `configJsonSchema(schema)` | A JSON Schema (draft 2020-12) for a config schema: field types, limits, choices and defaults, for editors and admin tools. |
 | `shardInfo`, `isPrimaryShard` | Run once-per-bot work on one shard only. |
 | `framework.diagnostics()` | Plugins (all, enabled, disabled) and each one's status, command and component counts, config cache size, active cooldowns and recent lifecycle failures. |
 | `framework.health()`, `formatHealth()` | Per-plugin status, listeners, timers, running handlers and errors, and an overall `ok`. |
