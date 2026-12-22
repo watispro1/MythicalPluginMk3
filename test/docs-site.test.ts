@@ -110,6 +110,9 @@ test("the plugin starter rejects options the framework would reject", () => {
   assert.equal(generator.fileName(full("cjs")), "starter-kit.js");
   assert.equal(generator.testFileName(full("esm")), "starter-kit.test.mjs");
   assert.ok(generator.validate({ ...minimal("ts"), version: "1.0" }).some((e) => e.startsWith("Plugin version")));
+  assert.match(generator.generate(full("cjs")), /@type \{import\("mythicalpluginmk3"\)\.Plugin\}/);
+  assert.match(generator.generate(full("esm")), /@param \{import\("mythicalpluginmk3"\)\.CommandContext\} ctx/);
+  assert.doesNotMatch(generator.generate(full("ts")), /@type \{import/);
 });
 
 test("generated plugin files type-check (TypeScript, ESM and CommonJS)", () => {

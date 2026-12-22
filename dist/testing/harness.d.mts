@@ -1,5 +1,6 @@
 import { type Framework } from "../runtime/framework.mjs";
 import type { FrameworkOptions } from "../runtime/options.mjs";
+import type { ConfigSchema } from "../config/schema.mjs";
 import type { FrameworkLogger } from "../types.mjs";
 import { MockClient, type MockButtonInteraction, type MockCommandInteraction, type MockContextMenuInteraction, type MockInteractionOptions, type MockModalInteraction, type MockSelectInteraction, type RecordedReply } from "./mocks.mjs";
 import { type TestClock } from "./clock.mjs";
@@ -26,8 +27,7 @@ export interface InteractionResult<I = unknown> {
     readonly error: unknown;
     readonly interaction: I;
 }
-export interface TestHarnessOptions extends Partial<Omit<FrameworkOptions, "plugins">> {
-    readonly plugins: FrameworkOptions["plugins"];
+export interface TestHarnessOptions<S extends ConfigSchema = ConfigSchema> extends Partial<FrameworkOptions<S>> {
     /** Run load() and ready() before returning. Default true. */
     readonly start?: boolean;
     /** Use this clock instead of a fresh one; framework `now` defaults to clock.now. */
@@ -82,4 +82,4 @@ export interface TestHarness {
     /** Unload the framework and drop all listeners. */
     dispose(): Promise<void>;
 }
-export declare function createTestHarness(options: TestHarnessOptions): Promise<TestHarness>;
+export declare function createTestHarness<S extends ConfigSchema = ConfigSchema>(options: TestHarnessOptions<S>): Promise<TestHarness>;

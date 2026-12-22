@@ -238,7 +238,7 @@ export interface ComponentDefinition<S extends ConfigSchema = ConfigSchema> exte
   run(ctx: ComponentContext<S>): Promise<void>;
 }
 
-export type PluginEvents<S extends ConfigSchema> = {
+export type PluginEvents<S extends ConfigSchema = ConfigSchema> = {
   readonly [K in keyof ClientEvents]?: (ctx: EventContext<S>, ...args: ClientEvents[K]) => Promise<void> | void;
 };
 
@@ -291,6 +291,24 @@ export interface PluginDefinition<S extends ConfigSchema = ConfigSchema> {
 }
 
 const PLUGIN = Symbol.for(`${FRAMEWORK_NAME}/plugin`);
+const COMMAND = Symbol.for(`${FRAMEWORK_NAME}/command`);
+const COMPONENT = Symbol.for(`${FRAMEWORK_NAME}/component`);
+const CONTEXT_MENU = Symbol.for(`${FRAMEWORK_NAME}/context-menu`);
+const EVENTS = Symbol.for(`${FRAMEWORK_NAME}/events`);
+
+/** Adds a non-enumerable marker so the CLI can find standalone definitions. Frozen objects keep working untagged. */
+function tag<T extends object>(value: T, key: symbol): T {
+  try {
+    Object.defineProperty(value, key, { value: true, enumerable: false, configurable: true });
+  } catch {
+    // A frozen definition cannot carry the marker; the framework itself does not need it.
+  }
+  return value;
+}
+
+function hasTag(value: unknown, key: symbol): boolean {
+  return typeof value === "object" && value !== null && (value as Record<symbol, unknown>)[key] === true;
+}
 
 /** A checked-in plugin definition, with its schema type erased so plugins of any schema can share a registry. */
 export interface Plugin {
@@ -308,15 +326,36 @@ export function definePlugin<const S extends ConfigSchema = Record<never, never>
   return Object.freeze({ [PLUGIN]: true as const, name: definition.name, definition: definition as unknown as PluginDefinition });
 }
 
-/** Identity helpers that give a separately written command or component its plugin's config type. */
+/** Identity helpers that give a separately written command or component its config type. */
 export function defineCommand<S extends ConfigSchema = Record<never, never>>(definition: CommandDefinition<S>): CommandDefinition<S> {
-  return definition;
+  return tag(definition, COMMAND);
 }
 
 export function defineComponent<S extends ConfigSchema = Record<never, never>>(definition: ComponentDefinition<S>): ComponentDefinition<S> {
-  return definition;
+  return tag(definition, COMPONENT);
 }
 
 export function defineContextMenu<S extends ConfigSchema = Record<never, never>>(definition: ContextMenuDefinition<S>): ContextMenuDefinition<S> {
-  return definition;
+  return tag(definition, CONTEXT_MENU);
+}
+
+/** Tags a map of client event handlers for `createFramework({ app: { events } })` and `mythical validate`. */
+export function defineEvents<S extends ConfigSchema = ConfigSchema>(events: PluginEvents<S>): PluginEvents<S> {
+  return tag(events, EVENTS);
+}
+
+export function isCommandDefinition(value: unknown): value is CommandDefinition {
+  return hasTag(value, COMMAND);
+}
+
+export function isComponentDefinition(value: unknown): value is ComponentDefinition {
+  return hasTag(value, COMPONENT);
+}
+
+export function isContextMenuDefinition(value: unknown): value is ContextMenuDefinition {
+  return hasTag(value, CONTEXT_MENU);
+}
+
+export function isEventsDefinition(value: unknown): value is PluginEvents {
+  return hasTag(value, EVENTS);
 }

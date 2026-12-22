@@ -203,7 +203,7 @@ export interface ComponentDefinition<S extends ConfigSchema = ConfigSchema> exte
     readonly ownerArg?: number;
     run(ctx: ComponentContext<S>): Promise<void>;
 }
-export type PluginEvents<S extends ConfigSchema> = {
+export type PluginEvents<S extends ConfigSchema = ConfigSchema> = {
     readonly [K in keyof ClientEvents]?: (ctx: EventContext<S>, ...args: ClientEvents[K]) => Promise<void> | void;
 };
 export interface PluginDefinition<S extends ConfigSchema = ConfigSchema> {
@@ -263,8 +263,14 @@ export interface Plugin {
 export declare function isPlugin(value: unknown): value is Plugin;
 /** Tags a definition as a plugin. Validation happens when the registry loads it, so every problem is reported together. */
 export declare function definePlugin<const S extends ConfigSchema = Record<never, never>>(definition: PluginDefinition<S>): Plugin;
-/** Identity helpers that give a separately written command or component its plugin's config type. */
+/** Identity helpers that give a separately written command or component its config type. */
 export declare function defineCommand<S extends ConfigSchema = Record<never, never>>(definition: CommandDefinition<S>): CommandDefinition<S>;
 export declare function defineComponent<S extends ConfigSchema = Record<never, never>>(definition: ComponentDefinition<S>): ComponentDefinition<S>;
 export declare function defineContextMenu<S extends ConfigSchema = Record<never, never>>(definition: ContextMenuDefinition<S>): ContextMenuDefinition<S>;
+/** Tags a map of client event handlers for `createFramework({ app: { events } })` and `mythical validate`. */
+export declare function defineEvents<S extends ConfigSchema = ConfigSchema>(events: PluginEvents<S>): PluginEvents<S>;
+export declare function isCommandDefinition(value: unknown): value is CommandDefinition;
+export declare function isComponentDefinition(value: unknown): value is ComponentDefinition;
+export declare function isContextMenuDefinition(value: unknown): value is ContextMenuDefinition;
+export declare function isEventsDefinition(value: unknown): value is PluginEvents;
 export {};

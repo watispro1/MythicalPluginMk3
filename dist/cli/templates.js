@@ -6,6 +6,7 @@ exports.botScaffold = botScaffold;
 /** Files written by `mythical init`: a small TypeScript bot wired to the framework. */
 const meta_1 = require("../meta");
 const pluginTemplate_1 = require("../pluginTemplate");
+const handlerTemplate_1 = require("../handlerTemplate");
 /** A safe npm package name from a directory or --name value. */
 function packageNameFrom(input) {
     const cleaned = input
@@ -59,6 +60,8 @@ function botScaffold(options) {
             forceConsistentCasingInFileNames: true,
             strict: true,
             noUncheckedIndexedAccess: true,
+            allowJs: true,
+            checkJs: true,
             skipLibCheck: true,
             rewriteRelativeImportExtensions: true,
             rootDir: "src",
@@ -68,6 +71,7 @@ function botScaffold(options) {
     };
     const index = `import { Client, Events, GatewayIntentBits, REST } from "discord.js";
 import { MemoryConfigStore, createFramework, formatHealth, registerCommands } from ${pkgName};
+import { pingCommand } from "./commands/ping";
 import { examplePlugin } from "./plugins/example";
 
 const token = process.env.DISCORD_TOKEN ?? "";
@@ -82,6 +86,8 @@ const framework = createFramework({
   branding: { name: ${branding}, color: 0x5865f2 },
   customIdPrefix: ${prefix},
   store: new MemoryConfigStore(),
+  // Standalone handlers live in app; plugins are listed separately.
+  app: { commands: [pingCommand] },
   plugins: [examplePlugin],
   botOwnerIds: process.env.OWNER_ID ? [process.env.OWNER_ID] : [],
 });
@@ -129,12 +135,14 @@ void client.login(token);
         description: "Example plugin created by mythical init.",
         language: "ts",
     });
+    const command = (0, handlerTemplate_1.generateHandlerSource)({ kind: "command", name: "ping", language: "ts" });
     return [
         { path: "package.json", content: `${JSON.stringify(packageJson, null, 2)}\n` },
         { path: "tsconfig.json", content: `${JSON.stringify(tsconfig, null, 2)}\n` },
         { path: ".env.example", content: "DISCORD_TOKEN=\nOWNER_ID=\nDEV_GUILD_ID=\n" },
         { path: ".gitignore", content: "node_modules/\ndist/\n.env\n" },
         { path: "src/index.ts", content: index },
+        { path: "src/commands/ping.ts", content: command },
         { path: "src/plugins/example.ts", content: plugin },
     ];
 }

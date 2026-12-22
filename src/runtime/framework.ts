@@ -33,8 +33,9 @@ import { answerFailures, crossFieldIssues, reportPluginError } from "./failures"
 import { resolveOptions, type FrameworkOptions, type ResolvedOptions } from "./options";
 import { PLUGINS_STORE_KEY, disabledInGuild, effectiveConfig, pluginSwitchSchema } from "./pluginState";
 import { exportGuildData, type GuildDataExport } from "./guildData";
+import { buildAppPlugin } from "../app";
 
-/** One running instance: the plugins, their config, and the dispatch for commands, components and events. */
+/** One running instance: the app's standalone handlers, the plugins, their config, and the dispatch for commands, components and events. */
 export class Framework implements GateRuntime {
   readonly options: ResolvedOptions;
   readonly config: ConfigService;
@@ -46,7 +47,10 @@ export class Framework implements GateRuntime {
   constructor(options: FrameworkOptions) {
     this.options = resolveOptions(options);
     this.config = new ConfigService(this.options.store, { ttlMs: this.options.configCacheTtlMs });
-    this.host = new PluginHost(this.runtime(), options.plugins, this.options.disabledPlugins, (plugin, error, where) => this.report(plugin, error, where, true));
+    const plugins = [...(options.plugins ?? [])];
+    const app = buildAppPlugin(options.app, plugins);
+    if (app) plugins.push(app);
+    this.host = new PluginHost(this.runtime(), plugins, this.options.disabledPlugins, (plugin, error, where) => this.report(plugin, error, where, true));
     const issues: Issue[] = [];
     for (const name of this.host.disabled) {
       if (!this.registry.get(name)) issues.push({ path: "disabledPlugins", message: `no plugin named "${name}"` });
@@ -377,6 +381,6 @@ export class Framework implements GateRuntime {
   }
 }
 
-export function createFramework(options: FrameworkOptions): Framework {
-  return new Framework(options);
+export function createFramework<S extends ConfigSchema = ConfigSchema>(options: FrameworkOptions<S>): Framework {
+  return new Framework(options as unknown as FrameworkOptions);
 }

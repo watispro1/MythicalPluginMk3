@@ -22,7 +22,7 @@
   var TYPES = ["string", "number", "boolean", "choice", "snowflake"];
   var LANGS = ["ts", "esm", "cjs"];
   var MAX_COOLDOWN_S = 7 * 24 * 60 * 60;
-  var PACKAGE_RANGE = "^0.7.0";
+  var PACKAGE_RANGE = "^0.8.0";
   var SEMVER = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 
   function str(s) {
@@ -105,6 +105,7 @@
     var errors = validate(o);
     if (errors.length) throw new Error(errors.join("\n"));
     var cjs = o.language === "cjs";
+    var js = o.language !== "ts";
     var id = camel(o.name);
     var hasConfig = o.fields.length > 0;
     var gate = [];
@@ -131,6 +132,7 @@
     var summary = o.fields.map(function (f) { return f.key + ": ${String(ctx.config." + f.key + ")}"; }).join(", ");
     var text = function (c) { return "`/" + c.name + " works" + (summary ? " (" + summary + ")" : "") + ".`"; };
 
+    if (js) L.push("/** @type {import(\"mythicalpluginmk3\").Plugin} */");
     L.push((cjs ? "const " : "export const ") + id + "Plugin = definePlugin({");
     L.push("  name: " + str(o.name) + ",");
     L.push("  version: " + str(o.version) + ", // other plugins can require a range of it: dependsOn: [" + str(o.name + "@^" + o.version.split(".")[0] + "." + o.version.split(".")[1]) + "]");
@@ -147,6 +149,7 @@
       L.push("      name: " + str(c.name) + ",");
       L.push("      description: " + str(c.description.trim()) + ",");
       gate.forEach(function (g) { L.push("      " + g); });
+      if (js) L.push("      /** @param {import(\"mythicalpluginmk3\").CommandContext} ctx */");
       L.push("      async run(ctx) {");
       if (o.button && i === 0) {
         L.push("        const again = new ButtonBuilder()");
@@ -173,6 +176,7 @@
       L.push("      version: 1,");
       L.push("      label: " + str("/" + o.commands[0].name) + ",");
       L.push("      ownerArg: 0, // only the user in argument 0 may press it");
+      if (js) L.push("      /** @param {import(\"mythicalpluginmk3\").ComponentContext} ctx */");
       L.push("      async run(ctx) {");
       L.push("        await ctx.replyPrivately(\"Pressed again.\");");
       L.push("      },");

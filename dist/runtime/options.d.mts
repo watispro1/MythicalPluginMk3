@@ -2,6 +2,8 @@ import type { ChatInputCommandInteraction, ContextMenuCommandInteraction } from 
 import type { ConfigStore } from "../storage/types.mjs";
 import type { LevelRules } from "../permissions.mjs";
 import type { Branding, ComponentInteraction, FrameworkLogger, PremiumHooks } from "../types.mjs";
+import type { AppDefinition } from "../app.mjs";
+import type { ConfigSchema } from "../config/schema.mjs";
 /** Every member-facing sentence the framework sends, so a fork can reword or translate them. */
 export interface Messages {
     guildOnly(): string;
@@ -48,11 +50,14 @@ export interface ConfigOverrideInput {
  * the keys to replace, or nothing to leave the config as it is.
  */
 export type ConfigOverrideHook = (input: ConfigOverrideInput) => Readonly<Record<string, unknown>> | null | undefined | void | Promise<Readonly<Record<string, unknown>> | null | undefined | void>;
-export interface FrameworkOptions {
+export interface FrameworkOptions<S extends ConfigSchema = ConfigSchema> {
     readonly branding: Branding;
     /** Where per-guild plugin config and permission overrides are kept. */
     readonly store: ConfigStore;
-    readonly plugins: readonly unknown[];
+    /** Plugins to run, or leave out to run only the app's standalone handlers. */
+    readonly plugins?: readonly unknown[];
+    /** Standalone commands, context menus, components, events and config, without a plugin wrapper. */
+    readonly app?: AppDefinition<S>;
     /** First part of every customId this framework makes and routes. Default: the bot name, lowercased, letters and digits only. */
     readonly customIdPrefix?: string;
     readonly configCacheTtlMs?: number;

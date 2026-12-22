@@ -51,6 +51,7 @@ function generatePluginSource(options) {
     const name = JSON.stringify(options.name);
     const reply = JSON.stringify(`${options.name} is ready.`);
     const commandDescription = JSON.stringify(description);
+    const js = language !== "ts";
     const lines = [];
     if (language === "cjs") {
         lines.push(`const { definePlugin } = require(${pkg});`, "");
@@ -58,7 +59,10 @@ function generatePluginSource(options) {
     else {
         lines.push(`import { definePlugin } from ${pkg};`, "");
     }
-    lines.push(`// Plugin ${options.name}. Commands are validated at startup by definePlugin().`, `${language === "cjs" ? "const" : "export const"} ${id}Plugin = definePlugin({`, `  name: ${name},`, `  version: ${JSON.stringify(version)},`, "  commands: [", "    {", `      name: ${name},`, `      description: ${commandDescription},`, "      async run(ctx) {", `        await ctx.interaction.reply(${reply});`, "      },", "    },", "  ],", "});", "");
+    lines.push(`// Plugin ${options.name}. Commands are validated at startup by definePlugin().`);
+    if (js)
+        lines.push(`/** @type {import(${pkg}).Plugin} */`);
+    lines.push(`${language === "cjs" ? "const" : "export const"} ${id}Plugin = definePlugin({`, `  name: ${name},`, `  version: ${JSON.stringify(version)},`, "  commands: [", "    {", `      name: ${name},`, `      description: ${commandDescription},`, ...(js ? [`      /** @param {import(${pkg}).CommandContext} ctx */`] : []), "      async run(ctx) {", `        await ctx.interaction.reply(${reply});`, "      },", "    },", "  ],", "});", "");
     if (language === "cjs")
         lines.push(`module.exports = { ${id}Plugin };`, "");
     return lines.join("\n");

@@ -22,7 +22,8 @@ const failures_1 = require("./failures");
 const options_1 = require("./options");
 const pluginState_1 = require("./pluginState");
 const guildData_1 = require("./guildData");
-/** One running instance: the plugins, their config, and the dispatch for commands, components and events. */
+const app_1 = require("../app");
+/** One running instance: the app's standalone handlers, the plugins, their config, and the dispatch for commands, components and events. */
 class Framework {
     options;
     config;
@@ -33,7 +34,11 @@ class Framework {
     constructor(options) {
         this.options = (0, options_1.resolveOptions)(options);
         this.config = new configService_1.ConfigService(this.options.store, { ttlMs: this.options.configCacheTtlMs });
-        this.host = new host_1.PluginHost(this.runtime(), options.plugins, this.options.disabledPlugins, (plugin, error, where) => this.report(plugin, error, where, true));
+        const plugins = [...(options.plugins ?? [])];
+        const app = (0, app_1.buildAppPlugin)(options.app, plugins);
+        if (app)
+            plugins.push(app);
+        this.host = new host_1.PluginHost(this.runtime(), plugins, this.options.disabledPlugins, (plugin, error, where) => this.report(plugin, error, where, true));
         const issues = [];
         for (const name of this.host.disabled) {
             if (!this.registry.get(name))

@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://registry.npmjs.org https://api.npmjs.org; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
-  <title>Migrating to 0.6 · MythicalPluginMk3</title>
-  <meta name="description" content="Upgrade a bot from MythicalPluginMk3 0.5 to 0.6 (and earlier): typed inter-plugin services, event bus, subcommand groups, context menus, middleware, botPermissions, JsonFileConfigStore, metrics and smart sync." />
+  <title>Migrating to 0.8 · MythicalPluginMk3</title>
+  <meta name="description" content="Upgrade a bot to MythicalPluginMk3 0.8 (and earlier): standalone commands and handlers with defineApp, CLI handler generators, the JSON Schema export, and the 0.7 CLI, harness, observability and storage additions." />
   <link rel="canonical" href="https://watispro1.github.io/MythicalPluginMk3/migration.html" />
   <meta name="theme-color" content="#fbfaf7" />
   <meta name="color-scheme" content="light dark" />
@@ -17,8 +17,8 @@
   <script src="assets/site.js" defer></script>
   <meta property="og:type" content="article" />
   <meta property="og:site_name" content="MythicalPluginMk3" />
-  <meta property="og:title" content="Migrating to 0.6 · MythicalPluginMk3" />
-  <meta property="og:description" content="Upgrade a bot from MythicalPluginMk3 0.5 to 0.6 (and earlier): typed inter-plugin services, event bus, subcommand groups, context menus, middleware, botPermissions, JsonFileConfigStore, metrics and smart sync." />
+  <meta property="og:title" content="Migrating to 0.8 · MythicalPluginMk3" />
+  <meta property="og:description" content="Upgrade a bot to MythicalPluginMk3 0.8 (and earlier): standalone commands and handlers with defineApp, CLI handler generators, the JSON Schema export, and the 0.7 CLI, harness, observability and storage additions." />
   <meta property="og:url" content="https://watispro1.github.io/MythicalPluginMk3/migration.html" />
   <meta property="og:locale" content="en_US" />
   <meta property="og:image" content="https://watispro1.github.io/MythicalPluginMk3/og.png" />
@@ -27,11 +27,11 @@
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="MythicalPluginMk3: a typed plugin framework for discord.js v14" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Migrating to 0.6 · MythicalPluginMk3" />
-  <meta name="twitter:description" content="Upgrade a bot from MythicalPluginMk3 0.5 to 0.6 (and earlier): typed inter-plugin services, event bus, subcommand groups, context menus, middleware, botPermissions, JsonFileConfigStore, metrics and smart sync." />
+  <meta name="twitter:title" content="Migrating to 0.8 · MythicalPluginMk3" />
+  <meta name="twitter:description" content="Upgrade a bot to MythicalPluginMk3 0.8 (and earlier): standalone commands and handlers with defineApp, CLI handler generators, the JSON Schema export, and the 0.7 CLI, harness, observability and storage additions." />
   <meta name="twitter:image" content="https://watispro1.github.io/MythicalPluginMk3/og.png" />
   <meta name="twitter:image:alt" content="MythicalPluginMk3: a typed plugin framework for discord.js v14" />
-  <script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Migrating to 0.6","description":"Upgrade a bot from MythicalPluginMk3 0.5 to 0.6 (and earlier): typed inter-plugin services, event bus, subcommand groups, context menus, middleware, botPermissions, JsonFileConfigStore, metrics and smart sync.","url":"https://watispro1.github.io/MythicalPluginMk3/migration.html","dateModified":"2026-12-21","proficiencyLevel":"Beginner","about":{"@type":"SoftwareSourceCode","name":"MythicalPluginMk3","codeRepository":"https://github.com/watispro1/MythicalPluginMk3"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"MythicalPluginMk3","item":"https://watispro1.github.io/MythicalPluginMk3/"},{"@type":"ListItem","position":2,"name":"Migration 0.5 → 0.6","item":"https://watispro1.github.io/MythicalPluginMk3/migration.html"}]}]</script>
+  <script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Migrating to 0.8","description":"Upgrade a bot to MythicalPluginMk3 0.8 (and earlier): standalone commands and handlers with defineApp, CLI handler generators, the JSON Schema export, and the 0.7 CLI, harness, observability and storage additions.","url":"https://watispro1.github.io/MythicalPluginMk3/migration.html","dateModified":"2026-12-22","proficiencyLevel":"Beginner","about":{"@type":"SoftwareSourceCode","name":"MythicalPluginMk3","codeRepository":"https://github.com/watispro1/MythicalPluginMk3"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"MythicalPluginMk3","item":"https://watispro1.github.io/MythicalPluginMk3/"},{"@type":"ListItem","position":2,"name":"Migration 0.7 → 0.8","item":"https://watispro1.github.io/MythicalPluginMk3/migration.html"}]}]</script>
   <!-- docs:head:end --></head>
 <body data-page="migration">
 <!-- docs:header:start -->
@@ -41,7 +41,7 @@
     <a class="brand" href="./" aria-label="MythicalPluginMk3 home">
       <img src="favicon.svg" alt="" width="28" height="28" />
       <span class="brand-name">MythicalPluginMk3</span>
-      <span class="badge">v0.7.0</span>
+      <span class="badge">v0.8.0</span>
     </a>
     <nav class="mainnav" id="mainnav" aria-label="Main">
       <a href="docs.html" data-nav="docs">Docs</a>
@@ -77,11 +77,19 @@
 <main id="content" tabindex="-1">
   <div class="wrap">
     <header class="page-head">
-      <h1>Migrating to 0.6</h1>
-      <p>0.6 removes nothing from 0.5: upgrading is <code>npm install mythicalpluginmk3@^0.6.0</code>. Every new feature — typed services, inter-plugin event bus, subcommand groups, context menus, middleware, enforced <code>botPermissions</code>, <code>JsonFileConfigStore</code>, telemetry metrics and <code>syncCommands</code> — is opt-in. Coming from 0.4 or 0.3? Those guides are further down.</p>
+      <h1>Migrating to 0.8</h1>
+      <p>0.8 removes nothing from 0.7 and still has no runtime dependencies: upgrading is <code>npm install mythicalpluginmk3@^0.8.0</code>. New are standalone commands and handlers through the <code>app</code> option, CLI generators for them, and a JSON Schema export for config schemas. Coming from 0.7, 0.6, 0.5 or 0.4? Each guide is further down.</p>
     </header>
     <div class="doc-layout">
       <nav class="toc" aria-label="On this page">
+        <p class="toc-label">0.7 → 0.8</p>
+        <a href="#m8-install">1. Upgrade</a>
+        <a href="#m8-new">2. Optional: new in 0.8</a>
+        <a href="#m8-changelog">Full 0.8.0 changelog</a>
+        <p class="toc-label">0.6 → 0.7</p>
+        <a href="#m7-install">1. Upgrade</a>
+        <a href="#m7-new">2. Optional: new in 0.7</a>
+        <a href="#m7-changelog">Full 0.7.0 changelog</a>
         <p class="toc-label">0.5 → 0.6</p>
         <a href="#m6-install">1. Upgrade</a>
         <a href="#m6-new">2. Optional: new in 0.6</a>
@@ -101,6 +109,61 @@
         <a href="#m-changelog">Full 0.4.0 changelog</a>
       </nav>
       <div class="content">
+        <section class="doc-section" id="m8-install">
+          <h2>1. Upgrade (0.7 → 0.8)</h2>
+<pre data-lang="bash"><code class="language-bash">npm install mythicalpluginmk3@^0.8.0</code></pre>
+          <p>No breaking changes from 0.7, and existing plugins and options keep working. The <code>app</code> option and the new exports are opt-in.</p>
+        </section>
+
+        <section class="doc-section" id="m8-new">
+          <h2>2. Optional: new in 0.8</h2>
+          <ul>
+            <li><strong>Standalone handlers:</strong> <code>defineApp</code> and the <code>app</code> option run commands, components, context menus and events without a plugin. <code>plugins</code> is now optional.</li>
+            <li><strong>CLI handler commands:</strong> <code>mythical create-command</code>, <code>create-component</code>, <code>create-context-menu</code> and <code>create-event</code> write standalone files, and <code>mythical validate</code> finds exported handlers.</li>
+            <li><strong>JSON Schema export:</strong> <code>configJsonSchema(schema)</code> turns a config schema into JSON Schema draft 2020-12 for editors and admin tools.</li>
+          </ul>
+        </section>
+
+        <section class="doc-section" id="m8-changelog">
+          <h2>Full 0.8.0 changelog</h2>
+          <p class="muted">Rendered from <a href="https://github.com/watispro1/MythicalPluginMk3/blob/main/CHANGELOG.md"><code>CHANGELOG.md</code></a>.</p>
+          <!-- docs:migration-changes-080:start --><div class="release-body"><p>Write commands and handlers without a plugin, generate standalone handler files from the CLI, and export config schemas as JSON Schema. Nothing from 0.7.0 was removed, and there are still no runtime dependencies.</p>
+<h4 id="c080-added">Added</h4>
+<ul><li><strong>Standalone app (<code>app</code> option).</strong> <code>createFramework({ app })</code> and <code>createTestHarness({ app })</code> run commands, components, context menus and client events without a plugin wrapper. <code>defineApp({ name, config, commands, contextMenus, components, events })</code> groups them and marks the object so <code>mythical validate</code> finds it. <code>defineEvents({ ... })</code> defines event handlers. The app is stored as a plugin named <code>app</code> (<code>APP_NAME</code>), so gates, config, cooldowns, customIds, middleware, health and config helpers work the same as for a plugin. <code>plugins</code> is now optional, and <code>FrameworkOptions&lt;S&gt;</code> and <code>TestHarnessOptions&lt;S&gt;</code> pass the app's config type to its handlers. An <code>app.name</code> that matches a plugin throws a <code>DefinitionError</code>. New exports: <code>defineApp</code>, <code>defineEvents</code>, <code>APP_NAME</code>, <code>isAppDefinition</code>, <code>isCommandDefinition</code>, <code>isComponentDefinition</code>, <code>isContextMenuDefinition</code>, <code>isEventsDefinition</code> and <code>PluginEvents</code>.</li><li><strong>CLI handler commands.</strong> <code>mythical create-command</code>, <code>mythical create-component</code>, <code>mythical create-context-menu</code> and <code>mythical create-event</code> write standalone handler files in TypeScript, ESM or CommonJS, with an optional <code>--test</code> file. They write to <code>src/commands</code>, <code>src/components</code>, <code>src/context-menus</code> and <code>src/events</code> by default, and the test file uses <code>createTestHarness({ app })</code>. <code>mythical init</code> now starts with a standalone <code>ping</code> command wired through <code>app</code>. <code>mythical validate</code> finds exported handlers and config modules that export <code>app</code>, <code>plugins</code>, <code>commands</code>, <code>components</code>, <code>contextMenus</code> or <code>events</code>.</li><li><strong>JSON Schema export.</strong> <code>configJsonSchema(schema, { title, description })</code> returns a JSON Schema draft 2020-12 object for a config schema, with every field's type, limits, choices and default. Unknown properties are</li></ul>
+<p>disallowed. Limits that JSON Schema cannot express are left out (regex flags other than none, and defaults JSON cannot carry). New exports: <code>configJsonSchema</code>, <code>JSON_SCHEMA_DIALECT</code>, <code>ConfigJsonSchema</code> and <code>ConfigJsonSchemaOptions</code>.</p>
+<ul><li><strong>Docs.</strong> New guide <code>docs/standalone.md</code>, a &quot;Commands without a plugin&quot; section in the README, new CLI sections in <code>docs/cli.md</code>, and API reference entries for the new exports.</li></ul>
+<h4 id="c080-changed">Changed</h4>
+<ul><li><code>FrameworkOptions.plugins</code> is optional when <code>app</code> is given.</li><li><code>field</code> definitions record their JSON Schema constraints and validate limits when the schema is built.</li></ul></div>
+<!-- docs:migration-changes-080:end -->
+        </section>
+
+        <section class="doc-section" id="m7-install">
+          <h2>1. Upgrade (0.6 → 0.7)</h2>
+<pre data-lang="bash"><code class="language-bash">npm install mythicalpluginmk3@^0.7.0</code></pre>
+          <p>No breaking changes from 0.6, and the framework options and defaults are the same. New behaviour is opt-in or lives in subpath exports.</p>
+        </section>
+
+        <section class="doc-section" id="m7-new">
+          <h2>2. Optional: new in 0.7</h2>
+          <ul>
+            <li><strong>CLI:</strong> <code>npx mythical init</code> scaffolds a bot, <code>mythical create-plugin</code> writes a plugin, and <code>mythical validate</code> checks definitions without a Discord client.</li>
+            <li><strong>Test harness:</strong> <code>createTestHarness</code> now has a virtual clock (<code>h.advance(ms)</code>), interaction sessions (<code>h.session()</code>) and payload snapshots (<code>h.payloads()</code>).</li>
+            <li><strong>Observability:</strong> <code>mythicalpluginmk3/observability</code> exports Prometheus text and opt-in health and metrics HTTP endpoints.</li>
+            <li><strong>Storage adapters:</strong> <code>mythicalpluginmk3/storage/sqlite</code>, <code>/storage/redis</code> and <code>/storage/postgres</code> take an injected client and bundle no driver.</li>
+          </ul>
+        </section>
+
+        <section class="doc-section" id="m7-changelog">
+          <h2>Full 0.7.0 changelog</h2>
+          <p class="muted">Rendered from <a href="https://github.com/watispro1/MythicalPluginMk3/blob/main/CHANGELOG.md"><code>CHANGELOG.md</code></a>.</p>
+          <!-- docs:migration-changes-070:start --><div class="release-body"><p>An official CLI, a richer test harness with a virtual clock and interaction sessions, metrics and health export helpers in a new observability subpath, SQLite, Redis and Postgres config store adapters, and new guides. Nothing from 0.6.0 was removed, and there are still no runtime dependencies.</p>
+<h4 id="c070-added">Added</h4>
+<ul><li><strong>CLI (<code>mythical</code>).</strong> The package now has a <code>bin</code> entry (<code>dist/cli.js</code>): <code>mythical init [dir]</code> scaffolds a TypeScript bot (package.json, tsconfig, <code>.env.example</code>, <code>.gitignore</code>, <code>src/index.ts</code>, one example plugin); <code>mythical create-plugin &lt;name&gt;</code> writes a TypeScript, ESM or CommonJS plugin (plus a <code>node:test</code> file with <code>--test</code>, which runs with <code>node --test</code>); <code>mythical validate [files...]</code> loads a <code>mythical.config.ts/.js/.mjs/.cjs</code> or plugin files and reports every problem from <code>validatePlugin</code> and <code>validateRegistry</code> without a client or network. Bad names, existing files and non-empty folders fail loudly before anything is written. Zero runtime dependencies; flags only.</li><li><strong>Test harness virtual clock.</strong> <code>createTestClock()</code> provides <code>now()</code>, <code>advance(ms)</code>, <code>setTimeout</code>/<code>clearTimeout</code> and <code>pending</code>. The harness exposes <code>h.clock</code>, <code>h.now()</code> and <code>await h.advance(ms)</code>. Framework option <code>now</code> (default <code>Date.now</code>) drives cooldowns and guild data export timestamps; <code>SchedulerOptions.timers</code> accepts injected timer functions.</li><li><strong>Interaction sessions.</strong> <code>h.session(defaults)</code> runs command, menu, button, select and modal steps with shared user/guild/permission defaults, tracks <code>session.last</code>, and adds <code>session.pressFromReply()</code> with the new <code>customIdInReply()</code> helper.</li><li><strong>Payload snapshots.</strong> <code>h.payloads()</code> and <code>snapshotPayloads()</code> return sorted, key-stable copies of command and context-menu registration payloads.</li><li><strong>Observability subpath (<code>mythicalpluginmk3/observability</code>).</strong> <code>metricsToPrometheus(metrics, { prefix })</code> renders Prometheus text 0.0.4; <code>createObservabilityHandler({ framework })</code> serves <code>GET /health</code> (200/503 JSON), <code>GET /metrics</code> (Prometheus text or JSON), 404 and 405; <code>createObservabilityServer()</code> starts a localhost-bound <code>node:http</code> server with <code>close()</code>. Uses only <code>node:http</code>; no auto-start and no built-in auth.</li><li><strong>Storage adapters (<code>mythicalpluginmk3/storage/*</code>).</strong> Three zero-dependency <code>ConfigStore</code> implementations that take an injected client: <code>SqliteConfigStore</code> (<code>/storage/sqlite</code>, works with better-sqlite3 and node:sqlite), <code>RedisConfigStore</code> (<code>/storage/redis</code>, one hash per guild) and <code>PostgresConfigStore</code> with <code>ensurePostgresSchema</code> (<code>/storage/postgres</code>, values in JSONB). All reject bad guild ids, plugin keys and non-identifier table names, and copy values in and out.</li><li><strong>Docs.</strong> New guides: <code>docs/services-and-events.md</code>, <code>docs/cli.md</code> and <code>docs/observability.md</code>, plus README sections for the CLI, harness additions, storage adapters and observability export. The API reference now covers the <code>/observability</code> and <code>/storage/*</code> subpath exports too.</li></ul>
+<h4 id="c070-changed">Changed</h4>
+<ul><li><code>FrameworkOptions</code> accepts <code>now?: () =&gt; number</code> for tests; <code>SchedulerOptions</code> accepts <code>timers?: SchedulerTimers</code>. Defaults keep the previous behaviour.</li></ul></div>
+<!-- docs:migration-changes-070:end -->
+        </section>
+
         <section class="doc-section" id="m6-install">
           <h2>1. Upgrade (0.5 → 0.6)</h2>
 <pre data-lang="bash"><code class="language-bash">npm install mythicalpluginmk3@^0.6.0</code></pre>
@@ -290,11 +353,11 @@ console.log(config, exported, scheduler.has("reminder"), scheduler.size);</code>
         <a class="brand" href="./"><img src="favicon.svg" alt="" width="28" height="28" /><span class="brand-name">MythicalPluginMk3</span></a>
         <p>A typed plugin framework for discord.js v14 bots. MIT licensed, no runtime dependencies.</p>
       </div>
-      <div><h2>Learn</h2><ul><li><a href="./#quickstart">Quick start</a></li><li><a href="docs.html">Docs</a></li><li><a href="api.html">API reference</a></li><li><a href="faq.html">FAQ</a></li><li><a href="migration.html">Migrate to 0.5</a></li></ul></div>
+      <div><h2>Learn</h2><ul><li><a href="./#quickstart">Quick start</a></li><li><a href="docs.html">Docs</a></li><li><a href="api.html">API reference</a></li><li><a href="faq.html">FAQ</a></li><li><a href="migration.html">Migrate</a></li></ul></div>
       <div><h2>Build</h2><ul><li><a href="generator.html">Plugin generator</a></li><li><a href="https://github.com/watispro1/MythicalPluginMk3/tree/main/examples">Example bots</a></li><li><a href="./#showcase">Showcase</a></li><li><a href="changelog.html">Changelog</a></li></ul></div>
       <div><h2>Project</h2><ul><li><a href="https://github.com/watispro1/MythicalPluginMk3">GitHub</a></li><li><a href="https://www.npmjs.com/package/mythicalpluginmk3">npm</a></li><li><a href="https://github.com/watispro1/MythicalPluginMk3/releases">Releases</a></li><li><a href="https://github.com/watispro1/MythicalPluginMk3/issues">Issues</a></li><li><a href="https://github.com/watispro1/MythicalPluginMk3/blob/main/CONTRIBUTING.md">Contributing</a></li></ul></div>
     </div>
-    <p class="foot-legal">MythicalPluginMk3 v0.7.0 · MIT licensed · Not affiliated with Discord or discord.js. This site sets no cookies and loads nothing from third parties except the live version and download counts from npm.</p>
+    <p class="foot-legal">MythicalPluginMk3 v0.8.0 · MIT licensed · Not affiliated with Discord or discord.js. This site sets no cookies and loads nothing from third parties except the live version and download counts from npm.</p>
   </div>
 </footer>
 <!-- docs:footer:end -->

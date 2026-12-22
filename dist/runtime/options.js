@@ -61,8 +61,12 @@ function resolveOptions(options) {
         issues.push({ path: "branding.name", message: "is required" });
     if (!options.store || typeof options.store.load !== "function")
         issues.push({ path: "store", message: "must implement ConfigStore" });
-    if (!Array.isArray(options.plugins))
+    if (options.plugins !== undefined && !Array.isArray(options.plugins))
         issues.push({ path: "plugins", message: "must be an array" });
+    const app = options.app;
+    if (app !== undefined && (typeof app !== "object" || app === null || Array.isArray(app))) {
+        issues.push({ path: "app", message: "must be an object of commands, components, contextMenus, events and config" });
+    }
     const prefix = options.customIdPrefix ?? prefixFromName(typeof name === "string" ? name : "");
     if (!(0, customId_1.isValidPrefix)(prefix))
         issues.push({ path: "customIdPrefix", message: "must be 1-16 lowercase letters, digits or -" });

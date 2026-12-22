@@ -1,14 +1,24 @@
-/** `mythical validate`: load plugin modules and check every definition without a client. */
+/** `mythical validate`: load plugin, app and handler modules and check every definition without a client. */
 import { existsSync } from "node:fs";
 import { extname, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { formatIssues, type Issue } from "../errors";
-import { isPlugin } from "../types";
+import { appToPlugin, isAppDefinition, type AppDefinition } from "../app";
+import type { ConfigSchema } from "../config/schema";
+import {
+  isCommandDefinition,
+  isComponentDefinition,
+  isContextMenuDefinition,
+  isEventsDefinition,
+  isPlugin,
+  type Plugin,
+  type PluginEvents,
+} from "../types";
 import { validatePlugin, validateRegistry } from "../validate";
-import type { Plugin } from "../types";
 
 export interface LoadedPlugins {
   readonly plugins: readonly unknown[];
+  readonly app: readonly AppDefinition[];
   readonly reservedCommands: readonly string[];
 }
 
@@ -25,28 +35,71 @@ function isPluginList(value: unknown): value is readonly unknown[] {
   return Array.isArray(value) && value.every((entry) => isPlugin(entry));
 }
 
-/** Plugins exported by a module, either as a config object (`plugins: [...]`) or as plugin exports. */
+/** An app definition, or a plain object with app keys, from a config module's `app` export. */
+function asApp(value: unknown): AppDefinition | null {
+  if (!isRecord(value) || Array.isArray(value)) return null;
+  const keys = ["commands", "contextMenus", "components", "events", "config", "name"];
+  return keys.some((k) => k in value) ? value : null;
+}
+
+function asArray(value: unknown, key: string): unknown[] {
+  if (!Array.isArray(value)) throw new Error(`${key} must be an array`);
+  return value;
+}
+
+/** App pieces from a config module: `export const commands = [...]`, `components`, `contextMenus`, `events`. */
+function collectAppExports(source: Record<string, unknown>, apps: AppDefinition[]): void {
+  const app = asApp(source["app"]);
+  if (app) apps.push(app);
+  if (source["commands"] !== undefined) apps.push({ commands: asArray(source["commands"], "commands") as AppDefinition["commands"] });
+  if (source["contextMenus"] !== undefined) apps.push({ contextMenus: asArray(source["contextMenus"], "contextMenus") as AppDefinition["contextMenus"] });
+  if (source["components"] !== undefined) apps.push({ components: asArray(source["components"], "components") as AppDefinition["components"] });
+  const events = source["events"];
+  if (events !== undefined) {
+    if (!isRecord(events) || Array.isArray(events)) throw new Error("events must be an object of handlers");
+    apps.push({ events });
+  }
+}
+
+/**
+ * Plugins and standalone handlers exported by a module: a config object
+ * (`plugins`, optional `app`, `commands`, `reservedCommands`), or plugin and
+ * handler exports directly.
+ */
 export function pluginsFromModule(mod: Record<string, unknown>): LoadedPlugins {
-  const configLike = [mod["plugins"], isRecord(mod["default"]) ? mod["default"]["plugins"] : undefined].find((value) => Array.isArray(value));
+  const apps: AppDefinition[] = [];
+  const defaultObj = isRecord(mod["default"]) ? mod["default"] : null;
+  const configLike = [mod["plugins"], defaultObj?.["plugins"]].find((value) => Array.isArray(value));
   if (configLike !== undefined) {
     if (!Array.isArray(configLike)) throw new Error("plugins must be an array");
-    const reservedRaw = mod["reservedCommands"] ?? (isRecord(mod["default"]) ? mod["default"]["reservedCommands"] : undefined);
+    const reservedRaw = mod["reservedCommands"] ?? defaultObj?.["reservedCommands"];
     if (reservedRaw !== undefined && (!Array.isArray(reservedRaw) || reservedRaw.some((v) => typeof v !== "string"))) {
       throw new Error("reservedCommands must be an array of command names");
     }
-    return { plugins: configLike as readonly unknown[], reservedCommands: (reservedRaw as readonly string[] | undefined) ?? [] };
+    collectAppExports(mod, apps);
+    if (defaultObj) collectAppExports(defaultObj, apps);
+    return { plugins: configLike as readonly unknown[], app: apps, reservedCommands: (reservedRaw as readonly string[] | undefined) ?? [] };
   }
+
   const plugins: unknown[] = [];
-  const add = (value: unknown): void => {
+  const consider = (value: unknown): void => {
     if (isPlugin(value)) plugins.push(value);
     else if (isPluginList(value)) plugins.push(...value);
+    else if (isCommandDefinition(value)) apps.push({ commands: [value] });
+    else if (isComponentDefinition(value)) apps.push({ components: [value] });
+    else if (isContextMenuDefinition(value)) apps.push({ contextMenus: [value] });
+    else if (isEventsDefinition(value)) apps.push({ events: value });
+    else if (isAppDefinition(value)) apps.push(value);
   };
-  add(mod["default"]);
+  consider(mod["default"]);
   for (const [key, value] of Object.entries(mod)) {
-    if (key !== "default") add(value);
+    if (key === "default") continue;
+    consider(value);
   }
-  if (!plugins.length) throw new Error("no plugins exported (export plugins, a default plugin, or a config object with a plugins array)");
-  return { plugins, reservedCommands: [] };
+  if (!plugins.length && !apps.length) {
+    throw new Error("no plugins or handlers exported (export plugins, a command, a component, a context menu, an events map, or a config object with a plugins array)");
+  }
+  return { plugins, app: apps, reservedCommands: [] };
 }
 
 const TS_HINT = "This Node version cannot load TypeScript files; use Node 22.18 or newer, or pass a .js, .mjs or .cjs file.";
@@ -79,18 +132,45 @@ export interface ValidateResult {
 /** The default config names, in the order they are tried. */
 export const CONFIG_NAMES = ["mythical.config.ts", "mythical.config.js", "mythical.config.mjs", "mythical.config.cjs"] as const;
 
+/** Combines app pieces from several files into one app definition. Null when there are none. */
+function mergeApps(pieces: readonly AppDefinition[]): AppDefinition | null {
+  if (!pieces.length) return null;
+  const events: Record<string, unknown> = {};
+  for (const piece of pieces) Object.assign(events, piece.events ?? {});
+  const merged: {
+    name?: string;
+    config?: ConfigSchema;
+    commands: NonNullable<AppDefinition["commands"]>;
+    contextMenus: NonNullable<AppDefinition["contextMenus"]>;
+    components: NonNullable<AppDefinition["components"]>;
+    events: PluginEvents;
+  } = {
+    commands: pieces.flatMap((p) => p.commands ?? []),
+    contextMenus: pieces.flatMap((p) => p.contextMenus ?? []),
+    components: pieces.flatMap((p) => p.components ?? []),
+    events,
+  };
+  const name = pieces.find((p) => p.name !== undefined)?.name;
+  const config = pieces.find((p) => p.config !== undefined)?.config;
+  if (name !== undefined) merged.name = name;
+  if (config !== undefined) merged.config = config;
+  return merged;
+}
+
 export async function validatePlugins(options: ValidateOptions): Promise<ValidateResult> {
   const paths = options.paths.length ? [...options.paths] : CONFIG_NAMES.filter((name) => existsSync(resolve(options.cwd, name))).slice(0, 1);
   if (!paths.length) {
     return { ok: false, plugins: [], issues: [], loadErrors: [`no plugin files given and no mythical.config.ts/.js/.mjs/.cjs found in ${options.cwd}`] };
   }
   const plugins: unknown[] = [];
+  const appPieces: AppDefinition[] = [];
   const reserved: string[] = [];
   const loadErrors: string[] = [];
   for (const file of paths) {
     try {
       const loaded = pluginsFromModule(await loadModule(file, options.cwd));
       plugins.push(...loaded.plugins);
+      appPieces.push(...loaded.app);
       reserved.push(...loaded.reservedCommands);
     } catch (error) {
       loadErrors.push(error instanceof Error ? error.message : String(error));
@@ -98,6 +178,8 @@ export async function validatePlugins(options: ValidateOptions): Promise<Validat
   }
   if (loadErrors.length) return { ok: false, plugins: [], issues: [], loadErrors };
 
+  const app = mergeApps(appPieces);
+  if (app) plugins.push(appToPlugin(app));
   const issues: Issue[] = [];
   for (const plugin of plugins) issues.push(...validatePlugin(plugin));
   if (!issues.length) issues.push(...validateRegistry(plugins as readonly Plugin[], reserved));

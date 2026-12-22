@@ -31,7 +31,7 @@
   <meta name="twitter:description" content="Install MythicalPluginMk3, then learn its plugins, contexts, config, permissions, components, command registration, helpers, guides and changelog." />
   <meta name="twitter:image" content="https://watispro1.github.io/MythicalPluginMk3/og.png" />
   <meta name="twitter:image:alt" content="MythicalPluginMk3: a typed plugin framework for discord.js v14" />
-  <script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Docs","description":"Install MythicalPluginMk3, then learn its plugins, contexts, config, permissions, components, command registration, helpers, guides and changelog.","url":"https://watispro1.github.io/MythicalPluginMk3/docs.html","dateModified":"2026-12-21","proficiencyLevel":"Beginner","about":{"@type":"SoftwareSourceCode","name":"MythicalPluginMk3","codeRepository":"https://github.com/watispro1/MythicalPluginMk3"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"MythicalPluginMk3","item":"https://watispro1.github.io/MythicalPluginMk3/"},{"@type":"ListItem","position":2,"name":"Docs","item":"https://watispro1.github.io/MythicalPluginMk3/docs.html"}]}]</script>
+  <script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Docs","description":"Install MythicalPluginMk3, then learn its plugins, contexts, config, permissions, components, command registration, helpers, guides and changelog.","url":"https://watispro1.github.io/MythicalPluginMk3/docs.html","dateModified":"2026-12-22","proficiencyLevel":"Beginner","about":{"@type":"SoftwareSourceCode","name":"MythicalPluginMk3","codeRepository":"https://github.com/watispro1/MythicalPluginMk3"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"MythicalPluginMk3","item":"https://watispro1.github.io/MythicalPluginMk3/"},{"@type":"ListItem","position":2,"name":"Docs","item":"https://watispro1.github.io/MythicalPluginMk3/docs.html"}]}]</script>
   <!-- docs:head:end --></head>
 <body data-page="docs">
 <!-- docs:header:start -->
@@ -41,7 +41,7 @@
     <a class="brand" href="./" aria-label="MythicalPluginMk3 home">
       <img src="favicon.svg" alt="" width="28" height="28" />
       <span class="brand-name">MythicalPluginMk3</span>
-      <span class="badge">v0.7.0</span>
+      <span class="badge">v0.8.0</span>
     </a>
     <nav class="mainnav" id="mainnav" aria-label="Main">
       <a href="docs.html" data-nav="docs">Docs</a>
@@ -84,9 +84,10 @@
       <nav class="toc" aria-label="On this page">
         <p class="toc-label">Start</p>
         <a href="#install">Installation</a>
-        <a href="#whats-new">New in 0.5</a>
+        <a href="#whats-new">New in 0.8</a>
         <p class="toc-label">Reference</p>
         <a href="#contexts">Contexts</a>
+        <a href="#app">Commands without plugins</a>
         <a href="#config">Config</a>
         <a href="#permissions">Permissions</a>
         <a href="#components">Components &amp; customIds</a>
@@ -116,8 +117,9 @@
           <summary>On this page</summary>
           <nav aria-label="On this page (mobile)">
             <a href="#install">Installation</a>
-            <a href="#whats-new">New in 0.5</a>
+            <a href="#whats-new">New in 0.8</a>
             <a href="#contexts">Contexts</a>
+            <a href="#app">Commands without plugins</a>
             <a href="#config">Config</a>
             <a href="#permissions">Permissions</a>
             <a href="#components">Components &amp; customIds</a>
@@ -158,22 +160,18 @@
           <p>or in <code>package.json</code>:</p>
           <!-- docs:pkgjson:start --><pre data-lang="json"><code class="language-json">"dependencies": {
   "discord.js": "^14.28.1",
-  "mythicalpluginmk3": "^0.7.0"
+  "mythicalpluginmk3": "^0.8.0"
 }</code></pre><!-- docs:pkgjson:end -->
           <p class="muted">Node.js 22 or newer, and <code>discord.js</code> ^14.20.0 as a peer dependency. New here? The <a href="./#quickstart">quick start</a> builds a working bot in one file.</p>
         </section>
 
         <section class="doc-section" id="whats-new">
-          <h2>New in 0.5</h2>
-          <p>0.5.0 adds a plugin runtime for bots that change while they run, and fixes lifecycle edge cases. Nothing from 0.4 was removed; upgrading? Read the <a href="migration.html">migration guide</a>, or the <a href="changelog.html">changelog</a> for everything.</p>
+          <h2>New in 0.8</h2>
+          <p>0.8.0 lets you write commands and handlers without a plugin, adds CLI generators for those handlers, and exports a config schema as JSON Schema. Nothing from 0.7 was removed; upgrading? Read the <a href="migration.html">migration guide</a>, or the <a href="changelog.html">changelog</a> for everything.</p>
           <ul>
-            <li><strong>Hot reload:</strong> <code>reloadPlugin(name, next)</code>, <code>loadPlugin(plugin)</code> and <code>unloadPlugin(name)</code> while the bot runs, with dependents reloaded around the plugin and <code>commandsChanged</code> telling you when to re-register.</li>
-            <li><strong>Scoped resources:</strong> <code>ctx.on</code>, <code>ctx.setInterval</code>, <code>ctx.setTimeout</code> and <code>ctx.onCleanup</code> are released by themselves on unload and reload.</li>
-            <li><strong>Versions:</strong> <code>version: "1.2.0"</code> on a plugin and ranges in <code>dependsOn: ["economy@^1.2.0"]</code>, checked at startup.</li>
-            <li><strong>Hooks:</strong> <code>onError</code> for a plugin's failing handlers, <code>validateConfig</code> for rules across config fields, and a scoped <code>ctx.log</code>.</li>
-            <li><strong>Health:</strong> <code>framework.health()</code> and <code>formatHealth()</code>: per-plugin status, listeners, running handlers and errors.</li>
-            <li><strong>Testing:</strong> <code>createTestHarness</code> and mock interactions from <code>mythicalpluginmk3/testing</code>.</li>
-            <li><strong>ES module types:</strong> <code>framework.attach(client)</code> type-checks under NodeNext in an ES module bot.</li>
+            <li><strong>Commands without a plugin:</strong> pass <code>app</code> to <code>createFramework</code> (or <code>createTestHarness</code>) with <code>defineApp({ commands, components, contextMenus, events, config })</code>. The app runs under the name <code>app</code> with the same gates, config, cooldowns and customIds as a plugin. See <a href="#app">Commands without plugins</a> and <a href="standalone.html">the standalone guide</a>.</li>
+            <li><strong>CLI handler commands:</strong> <code>mythical create-command</code>, <code>create-component</code>, <code>create-context-menu</code> and <code>create-event</code> write standalone handler files. <code>mythical init</code> starts with a standalone <code>ping</code> command, and <code>mythical validate</code> checks exported handlers and app config modules. See <a href="cli.html">the CLI guide</a>.</li>
+            <li><strong>JSON Schema export:</strong> <code>configJsonSchema(schema, { title, description })</code> returns a JSON Schema draft 2020-12 object with every field's type, limits, choices and default, for editors and admin panels. See <a href="#config">Config</a>.</li>
           </ul>
 <pre data-check><code class="language-ts">import { definePlugin, formatHealth } from "mythicalpluginmk3";
 import { createTestHarness } from "mythicalpluginmk3/testing";
@@ -186,6 +184,7 @@ const ping = definePlugin({
 });
 
 const h = await createTestHarness({ plugins: [ping] });
+await h.advance(60_000);
 const res = await h.command("ping");
 console.log(res.lastReply, formatHealth(h.framework.health()));
 await h.dispose();</code></pre>
@@ -197,6 +196,43 @@ await h.dispose();</code></pre>
 <div class="table-wrap"><table><thead><tr><th scope="col">Field</th><th scope="col">What it is</th></tr></thead><tbody><tr><td><code>interaction</code></td><td>The discord.js interaction.</td></tr><tr><td><code>config</code></td><td>This guild's config, typed from the schema (defaults in DMs).</td></tr><tr><td><code>configIssues</code></td><td>Stored values that were ignored because they don't fit the schema.</td></tr><tr><td><code>level</code></td><td>The member's permission level.</td></tr><tr><td><code>premium</code></td><td><code>isPremium()</code> and <code>limit(key, free)</code> from the host's Premium hooks.</td></tr><tr><td><code>customId(handler, ...args)</code></td><td>A customId for one of this plugin's components.</td></tr><tr><td><code>replyPrivately(text)</code></td><td>Reply, edit or follow up as the interaction allows; never throws; never pings.</td></tr><tr><td><code>useCooldown(key, ms)</code></td><td>A cooldown the plugin keeps itself: <code>null</code> when free (and starts it), else seconds left.</td></tr><tr><td><code>args</code>, <code>version</code></td><td>Components only: the customId arguments and the version it was made with.</td></tr></tbody></table></div>
 <p>Lifecycle and event handlers get <code>LifecycleContext</code> / <code>EventContext</code>, with <code>config(guildId)</code>, <code>setConfig(guildId, patch)</code>, <code>enabledIn(guildId)</code>, <code>useCooldown(key, ms)</code>, the scoped resources below (<code>on</code>, <code>setTimeout</code>, <code>setInterval</code>, <code>onCleanup</code>) and, for events, <code>client</code>.</p>
 <p>Every context's <code>log</code> is the host logger scoped to the plugin: a logger with <code>child()</code> (pino, winston) gets <code>child({ plugin: &quot;greet&quot; })</code>, any other gets a <code>[greet] </code> prefix on each line.</p>
+</section>
+<section class="doc-section" id="app">
+<h2>Commands without a plugin</h2>
+<p><code>createFramework({ app })</code> takes commands, context menus, components, client events and a config schema directly, with no plugin wrapper:</p>
+<pre data-lang="ts"><code class="language-ts">import { createFramework, defineCommand, defineComponent, defineEvents, field, MemoryConfigStore } from &quot;mythicalpluginmk3&quot;;
+
+const config = { greeting: field.string(&quot;Hello&quot;) };
+
+const ping = defineCommand&lt;typeof config&gt;({
+  name: &quot;ping&quot;,
+  description: &quot;Ping the bot&quot;,
+  cooldown: 3000,
+  async run(ctx) {
+    await ctx.interaction.reply(`${ctx.config.greeting} from /ping`);
+  },
+});
+
+const again = defineComponent&lt;typeof config&gt;({
+  name: &quot;again&quot;,
+  version: 1,
+  async run(ctx) {
+    await ctx.replyPrivately(ctx.config.greeting);
+  },
+});
+
+const events = defineEvents&lt;typeof config&gt;({
+  guildCreate(ctx, guild) {
+    ctx.log.info(`Joined ${guild.id}`);
+  },
+});
+
+const framework = createFramework({
+  branding: { name: &quot;Mybot&quot; },
+  store: new MemoryConfigStore(),
+  app: { config, commands: [ping], components: [again], events },
+});</code></pre>
+<p>Handlers use the same <code>CommandContext</code>, <code>ComponentContext</code>, <code>ContextMenuContext</code> and <code>EventContext</code> types as handlers in a plugin, including <code>ctx.config</code> (<code>ctx.config(guildId)</code> in events), <code>ctx.level</code>, <code>ctx.customId()</code> and <code>ctx.replyPrivately()</code>. The app is stored and logged under the name <code>&quot;app&quot;</code> (customIds look like <code>mybot:app:again:v1</code>), and its config is saved with <code>framework.setPluginConfig(&quot;app&quot;, guildId, patch)</code>. Set <code>app.name</code> to change it; the name cannot match a plugin in the same framework. <code>defineApp({ ... })</code> groups the same fields in one object, which <code>mythical validate</code> recognises. <code>plugins</code> is optional, so a bot with only an app needs no plugin at all.</p>
 </section>
 <section class="doc-section" id="config">
 <h2>Config</h2>
@@ -211,6 +247,12 @@ await h.dispose();</code></pre>
   validateConfig: (v) =&gt; (v.min &gt; v.max ? &quot;min must not be above max&quot; : undefined),
 });</code></pre>
 <p>Defaults are frozen copies, so a handler can't change a list or record default for every guild by mutating it.</p>
+<p>For tools, editors and admin panels, <code>configJsonSchema(schema, { title, description })</code> returns a JSON Schema (draft 2020-12) with every field's type, limits, choices and default. Unknown properties are disallowed. Regex flags other than none are not part of JSON Schema, so only the pattern source is written. Length limits count UTF-16 units in the framework but code points in JSON Schema, so an emoji counts as two at runtime and one in the schema. Defaults that JSON cannot carry (functions, NaN, Infinity) are left out.</p>
+<pre data-lang="ts"><code class="language-ts">import { configJsonSchema, field } from &quot;mythicalpluginmk3&quot;;
+
+const schema = { greeting: field.string(&quot;Hello&quot;, { maxLength: 100 }) };
+const jsonSchema = configJsonSchema(schema, { title: &quot;Greeting&quot; });
+// properties.greeting = { type: &quot;string&quot;, maxLength: 100, default: &quot;Hello&quot; }</code></pre>
 </section>
 <section class="doc-section" id="permissions">
 <h2>Permissions</h2>
@@ -294,7 +336,7 @@ console.log(formatHealth(health)); // a few readable lines for an owner-only /st
 </section>
 <section class="doc-section" id="testing">
 <h2>Testing your plugins</h2>
-<p><code>mythicalpluginmk3/testing</code> runs plugins through the real framework with a mock client and mock interactions that record every reply:</p>
+<p><code>mythicalpluginmk3/testing</code> runs plugins and app handlers through the real framework with a mock client and mock interactions that record every reply:</p>
 <pre data-lang="ts"><code class="language-ts">import { test } from &quot;node:test&quot;;
 import assert from &quot;node:assert/strict&quot;;
 import { createTestHarness } from &quot;mythicalpluginmk3/testing&quot;;
@@ -307,7 +349,7 @@ test(&quot;/hello greets&quot;, async () =&gt; {
   assert.equal(h.framework.health().ok, true);
   await h.dispose();
 });</code></pre>
-<p><code>h.emit(event, ...args)</code> emits a client event and resolves once every plugin handler for it finished. The harness also has <code>press(customId)</code>, <code>select(customId, values)</code>, <code>submitModal(customId, fields)</code> and <code>autocomplete(name, typed)</code>, plus <code>h.framework</code>, <code>h.client</code> and <code>h.logs</code>. Any framework option can be passed (<code>premium</code>, <code>botOwnerIds</code>, <code>messages</code>, ...). The mocks (<code>mockCommand</code>, <code>mockButton</code>, <code>mockSelect</code>, <code>mockModal</code>, <code>mockAutocomplete</code>, <code>MockClient</code>) and <code>recordingLogger</code> are exported for tests that don't need a framework.</p>
+<p><code>h.emit(event, ...args)</code> emits a client event and resolves once every plugin handler for it finished. The harness also has <code>press(customId)</code>, <code>select(customId, values)</code>, <code>submitModal(customId, fields)</code> and <code>autocomplete(name, typed)</code>, plus <code>h.framework</code>, <code>h.client</code> and <code>h.logs</code>. Any framework option can be passed (<code>premium</code>, <code>botOwnerIds</code>, <code>messages</code>, <code>app</code>, ...). The mocks (<code>mockCommand</code>, <code>mockButton</code>, <code>mockSelect</code>, <code>mockModal</code>, <code>mockAutocomplete</code>, <code>MockClient</code>) and <code>recordingLogger</code> are exported for tests that don't need a framework.</p>
 <ul><li><strong>Virtual time.</strong> The harness has a clock: <code>h.now()</code> and <code>await h.advance(ms)</code>. Cooldowns use it automatically. Pass it to a scheduler with <code>createScheduler({ now: h.clock.now, timers: h.clock })</code> and advanced time fires due jobs. A framework option <code>now</code> can be set directly for other tests.</li><li><strong>Sessions.</strong> <code>h.session({ userId, guildId, permissions })</code> returns an object whose interactions share those defaults. <code>session.pressFromReply({ label: &quot;Yes&quot; })</code> presses a button from the last reply, found with <code>customIdInReply()</code>.</li><li><strong>Payload snapshots.</strong> <code>h.payloads()</code> and <code>snapshotPayloads()</code> return sorted, key-stable copies of the command and context-menu registration payloads.</li></ul>
 <p>See <a href="https://github.com/watispro1/MythicalPluginMk3/blob/main/docs/services-and-events.md">the services and event bus guide</a> for service and event patterns, and <a href="https://github.com/watispro1/MythicalPluginMk3/blob/main/docs/cli.md">the CLI guide</a> for flags and <code>mythical validate</code>.</p>
 </section>
@@ -404,9 +446,9 @@ console.log(snap, byCategory, ERROR_CODES);</code></pre>
         <section class="doc-section" id="guides">
           <h2>Guides</h2>
 <!-- docs:guides:start --><p class="muted">The guides in <a href="https://github.com/watispro1/MythicalPluginMk3/tree/main/docs"><code>docs/</code></a>, rendered here. Each one also opens on GitHub.</p>
-<div class="chips"><a class="chip" href="#guide-cli">CLI</a><a class="chip" href="#guide-observability">Observability export</a><a class="chip" href="#guide-plugins">Dependencies, switches and config hooks</a><a class="chip" href="#guide-services-and-events">Services and the event bus</a><a class="chip" href="#guide-storage">Storage</a></div>
+<div class="chips"><a class="chip" href="#guide-cli">CLI</a><a class="chip" href="#guide-observability">Observability export</a><a class="chip" href="#guide-plugins">Dependencies, switches and config hooks</a><a class="chip" href="#guide-services-and-events">Services and the event bus</a><a class="chip" href="#guide-standalone">Commands and handlers without plugins</a><a class="chip" href="#guide-storage">Storage</a></div>
 <article class="guide" id="guide-cli"><header class="guide-head"><h3>CLI</h3><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/docs/cli.md">docs/cli.md</a></header>
-<p>The package ships a zero-dependency command line tool, <code>mythical</code>. It scaffolds a TypeScript bot, adds a plugin, and checks plugin definitions without starting a Discord client.</p>
+<p>The package ships a zero-dependency command line tool, <code>mythical</code>. It scaffolds a TypeScript bot, adds a plugin or standalone handler, and checks definitions without starting a Discord client.</p>
 <pre data-lang="bash"><code class="language-bash">npx mythical init my-bot
 cd my-bot
 npm install</code></pre>
@@ -420,27 +462,41 @@ tsconfig.json    strict TypeScript, output in dist/
 .env.example     DISCORD_TOKEN, OWNER_ID, DEV_GUILD_ID
 .gitignore       node_modules/, dist/, .env
 src/index.ts     client start-up, framework attach, command registration, shutdown
+src/commands/ping.ts    a standalone /ping command wired into createFramework({ app })
 src/plugins/example.ts</code></pre>
-<ul><li><code>--name &lt;bot name&gt;</code> sets the branding name and customId prefix. The default is the folder name. Nothing is hard-coded to a particular bot.</li><li>A folder that is not empty is refused with an error before any file is written. Pass <code>--force</code> to write the scaffold into it. Other files in the folder are kept.</li><li>The generated <code>package.json</code> depends on the same framework version as the CLI that created it.</li></ul>
+<ul><li><code>--name &lt;bot name&gt;</code> sets the branding name and customId prefix. The default is the folder name. Nothing is hard-coded to a particular bot.</li><li>A folder that is not empty is refused with an error before any file is written. Pass <code>--force</code> to write the scaffold into it. Other files in the folder are kept.</li><li>The generated <code>package.json</code> depends on the same framework version as the CLI that created it.</li><li>The generated <code>tsconfig.json</code> sets <code>allowJs</code> and <code>checkJs</code>, so JavaScript plugins in <code>src/</code> are type-checked by <code>npm run build</code> too.</li></ul>
 <h3 id="cli-mythical-create-plugin"><code>mythical create-plugin &lt;name&gt;</code></h3>
 <p>Writes a plugin file in <code>src/plugins</code> by default:</p>
 <pre data-lang="bash"><code class="language-bash">npx mythical create-plugin economy --dir src/plugins --test</code></pre>
-<ul><li>Default output is TypeScript (<code>economy.ts</code>). Use <code>--esm</code> for <code>.mjs</code> or <code>--cjs</code> (or <code>--js</code>) for CommonJS <code>.js</code>.</li><li><code>--test</code> also writes a <code>node:test</code> file that runs the command through <code>createTestHarness</code>. Run it with <code>node --test</code> (for example <code>node --test src/plugins/economy.test.ts</code> on Node 22.18 or newer). The test imports the plugin with its <code>.ts</code> extension; the generated <code>tsconfig.json</code> sets <code>rewriteRelativeImportExtensions</code> so <code>tsc</code> accepts that too.</li><li>The name must follow the framework's plugin name rule: start with a letter, then up to 31 lowercase letters, digits or dashes. Bad names fail with the same rule the framework uses at startup.</li><li>Existing files are never overwritten; the command fails and names the file.</li><li>Use <code>--dir &lt;folder&gt;</code> to write somewhere else.</li></ul>
+<ul><li>Default output is TypeScript (<code>economy.ts</code>). Use <code>--esm</code> for <code>.mjs</code> or <code>--cjs</code> (or <code>--js</code>) for CommonJS <code>.js</code>.</li><li>Generated JavaScript plugins include JSDoc types (<code>Plugin</code> and <code>CommandContext</code> from <code>mythicalpluginmk3</code>), so editors give autocomplete and type errors wherever <code>allowJs</code> and <code>checkJs</code> are on.</li><li><code>--test</code> also writes a <code>node:test</code> file that runs the command through <code>createTestHarness</code>. Run it with <code>node --test</code> (for example <code>node --test src/plugins/economy.test.ts</code> on Node 22.18 or newer). The test imports the plugin with its <code>.ts</code> extension; the generated <code>tsconfig.json</code> sets <code>rewriteRelativeImportExtensions</code> so <code>tsc</code> accepts that too.</li><li>The name must follow the framework's plugin name rule: start with a letter, then up to 31 lowercase letters, digits or dashes. Bad names fail with the same rule the framework uses at startup.</li><li>Existing files are never overwritten; the command fails and names the file.</li><li>Use <code>--dir &lt;folder&gt;</code> to write somewhere else.</li></ul>
+<h3 id="cli-mythical-create-command-create-component-create-context-menu-and-create-event"><code>mythical create-command</code>, <code>create-component</code>, <code>create-context-menu</code> and <code>create-event</code></h3>
+<p>Write standalone handlers for the framework's <code>app</code> option, with no plugin file:</p>
+<pre data-lang="bash"><code class="language-bash">npx mythical create-command ping --test
+npx mythical create-component confirm
+npx mythical create-context-menu inspect-user --esm
+npx mythical create-event guildMemberAdd --cjs</code></pre>
+<ul><li>Default folders: <code>src/commands</code>, <code>src/components</code>, <code>src/context-menus</code> and <code>src/events</code>. Use <code>--dir &lt;folder&gt;</code> to write somewhere else.</li><li>Default output is TypeScript. Use <code>--esm</code> for <code>.mjs</code> or <code>--cjs</code> (or <code>--js</code>) for CommonJS <code>.js</code>. Generated JavaScript files carry JSDoc types (<code>CommandDefinition</code>, <code>CommandContext</code>, <code>ComponentDefinition</code>, ...).</li><li><code>--test</code> also writes a <code>node:test</code> file that runs the handler through <code>createTestHarness({ app: { ... } })</code>.</li><li>Names follow the framework's rules: commands use 1-32 lowercase letters, digits, <code>-</code> or <code>_</code>; components use lowercase letters, digits or <code>-</code>; context menus use 1-32 characters (shown title-cased); events use a discord.js client event name such as <code>guildMemberAdd</code>.</li><li>Existing files are never overwritten; the command fails and names the file.</li></ul>
+<p>Add the generated export to the <code>app</code> option of <code>createFramework</code>, for example <code>app: { commands: [pingCommand] }</code>.</p>
 <h3 id="cli-mythical-validate-files"><code>mythical validate [files...]</code></h3>
-<p>Checks plugin definitions with <code>validatePlugin</code> and <code>validateRegistry</code>, without a Discord client, login or network. It reports every problem in one run and exits with code 1 when anything is wrong:</p>
+<p>Checks plugin and standalone handler definitions with <code>validatePlugin</code> and <code>validateRegistry</code>, without a Discord client, login or network. It reports every problem in one run and exits with code 1 when anything is wrong:</p>
 <pre data-lang="bash"><code class="language-bash">npx mythical validate
 npx mythical validate src/plugins/economy.ts src/plugins/shop.ts
 npx mythical validate --config mythical.config.ts</code></pre>
-<p>With no files, it looks in the current folder for <code>mythical.config.ts</code>, <code>mythical.config.js</code>, <code>mythical.config.mjs</code> or <code>mythical.config.cjs</code> (first one found). Two module shapes work:</p>
-<pre data-lang="ts"><code class="language-ts">// mythical.config.ts: a config object with plugins and optional reserved names
+<p>With no files, it looks in the current folder for <code>mythical.config.ts</code>, <code>mythical.config.js</code>, <code>mythical.config.mjs</code> or <code>mythical.config.cjs</code> (first one found). Three module shapes work:</p>
+<pre data-lang="ts"><code class="language-ts">// mythical.config.ts: plugins plus optional reserved names and standalone handlers
+import { defineCommand } from &quot;mythicalpluginmk3&quot;;
 import { greetPlugin } from &quot;./src/plugins/greet&quot;;
 import { shopPlugin } from &quot;./src/plugins/shop&quot;;
 
 export const plugins = [greetPlugin, shopPlugin];
-export const reservedCommands = [&quot;help&quot;];</code></pre>
-<p>or a module that exports plugins directly (named exports, a default export, or an array of plugins):</p>
+export const reservedCommands = [&quot;help&quot;];
+export const commands = [defineCommand({ name: &quot;ping&quot;, description: &quot;Pong&quot;, async run(ctx) { await ctx.replyPrivately(&quot;pong&quot;); } })];</code></pre>
+<p>A config module can also export <code>app</code> (from <code>defineApp</code>), <code>components</code>, <code>contextMenus</code> and <code>events</code>; standalone exports are collected into the app and checked next to the plugins. Or a module can export plugins and handlers directly (named exports, a default export, or an array of plugins):</p>
 <pre data-lang="ts"><code class="language-ts">// src/plugins/greet.ts
-export const greetPlugin = definePlugin({ /* ... */ });</code></pre>
+export const greetPlugin = definePlugin({ /* ... */ });
+
+// src/commands/ping.ts (from mythical create-command): checked as the app
+export const pingCommand = defineCommand({ /* ... */ });</code></pre>
 <p>The checker catches everything the framework checks at startup: bad names and descriptions, duplicate commands and custom menus across plugins, commands that clash with the host's <code>reservedCommands</code>, dependency ranges, missing or circular dependencies, bad cooldown and level values, component versions, and so on.</p>
 <h4 id="cli-typescript-files">TypeScript files</h4>
 <p>Plugin and config files written in TypeScript are loaded with Node's built-in type stripping. This needs <strong>Node 22.18 or newer</strong> (Node 24 works). Use plain erasable TypeScript: no enums, namespaces, parameter properties or path aliases. When Node cannot load <code>.ts</code> files at all, the CLI adds this hint to the Node error. JavaScript files (<code>.js</code>, <code>.mjs</code>, <code>.cjs</code>) work on any supported Node version.</p>
@@ -641,6 +697,59 @@ await h.framework.reloadPlugin(&quot;economy&quot;, economyPlugin);
 await h.dispose();</code></pre>
 <p>For an event test, emit from the framework and wait for handlers with <code>h.framework.emitEvent(KEY, payload)</code> or call the plugin command that emits. <code>h.advance(ms)</code> moves the virtual clock when timers or cooldowns are involved.</p>
 </article>
+<article class="guide" id="guide-standalone"><header class="guide-head"><h3>Commands and handlers without plugins</h3><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/docs/standalone.md">docs/standalone.md</a></header>
+<p>The framework also works without plugins. Pass <code>commands</code>, <code>contextMenus</code>, <code>components</code>, <code>events</code> and a typed <code>config</code> schema in the <code>app</code> option of <code>createFramework</code> or <code>createTestHarness</code>:</p>
+<pre data-lang="ts"><code class="language-ts">import { createFramework, defineCommand, defineEvents, field, MemoryConfigStore } from &quot;mythicalpluginmk3&quot;;
+
+const config = {
+  prefix: field.string(&quot;!&quot;),
+  enabled: field.boolean(true),
+};
+
+const ping = defineCommand&lt;typeof config&gt;({
+  name: &quot;ping&quot;,
+  description: &quot;Pong&quot;,
+  guildOnly: true,
+  async run(ctx) {
+    await ctx.replyPrivately(ctx.config.enabled ? &quot;pong&quot; : &quot;off&quot;);
+  },
+});
+
+const events = defineEvents&lt;typeof config&gt;({
+  guildCreate(ctx, guild) {
+    ctx.log.info(`Joined ${guild.id}`);
+  },
+});
+
+const framework = createFramework({
+  branding: { name: &quot;Mybot&quot; },
+  store: new MemoryConfigStore(),
+  app: { config, commands: [ping], events },
+});</code></pre>
+<p><code>plugins</code> is optional, so an app can be the whole bot. Plugins and the app can share one framework; their command names, context menus and config keys must not clash.</p>
+<h3 id="standalone-what-the-app-gets">What the app gets</h3>
+<p>The app is an internal plugin named <code>app</code> (change it with <code>app.name</code>):</p>
+<ul><li>The same gates as a plugin: guild-only, permission levels, per-guild overrides, Premium, cooldowns, bot permissions and middleware.</li><li>Typed config in every handler: <code>ctx.config</code> for commands, components and context menus, and <code>ctx.config(guildId)</code> in event handlers.</li><li>Versioned component customIds: <code>prefix:app:handler:v1:args</code>. Use <code>ctx.customId(&quot;again&quot;, userId)</code> inside a command, and <code>framework.customId(&quot;app&quot;, &quot;again&quot;)</code> outside one.</li><li>Health, diagnostics, metrics and <code>setPluginConfig(&quot;app&quot;, guildId, patch)</code> work the same as for a plugin.</li></ul>
+<p><code>defineApp({ name, config, commands, contextMenus, components, events })</code> groups the fields in one object. <code>mythical validate</code> recognises it, and so does a config module that exports <code>app</code> or exports <code>commands</code>, <code>components</code>, <code>contextMenus</code> or <code>events</code> next to <code>plugins</code>.</p>
+<h3 id="standalone-cli-helpers">CLI helpers</h3>
+<p><code>mythical</code> writes standalone handler files too:</p>
+<pre data-lang="bash"><code class="language-bash">npx mythical create-command ping --test
+npx mythical create-component confirm
+npx mythical create-context-menu inspect-user
+npx mythical create-event guildMemberAdd</code></pre>
+<p>Each command takes <code>--dir &lt;folder&gt;</code>, <code>--esm</code>, <code>--cjs</code>/<code>--js</code> and <code>--test</code>. The generated files export one definition that you pass to <code>app</code>:</p>
+<pre data-lang="ts"><code class="language-ts">import { createFramework, MemoryConfigStore } from &quot;mythicalpluginmk3&quot;;
+import { pingCommand } from &quot;./commands/ping&quot;;
+
+const framework = createFramework({
+  branding: { name: &quot;Mybot&quot; },
+  store: new MemoryConfigStore(),
+  app: { commands: [pingCommand] },
+});</code></pre>
+<p>See <a href="https://github.com/watispro1/MythicalPluginMk3/blob/main/docs/cli.md">the CLI guide</a> for every flag and the name rules.</p>
+<h3 id="standalone-testing">Testing</h3>
+<p><code>createTestHarness({ app: { commands: [ping] } })</code> runs the app through the real framework, so <code>h.command(&quot;ping&quot;)</code>, <code>h.press(...)</code>, <code>h.userMenu(...)</code> and <code>h.emit(...)</code> work as they do for plugins.</p>
+</article>
 <article class="guide" id="guide-storage"><header class="guide-head"><h3>Storage</h3><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/blob/main/docs/storage.md">docs/storage.md</a></header>
 <h3 id="storage-built-in-store-adapters">Built-in store adapters</h3>
 <p>All of these implement <code>ConfigStore</code>. Each one takes an injected client and bundles no driver, so the package keeps zero runtime dependencies and you use the driver you already have:</p>
@@ -713,7 +822,15 @@ else if (result.migrated) await save(result.values);</code></pre>
         <section class="doc-section" id="changelog">
           <h2>Changelog</h2>
           <p class="muted">From <a href="https://github.com/watispro1/MythicalPluginMk3/blob/main/CHANGELOG.md"><code>CHANGELOG.md</code></a>. Before 1.0 a minor release may change the API; the changelog says when it does.</p>
-<!-- docs:changelog:start --><details class="release" id="v0-7-0" open><summary><span class="rel-v">0.7.0</span><time datetime="2026-12-21">2026-12-21</time><span class="tag-new">latest</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/releases/tag/v0.7.0">release</a></summary>
+<!-- docs:changelog:start --><details class="release" id="v0-8-0" open><summary><span class="rel-v">0.8.0</span><time datetime="2026-12-22">2026-12-22</time><span class="tag-new">latest</span><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/releases/tag/v0.8.0">release</a></summary>
+<div class="release-body"><p>Write commands and handlers without a plugin, generate standalone handler files from the CLI, and export config schemas as JSON Schema. Nothing from 0.7.0 was removed, and there are still no runtime dependencies.</p>
+<h4 id="v080-added">Added</h4>
+<ul><li><strong>Standalone app (<code>app</code> option).</strong> <code>createFramework({ app })</code> and <code>createTestHarness({ app })</code> run commands, components, context menus and client events without a plugin wrapper. <code>defineApp({ name, config, commands, contextMenus, components, events })</code> groups them and marks the object so <code>mythical validate</code> finds it. <code>defineEvents({ ... })</code> defines event handlers. The app is stored as a plugin named <code>app</code> (<code>APP_NAME</code>), so gates, config, cooldowns, customIds, middleware, health and config helpers work the same as for a plugin. <code>plugins</code> is now optional, and <code>FrameworkOptions&lt;S&gt;</code> and <code>TestHarnessOptions&lt;S&gt;</code> pass the app's config type to its handlers. An <code>app.name</code> that matches a plugin throws a <code>DefinitionError</code>. New exports: <code>defineApp</code>, <code>defineEvents</code>, <code>APP_NAME</code>, <code>isAppDefinition</code>, <code>isCommandDefinition</code>, <code>isComponentDefinition</code>, <code>isContextMenuDefinition</code>, <code>isEventsDefinition</code> and <code>PluginEvents</code>.</li><li><strong>CLI handler commands.</strong> <code>mythical create-command</code>, <code>mythical create-component</code>, <code>mythical create-context-menu</code> and <code>mythical create-event</code> write standalone handler files in TypeScript, ESM or CommonJS, with an optional <code>--test</code> file. They write to <code>src/commands</code>, <code>src/components</code>, <code>src/context-menus</code> and <code>src/events</code> by default, and the test file uses <code>createTestHarness({ app })</code>. <code>mythical init</code> now starts with a standalone <code>ping</code> command wired through <code>app</code>. <code>mythical validate</code> finds exported handlers and config modules that export <code>app</code>, <code>plugins</code>, <code>commands</code>, <code>components</code>, <code>contextMenus</code> or <code>events</code>.</li><li><strong>JSON Schema export.</strong> <code>configJsonSchema(schema, { title, description })</code> returns a JSON Schema draft 2020-12 object for a config schema, with every field's type, limits, choices and default. Unknown properties are</li></ul>
+<p>disallowed. Limits that JSON Schema cannot express are left out (regex flags other than none, and defaults JSON cannot carry). New exports: <code>configJsonSchema</code>, <code>JSON_SCHEMA_DIALECT</code>, <code>ConfigJsonSchema</code> and <code>ConfigJsonSchemaOptions</code>.</p>
+<ul><li><strong>Docs.</strong> New guide <code>docs/standalone.md</code>, a &quot;Commands without a plugin&quot; section in the README, new CLI sections in <code>docs/cli.md</code>, and API reference entries for the new exports.</li></ul>
+<h4 id="v080-changed">Changed</h4>
+<ul><li><code>FrameworkOptions.plugins</code> is optional when <code>app</code> is given.</li><li><code>field</code> definitions record their JSON Schema constraints and validate limits when the schema is built.</li></ul></div></details>
+<details class="release" id="v0-7-0"><summary><span class="rel-v">0.7.0</span><time datetime="2026-12-21">2026-12-21</time><a class="src" href="https://github.com/watispro1/MythicalPluginMk3/releases/tag/v0.7.0">release</a></summary>
 <div class="release-body"><p>An official CLI, a richer test harness with a virtual clock and interaction sessions, metrics and health export helpers in a new observability subpath, SQLite, Redis and Postgres config store adapters, and new guides. Nothing from 0.6.0 was removed, and there are still no runtime dependencies.</p>
 <h4 id="v070-added">Added</h4>
 <ul><li><strong>CLI (<code>mythical</code>).</strong> The package now has a <code>bin</code> entry (<code>dist/cli.js</code>): <code>mythical init [dir]</code> scaffolds a TypeScript bot (package.json, tsconfig, <code>.env.example</code>, <code>.gitignore</code>, <code>src/index.ts</code>, one example plugin); <code>mythical create-plugin &lt;name&gt;</code> writes a TypeScript, ESM or CommonJS plugin (plus a <code>node:test</code> file with <code>--test</code>, which runs with <code>node --test</code>); <code>mythical validate [files...]</code> loads a <code>mythical.config.ts/.js/.mjs/.cjs</code> or plugin files and reports every problem from <code>validatePlugin</code> and <code>validateRegistry</code> without a client or network. Bad names, existing files and non-empty folders fail loudly before anything is written. Zero runtime dependencies; flags only.</li><li><strong>Test harness virtual clock.</strong> <code>createTestClock()</code> provides <code>now()</code>, <code>advance(ms)</code>, <code>setTimeout</code>/<code>clearTimeout</code> and <code>pending</code>. The harness exposes <code>h.clock</code>, <code>h.now()</code> and <code>await h.advance(ms)</code>. Framework option <code>now</code> (default <code>Date.now</code>) drives cooldowns and guild data export timestamps; <code>SchedulerOptions.timers</code> accepts injected timer functions.</li><li><strong>Interaction sessions.</strong> <code>h.session(defaults)</code> runs command, menu, button, select and modal steps with shared user/guild/permission defaults, tracks <code>session.last</code>, and adds <code>session.pressFromReply()</code> with the new <code>customIdInReply()</code> helper.</li><li><strong>Payload snapshots.</strong> <code>h.payloads()</code> and <code>snapshotPayloads()</code> return sorted, key-stable copies of command and context-menu registration payloads.</li><li><strong>Observability subpath (<code>mythicalpluginmk3/observability</code>).</strong> <code>metricsToPrometheus(metrics, { prefix })</code> renders Prometheus text 0.0.4; <code>createObservabilityHandler({ framework })</code> serves <code>GET /health</code> (200/503 JSON), <code>GET /metrics</code> (Prometheus text or JSON), 404 and 405; <code>createObservabilityServer()</code> starts a localhost-bound <code>node:http</code> server with <code>close()</code>. Uses only <code>node:http</code>; no auto-start and no built-in auth.</li><li><strong>Storage adapters (<code>mythicalpluginmk3/storage/*</code>).</strong> Three zero-dependency <code>ConfigStore</code> implementations that take an injected client: <code>SqliteConfigStore</code> (<code>/storage/sqlite</code>, works with better-sqlite3 and node:sqlite), <code>RedisConfigStore</code> (<code>/storage/redis</code>, one hash per guild) and <code>PostgresConfigStore</code> with <code>ensurePostgresSchema</code> (<code>/storage/postgres</code>, values in JSONB). All reject bad guild ids, plugin keys and non-identifier table names, and copy values in and out.</li><li><strong>Docs.</strong> New guides: <code>docs/services-and-events.md</code>, <code>docs/cli.md</code> and <code>docs/observability.md</code>, plus README sections for the CLI, harness additions, storage adapters and observability export. The API reference now covers the <code>/observability</code> and <code>/storage/*</code> subpath exports too.</li></ul>
@@ -786,11 +903,11 @@ else if (result.migrated) await save(result.values);</code></pre>
         <a class="brand" href="./"><img src="favicon.svg" alt="" width="28" height="28" /><span class="brand-name">MythicalPluginMk3</span></a>
         <p>A typed plugin framework for discord.js v14 bots. MIT licensed, no runtime dependencies.</p>
       </div>
-      <div><h2>Learn</h2><ul><li><a href="./#quickstart">Quick start</a></li><li><a href="docs.html">Docs</a></li><li><a href="api.html">API reference</a></li><li><a href="faq.html">FAQ</a></li><li><a href="migration.html">Migrate to 0.5</a></li></ul></div>
+      <div><h2>Learn</h2><ul><li><a href="./#quickstart">Quick start</a></li><li><a href="docs.html">Docs</a></li><li><a href="api.html">API reference</a></li><li><a href="faq.html">FAQ</a></li><li><a href="migration.html">Migrate</a></li></ul></div>
       <div><h2>Build</h2><ul><li><a href="generator.html">Plugin generator</a></li><li><a href="https://github.com/watispro1/MythicalPluginMk3/tree/main/examples">Example bots</a></li><li><a href="./#showcase">Showcase</a></li><li><a href="changelog.html">Changelog</a></li></ul></div>
       <div><h2>Project</h2><ul><li><a href="https://github.com/watispro1/MythicalPluginMk3">GitHub</a></li><li><a href="https://www.npmjs.com/package/mythicalpluginmk3">npm</a></li><li><a href="https://github.com/watispro1/MythicalPluginMk3/releases">Releases</a></li><li><a href="https://github.com/watispro1/MythicalPluginMk3/issues">Issues</a></li><li><a href="https://github.com/watispro1/MythicalPluginMk3/blob/main/CONTRIBUTING.md">Contributing</a></li></ul></div>
     </div>
-    <p class="foot-legal">MythicalPluginMk3 v0.7.0 · MIT licensed · Not affiliated with Discord or discord.js. This site sets no cookies and loads nothing from third parties except the live version and download counts from npm.</p>
+    <p class="foot-legal">MythicalPluginMk3 v0.8.0 · MIT licensed · Not affiliated with Discord or discord.js. This site sets no cookies and loads nothing from third parties except the live version and download counts from npm.</p>
   </div>
 </footer>
 <!-- docs:footer:end -->

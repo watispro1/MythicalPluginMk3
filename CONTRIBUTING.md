@@ -40,7 +40,7 @@ Node 22 or newer.
   `npm run docs` regenerates its shared head, header and footer, the API
   reference (`api.html`, from `src/index.ts`), the README reference sections,
   guides and changelog (`docs.html`, from `README.md`, `docs/*.md` and
-  `CHANGELOG.md`), the 0.4.0 and 0.5.0 notes in `migration.html`, the changelog page (`changelog.html`), the search index and
+  `CHANGELOG.md`), the 0.4.0, 0.5.0, 0.6.0, 0.7.0 and 0.8.0 notes in `migration.html`, the changelog page (`changelog.html`), the search index and
   `sitemap.xml`. Run it after changing any of those and commit the result;
   `npm run check:docs` tells you if you forgot. Code blocks marked
   `data-check` in `docs/*.html`, and the plugin generator's output, are

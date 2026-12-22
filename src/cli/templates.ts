@@ -1,6 +1,7 @@
 /** Files written by `mythical init`: a small TypeScript bot wired to the framework. */
 import { FRAMEWORK_NAME, FRAMEWORK_VERSION } from "../meta";
 import { generatePluginSource, type GeneratedFile } from "../pluginTemplate";
+import { generateHandlerSource } from "../handlerTemplate";
 
 /** A safe npm package name from a directory or --name value. */
 export function packageNameFrom(input: string): string {
@@ -64,6 +65,8 @@ export function botScaffold(options: BotScaffoldOptions): GeneratedFile[] {
       forceConsistentCasingInFileNames: true,
       strict: true,
       noUncheckedIndexedAccess: true,
+      allowJs: true,
+      checkJs: true,
       skipLibCheck: true,
       rewriteRelativeImportExtensions: true,
       rootDir: "src",
@@ -74,6 +77,7 @@ export function botScaffold(options: BotScaffoldOptions): GeneratedFile[] {
 
   const index = `import { Client, Events, GatewayIntentBits, REST } from "discord.js";
 import { MemoryConfigStore, createFramework, formatHealth, registerCommands } from ${pkgName};
+import { pingCommand } from "./commands/ping";
 import { examplePlugin } from "./plugins/example";
 
 const token = process.env.DISCORD_TOKEN ?? "";
@@ -88,6 +92,8 @@ const framework = createFramework({
   branding: { name: ${branding}, color: 0x5865f2 },
   customIdPrefix: ${prefix},
   store: new MemoryConfigStore(),
+  // Standalone handlers live in app; plugins are listed separately.
+  app: { commands: [pingCommand] },
   plugins: [examplePlugin],
   botOwnerIds: process.env.OWNER_ID ? [process.env.OWNER_ID] : [],
 });
@@ -136,6 +142,7 @@ void client.login(token);
     description: "Example plugin created by mythical init.",
     language: "ts",
   });
+  const command = generateHandlerSource({ kind: "command", name: "ping", language: "ts" });
 
   return [
     { path: "package.json", content: `${JSON.stringify(packageJson, null, 2)}\n` },
@@ -143,6 +150,7 @@ void client.login(token);
     { path: ".env.example", content: "DISCORD_TOKEN=\nOWNER_ID=\nDEV_GUILD_ID=\n" },
     { path: ".gitignore", content: "node_modules/\ndist/\n.env\n" },
     { path: "src/index.ts", content: index },
+    { path: "src/commands/ping.ts", content: command },
     { path: "src/plugins/example.ts", content: plugin },
   ];
 }

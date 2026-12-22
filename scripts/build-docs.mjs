@@ -46,8 +46,8 @@ const PAGES = {
     description: "Pick a name, commands, cooldown, permission level and config fields, and get a ready MythicalPluginMk3 plugin file in TypeScript or JavaScript." },
   "faq.html": { nav: "faq", url: "faq.html", title: "FAQ & troubleshooting · MythicalPluginMk3", short: "FAQ",
     description: "Answers to common MythicalPluginMk3 questions: gateway intents, registering slash commands, CommonJS vs ESM, and the discord.js peer version." },
-  "migration.html": { nav: "migration", url: "migration.html", title: "Migrating to 0.6 · MythicalPluginMk3", short: "Migration 0.5 → 0.6",
-    description: "Upgrade a bot from MythicalPluginMk3 0.5 to 0.6 (and earlier): typed inter-plugin services, event bus, subcommand groups, context menus, middleware, botPermissions, JsonFileConfigStore, metrics and smart sync." },
+  "migration.html": { nav: "migration", url: "migration.html", title: "Migrating to 0.8 · MythicalPluginMk3", short: "Migration 0.7 → 0.8",
+    description: "Upgrade a bot to MythicalPluginMk3 0.8 (and earlier): standalone commands and handlers with defineApp, CLI handler generators, the JSON Schema export, and the 0.7 CLI, harness, observability and storage additions." },
   "changelog.html": { nav: "changelog", url: "changelog.html", title: "Changelog · MythicalPluginMk3", short: "Changelog",
     description: "Every MythicalPluginMk3 release, newest first: what was added, changed and fixed in each version, from CHANGELOG.md." },
   "404.html": { nav: "", url: null, title: "Page not found · MythicalPluginMk3", short: "Not found",
@@ -137,8 +137,8 @@ const repoLink = (from) => (href) => {
 
 // ---------------------------------------------------------------- API
 const GROUPS = {
-  meta: "Meta", errors: "Errors", "config/schema": "Config schema", "config/resolve": "Config schema",
-  "config/migrate": "Config schema", "storage/types": "Storage", "storage/memory": "Storage", "storage/mongo": "Storage",
+  meta: "Meta", errors: "Errors", "config/schema": "Config schema", "config/jsonSchema": "Config schema", "config/resolve": "Config schema",
+  "config/migrate": "Config schema", app: "Commands & handlers", "storage/types": "Storage", "storage/memory": "Storage", "storage/mongo": "Storage",
   "storage/configService": "Storage", permissions: "Permissions", cooldowns: "Cooldowns", customId: "Components & customIds",
   reply: "Replies", validate: "Plugins & registry", registry: "Plugins & registry", dependencies: "Plugins & registry",
   registration: "Command registration", "runtime/framework": "Framework", "runtime/guildData": "Framework",
@@ -268,6 +268,7 @@ function api() {
 // Reference sections lifted from README.md, so the site and the README never disagree.
 const README_SECTIONS = [
   ["Contexts", "contexts", 3],
+  ["Commands without a plugin", "app", 2],
   ["Config", "config", 2],
   ["Permissions", "permissions", 2],
   ["Components and customIds", "components", 2],
@@ -341,6 +342,9 @@ function releaseBody(version) {
 const migrationChanges = () => releaseBody("0.4.0");
 const migrationChanges050 = () => releaseBody("0.5.0");
 const migrationChanges060 = () => releaseBody("0.6.0");
+const migrationChanges070 = () => releaseBody("0.7.0");
+const migrationChanges080 = () => releaseBody("0.8.0");
+const versionLabel = () => `v${VERSION}`;
 
 const pkgjson = () =>
   `<pre data-lang="json"><code class="language-json">"dependencies": {\n  "discord.js": "^14.28.1",\n  "mythicalpluginmk3": "^${VERSION}"\n}</code></pre>`;
@@ -411,7 +415,7 @@ function footer() {
         <a class="brand" href="./"><img src="favicon.svg" alt="" width="28" height="28" /><span class="brand-name">MythicalPluginMk3</span></a>
         <p>A typed plugin framework for discord.js v14 bots. MIT licensed, no runtime dependencies.</p>
       </div>
-      ${col("Learn", [["./#quickstart", "Quick start"], ["docs.html", "Docs"], ["api.html", "API reference"], ["faq.html", "FAQ"], ["migration.html", "Migrate to 0.5"]])}
+      ${col("Learn", [["./#quickstart", "Quick start"], ["docs.html", "Docs"], ["api.html", "API reference"], ["faq.html", "FAQ"], ["migration.html", "Migrate"]])}
       ${col("Build", [["generator.html", "Plugin generator"], [`${REPO}/tree/main/examples`, "Example bots"], ["./#showcase", "Showcase"], ["changelog.html", "Changelog"]])}
       ${col("Project", [[REPO, "GitHub"], [NPM, "npm"], [`${REPO}/releases`, "Releases"], [`${REPO}/issues`, "Issues"], [`${REPO}/blob/main/CONTRIBUTING.md`, "Contributing"]])}
     </div>
@@ -529,7 +533,7 @@ function sitemap() {
 }
 
 // ---------------------------------------------------------------- write
-const MAKERS = { header, footer, api, readme, guides, changelog, "migration-changes": migrationChanges, "migration-changes-050": migrationChanges050, "migration-changes-060": migrationChanges060, pkgjson };
+const MAKERS = { header, footer, api, readme, guides, changelog, "migration-changes": migrationChanges, "migration-changes-050": migrationChanges050, "migration-changes-060": migrationChanges060, "migration-changes-070": migrationChanges070, "migration-changes-080": migrationChanges080, version: versionLabel, pkgjson };
 const outputs = new Map();
 const pageHtml = [];
 for (const file of Object.keys(PAGES)) {
