@@ -101,18 +101,6 @@ export interface ComponentContext<S extends ConfigSchema = ConfigSchema> extends
   readonly version: number;
 }
 
-export interface ButtonContext<S extends ConfigSchema = ConfigSchema> extends BaseContext<S> {
-  readonly interaction: ButtonInteraction;
-  readonly args: readonly string[];
-  readonly version: number;
-}
-
-export interface SelectMenuContext<S extends ConfigSchema = ConfigSchema> extends BaseContext<S> {
-  readonly interaction: AnySelectMenuInteraction;
-  readonly args: readonly string[];
-  readonly version: number;
-}
-
 /** Auto-defer mode run after gates pass and before middleware/handler. */
 export type DeferMode = boolean | "ephemeral" | "update";
 
@@ -283,14 +271,6 @@ export interface ComponentDefinition<S extends ConfigSchema = ConfigSchema> exte
   run(ctx: ComponentContext<S>): Promise<void>;
 }
 
-export interface ButtonDefinition<S extends ConfigSchema = ConfigSchema> extends Omit<ComponentDefinition<S>, "run"> {
-  run(ctx: ButtonContext<S>): Promise<void>;
-}
-
-export interface SelectMenuDefinition<S extends ConfigSchema = ConfigSchema> extends Omit<ComponentDefinition<S>, "run"> {
-  run(ctx: SelectMenuContext<S>): Promise<void>;
-}
-
 export type PluginEvents<S extends ConfigSchema = ConfigSchema> = {
   readonly [K in keyof ClientEvents]?: (ctx: EventContext<S>, ...args: ClientEvents[K]) => Promise<void> | void;
 };
@@ -388,38 +368,6 @@ export function defineCommand<S extends ConfigSchema = Record<never, never>>(def
 
 export function defineComponent<S extends ConfigSchema = Record<never, never>>(definition: ComponentDefinition<S>): ComponentDefinition<S> {
   return tag(definition, COMPONENT);
-}
-
-const STALE_COMPONENT_FALLBACK = "That button or menu is from an older version and no longer works. Run the command again to get a fresh one.";
-
-/** Define a versioned button handler with `ctx.interaction` narrowed to `ButtonInteraction`. */
-export function defineButton<S extends ConfigSchema = Record<never, never>>(definition: ButtonDefinition<S>): ComponentDefinition<S> {
-  return defineComponent<S>({
-    ...definition,
-    async run(ctx) {
-      if (typeof ctx.interaction.isButton !== "function" || !ctx.interaction.isButton()) {
-        ctx.log.warn(`Button handler ${ctx.plugin}/${definition.name} was called by a non-button interaction.`);
-        await ctx.replyPrivately(STALE_COMPONENT_FALLBACK);
-        return;
-      }
-      await definition.run(ctx as ButtonContext<S>);
-    },
-  });
-}
-
-/** Define a versioned select-menu handler with `ctx.interaction` narrowed to `AnySelectMenuInteraction`. */
-export function defineSelectMenu<S extends ConfigSchema = Record<never, never>>(definition: SelectMenuDefinition<S>): ComponentDefinition<S> {
-  return defineComponent<S>({
-    ...definition,
-    async run(ctx) {
-      if (typeof ctx.interaction.isAnySelectMenu !== "function" || !ctx.interaction.isAnySelectMenu()) {
-        ctx.log.warn(`Select menu handler ${ctx.plugin}/${definition.name} was called by a non-select interaction.`);
-        await ctx.replyPrivately(STALE_COMPONENT_FALLBACK);
-        return;
-      }
-      await definition.run(ctx as SelectMenuContext<S>);
-    },
-  });
 }
 
 export function defineContextMenu<S extends ConfigSchema = Record<never, never>>(definition: ContextMenuDefinition<S>): ContextMenuDefinition<S> {

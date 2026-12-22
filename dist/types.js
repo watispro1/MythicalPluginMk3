@@ -4,8 +4,6 @@ exports.isPlugin = isPlugin;
 exports.definePlugin = definePlugin;
 exports.defineCommand = defineCommand;
 exports.defineComponent = defineComponent;
-exports.defineButton = defineButton;
-exports.defineSelectMenu = defineSelectMenu;
 exports.defineContextMenu = defineContextMenu;
 exports.defineEvents = defineEvents;
 exports.isCommandDefinition = isCommandDefinition;
@@ -44,35 +42,6 @@ function defineCommand(definition) {
 }
 function defineComponent(definition) {
     return tag(definition, COMPONENT);
-}
-const STALE_COMPONENT_FALLBACK = "That button or menu is from an older version and no longer works. Run the command again to get a fresh one.";
-/** Define a versioned button handler with `ctx.interaction` narrowed to `ButtonInteraction`. */
-function defineButton(definition) {
-    return defineComponent({
-        ...definition,
-        async run(ctx) {
-            if (typeof ctx.interaction.isButton !== "function" || !ctx.interaction.isButton()) {
-                ctx.log.warn(`Button handler ${ctx.plugin}/${definition.name} was called by a non-button interaction.`);
-                await ctx.replyPrivately(STALE_COMPONENT_FALLBACK);
-                return;
-            }
-            await definition.run(ctx);
-        },
-    });
-}
-/** Define a versioned select-menu handler with `ctx.interaction` narrowed to `AnySelectMenuInteraction`. */
-function defineSelectMenu(definition) {
-    return defineComponent({
-        ...definition,
-        async run(ctx) {
-            if (typeof ctx.interaction.isAnySelectMenu !== "function" || !ctx.interaction.isAnySelectMenu()) {
-                ctx.log.warn(`Select menu handler ${ctx.plugin}/${definition.name} was called by a non-select interaction.`);
-                await ctx.replyPrivately(STALE_COMPONENT_FALLBACK);
-                return;
-            }
-            await definition.run(ctx);
-        },
-    });
 }
 function defineContextMenu(definition) {
     return tag(definition, CONTEXT_MENU);

@@ -144,7 +144,7 @@ const GROUPS = {
   dependencies: "Plugins & registry", registration: "Command registration", "runtime/framework": "Framework",
   "runtime/guildData": "Framework", diagnostics: "Diagnostics", guildLifecycle: "Guild lifecycle",
   autocomplete: "Autocomplete", "runtime/options": "Framework", "runtime/pluginState": "Plugins & registry",
-  types: "Defining plugins", semver: "Plugins & registry", logger: "Framework", "runtime/health": "Diagnostics",
+  types: "Defining plugins", componentBuilders: "Defining plugins", semver: "Plugins & registry", logger: "Framework", "runtime/health": "Diagnostics",
   "runtime/metrics": "Diagnostics", "runtime/host": "Framework", "runtime/scope": "Diagnostics",
   services: "Services & events", events: "Services & events",
   ui: "UI helpers (mythicalpluginmk3/ui)",

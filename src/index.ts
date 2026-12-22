@@ -74,11 +74,17 @@ export {
 export { PLUGINS_STORE_KEY, pluginSwitchSchema, type PluginSwitches } from "./runtime/pluginState";
 export { APP_NAME, defineApp, isAppDefinition, type AppDefinition } from "./app";
 export {
+  defineButton,
+  defineSelectMenu,
+  type ButtonContext,
+  type ButtonDefinition,
+  type SelectMenuContext,
+  type SelectMenuDefinition,
+} from "./componentBuilders";
+export {
   definePlugin,
   defineCommand,
   defineComponent,
-  defineButton,
-  defineSelectMenu,
   defineContextMenu,
   defineEvents,
   isPlugin,
@@ -88,8 +94,6 @@ export {
   isEventsDefinition,
   type AutocompleteContext,
   type Branding,
-  type ButtonContext,
-  type ButtonDefinition,
   type CommandContext,
   type CommandDefinition,
   type ConfigChange,
@@ -110,8 +114,6 @@ export {
   type PluginEvents,
   type PremiumAccess,
   type PremiumHooks,
-  type SelectMenuContext,
-  type SelectMenuDefinition,
   type SubcommandDefinition,
   type SubcommandGroupDefinition,
 } from "./types";

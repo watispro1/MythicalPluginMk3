@@ -75,16 +75,6 @@ export interface ComponentContext<S extends ConfigSchema = ConfigSchema> extends
     /** The version the pressed customId was made with (may be older than the current one). */
     readonly version: number;
 }
-export interface ButtonContext<S extends ConfigSchema = ConfigSchema> extends BaseContext<S> {
-    readonly interaction: ButtonInteraction;
-    readonly args: readonly string[];
-    readonly version: number;
-}
-export interface SelectMenuContext<S extends ConfigSchema = ConfigSchema> extends BaseContext<S> {
-    readonly interaction: AnySelectMenuInteraction;
-    readonly args: readonly string[];
-    readonly version: number;
-}
 /** Auto-defer mode run after gates pass and before middleware/handler. */
 export type DeferMode = boolean | "ephemeral" | "update";
 export interface AutocompleteContext<S extends ConfigSchema = ConfigSchema> {
@@ -242,12 +232,6 @@ export interface ComponentDefinition<S extends ConfigSchema = ConfigSchema> exte
     readonly botPermissions?: readonly PermissionResolvable[];
     run(ctx: ComponentContext<S>): Promise<void>;
 }
-export interface ButtonDefinition<S extends ConfigSchema = ConfigSchema> extends Omit<ComponentDefinition<S>, "run"> {
-    run(ctx: ButtonContext<S>): Promise<void>;
-}
-export interface SelectMenuDefinition<S extends ConfigSchema = ConfigSchema> extends Omit<ComponentDefinition<S>, "run"> {
-    run(ctx: SelectMenuContext<S>): Promise<void>;
-}
 export type PluginEvents<S extends ConfigSchema = ConfigSchema> = {
     readonly [K in keyof ClientEvents]?: (ctx: EventContext<S>, ...args: ClientEvents[K]) => Promise<void> | void;
 };
@@ -313,10 +297,6 @@ export declare function definePlugin<const S extends ConfigSchema = Record<never
 /** Identity helpers that give a separately written command or component its config type. */
 export declare function defineCommand<S extends ConfigSchema = Record<never, never>>(definition: CommandDefinition<S>): CommandDefinition<S>;
 export declare function defineComponent<S extends ConfigSchema = Record<never, never>>(definition: ComponentDefinition<S>): ComponentDefinition<S>;
-/** Define a versioned button handler with `ctx.interaction` narrowed to `ButtonInteraction`. */
-export declare function defineButton<S extends ConfigSchema = Record<never, never>>(definition: ButtonDefinition<S>): ComponentDefinition<S>;
-/** Define a versioned select-menu handler with `ctx.interaction` narrowed to `AnySelectMenuInteraction`. */
-export declare function defineSelectMenu<S extends ConfigSchema = Record<never, never>>(definition: SelectMenuDefinition<S>): ComponentDefinition<S>;
 export declare function defineContextMenu<S extends ConfigSchema = Record<never, never>>(definition: ContextMenuDefinition<S>): ContextMenuDefinition<S>;
 /** Tags a map of client event handlers for `createFramework({ app: { events } })` and `mythical validate`. */
 export declare function defineEvents<S extends ConfigSchema = ConfigSchema>(events: PluginEvents<S>): PluginEvents<S>;
