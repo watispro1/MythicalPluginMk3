@@ -609,6 +609,14 @@ details.disclose summary::-webkit-details-marker, details.release summary::-webk
 .diff-grid { display: grid; gap: 1rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (max-width: 780px) { .diff-grid { grid-template-columns: 1fr; } }
 
+/* ---------- Showcase ---------- */
+.showcase-grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+.show-card { display: flex; flex-direction: column; }
+.show-card p { flex: 1; }
+.show-card.add { border-style: dashed; background: var(--bg-subtle); }
+.show-actions { margin-top: 1.1rem; display: flex; flex-wrap: wrap; gap: .6rem; }
+.showcase-note { margin: 1.25rem 0 0; font-size: .86rem; color: var(--muted); max-width: 68ch; }
+
 /* ---------- Footer ---------- */
 footer.site {
   margin-top: auto; background: var(--bg-subtle); border-top: 1px solid var(--border);
